@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, Suspense } from "react";
 import { RefreshCw } from "lucide-react";
 import { C } from "./styles/tokens.js";
 import { RouterProvider, useRoute, Switch } from "./lib/router.jsx";
@@ -19,6 +19,11 @@ import { HostLandingPage } from "./pages/HostLanding.jsx";
 import { HostApplyPage } from "./pages/HostApply.jsx";
 import { HostCenterPage } from "./pages/HostCenter.jsx";
 import { HostGuidePage } from "./pages/HostGuide.jsx";
+import { LoginPage, SignupPage, MyPage } from "./pages/AccountPages.jsx";
+// 관리자 화면은 별도 파일로 나눠, 일반 방문자는 내려받지 않게 한다
+const AdminPage = React.lazy(() => import("./pages/admin/AdminPage.jsx").then((m) => ({ default: m.AdminPage })));
+import { trackPage, track } from "./lib/track.js";
+import { memberApi } from "./lib/member.js";
 
 /* ------------------------------------------------------------
    PVIT / 프빗 — 라우트 테이블
@@ -42,6 +47,9 @@ export const ROUTES = [
   { path: "/faq", render: () => <FaqPage /> },
   { path: "/terms", render: () => <LegalPage kind="terms" /> },
   { path: "/privacy", render: () => <LegalPage kind="privacy" /> },
+  { path: "/login", render: () => <LoginPage /> },
+  { path: "/signup", render: () => <SignupPage /> },
+  { path: "/mypage", render: () => <MyPage /> },
   { path: "*", render: () => <NotFoundPage /> },
 ];
 
@@ -72,20 +80,43 @@ function Shell({ data }) {
 
   const notify = (m) => { setToast(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(""), 2600); };
   const toggleWish = (id) => {
-    setWish((prev) => {
-      const nx = new Set(prev);
-      if (nx.has(id)) { nx.delete(id); notify("찜 목록에서 뺐어요"); } else { nx.add(id); notify("찜 목록에 담았어요 ♥"); }
-      save("wish", [...nx]);
-      return nx;
-    });
+    const had = wish.has(id);
+    const nx = new Set(wish);
+    if (had) { nx.delete(id); notify("찜 목록에서 뺐어요"); } else { nx.add(id); notify("찜 목록에 담았어요 ♥"); }
+    save("wish", [...nx]);
+    setWish(nx);
+    track(had ? "unlike" : "like", { ref: id });
   };
   const setHostSession = (s) => { setHostSessionState(s); if (s) save("host-session", s); else remove("host-session"); };
 
-  // 상세 페이지의 모바일 고정 바 때문에 하단 여백이 필요한 경우 등, 라우트 변경 시 초기화할 것이 있으면 여기서
-  useEffect(() => { setToast(""); }, [pathname]);
+  // 회원 로그인 상태 (서버 세션 쿠키 기준)
+  const [member, setMember] = useState(null);
+  const [memberReady, setMemberReady] = useState(false);
+  useEffect(() => {
+    memberApi.me().then((r) => { if (r.ok) setMember(r.member || null); setMemberReady(true); });
+  }, []);
+
+  // 페이지 이동마다 방문 기록 + 토스트 정리
+  useEffect(() => { setToast(""); trackPage(pathname); }, [pathname]);
+
+  const ctx = { data, wish, toggleWish, notify, hostSession, setHostSession, member, setMember, memberReady };
+
+  // 관리자 화면은 사이트 머리말·꼬리말 없이 전체 화면으로
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return (
+      <AppCtx.Provider value={ctx}>
+        <div id="pvit" style={{ background: "#F3F4F8", minHeight: "100vh" }} data-ready="1">
+          <Suspense fallback={<div style={{ padding: 80, textAlign: "center", color: C.sub }}>관리자 화면을 불러오는 중…</div>}>
+            <AdminPage />
+          </Suspense>
+          <Toast msg={toast} />
+        </div>
+      </AppCtx.Provider>
+    );
+  }
 
   return (
-    <AppCtx.Provider value={{ data, wish, toggleWish, notify, hostSession, setHostSession }}>
+    <AppCtx.Provider value={ctx}>
       <div id="pvit" style={{ background: C.bg, minHeight: "100vh" }} data-ready="1">
         <Header />
         <main>

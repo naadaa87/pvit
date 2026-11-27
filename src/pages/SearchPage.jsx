@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { Search, SlidersHorizontal, List, Map as MapIcon, X, ChevronDown, MapPin, Info } from "lucide-react";
 import { C } from "../styles/tokens.js";
 import { useRoute, buildUrl } from "../lib/router.jsx";
@@ -7,6 +7,7 @@ import { CONFIG, filterSpaces, fmtN } from "../lib/data.js";
 import { useSEO, ld } from "../lib/seo.jsx";
 import { Container, VerifyNotice, Empty } from "../components/ui.jsx";
 import { SpaceCard } from "../components/SpaceCard.jsx";
+import { track, trackClick } from "../lib/track.js";
 
 function FauxMap({ items }) {
   const pins = items.slice(0, 12);
@@ -15,7 +16,7 @@ function FauxMap({ items }) {
       {[...Array(6)].map((_, i) => <div key={"h" + i} style={{ position: "absolute", left: 0, right: 0, top: `${(i + 1) * 14}%`, height: 1, background: "rgba(109,91,255,.1)" }} />)}
       {[...Array(6)].map((_, i) => <div key={"v" + i} style={{ position: "absolute", top: 0, bottom: 0, left: `${(i + 1) * 14}%`, width: 1, background: "rgba(109,91,255,.1)" }} />)}
       {pins.map((s, i) => (
-        <a key={s.id} href={s.naver} target="_blank" rel="noopener noreferrer nofollow" style={{ position: "absolute", left: `${12 + (i * 37) % 72}%`, top: `${14 + (i * 23) % 68}%`, textDecoration: "none" }}>
+        <a key={s.id} onClick={() => trackClick("naver", s.id)} href={s.naver} target="_blank" rel="noopener noreferrer nofollow" style={{ position: "absolute", left: `${12 + (i * 37) % 72}%`, top: `${14 + (i * 23) % 68}%`, textDecoration: "none" }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 4, background: C.ink, color: "#fff", fontSize: 11.5, fontWeight: 800, padding: "6px 10px", borderRadius: 999, boxShadow: "0 6px 16px rgba(10,14,26,.3)", whiteSpace: "nowrap" }}>
             <MapPin size={11} color={C.violet2} /> {s.n.length > 10 ? s.n.slice(0, 10) + "…" : s.n}
           </span>
@@ -54,6 +55,15 @@ export function SearchPage({ fixed = {} }) {
   const priceList = [...new Set(data.kinds.map((k) => k.price))];
   const tagList = [...new Set(data.kinds.flatMap((k) => k.tags))];
   const results = useMemo(() => filterSpaces(data, f), [data, f]);
+
+  // 검색어 기록: 입력이 1.5초 멈추면 (검색어, 결과 수) 한 번 — 결과 0건 검색어는 '데이터 보강' 신호
+  const lastQ = useRef("");
+  useEffect(() => {
+    const term = (f.q || "").trim();
+    if (term.length < 2 || term === lastQ.current) return;
+    const t = setTimeout(() => { lastQ.current = term; track("search", { label: term.slice(0, 60), value: results.length }); }, 1500);
+    return () => clearTimeout(t);
+  }, [f.q, results.length]);
 
   const titleBits = [f.sido, f.gu, f.c3 || f.c1, f.tag && `#${f.tag}`, f.q && `'${f.q}'`].filter(Boolean);
   const embedded = Object.keys(fixed).length > 0; // 카테고리·지역 랜딩 안에 포함된 경우 메타는 상위 페이지가 담당

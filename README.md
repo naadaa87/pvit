@@ -9,13 +9,16 @@
 | 고객 | 홈, 공간찾기(지역·카테고리·금액대·목적 필터), 공간 상세(지도·전화·예약 요청), 카테고리·지역 랜딩, 가이드 14편, FAQ, 커뮤니티, 핫딜 |
 | 호스트 | 입점 안내(`/host`), 6단계 입점 신청 위저드(`/host/apply`), 호스트 센터 7탭(`/host/center`), 운영 가이드(`/host/guide`) |
 | SEO | URL 라우팅, 76개 라우트 사전 렌더링(SSR), 페이지별 title/description/canonical/OG, JSON-LD(Organization·WebSite·Breadcrumb·ItemList·FAQ·Article·HowTo·LocalBusiness), sitemap.xml, robots.txt |
-| 백엔드 | Cloudflare Pages Functions (`/api/host/apply`, `/api/booking/request`, `/api/contact`) — KV 바인딩 시 저장, 웹훅 알림 |
+| 회원 | 회원가입·로그인(`/signup`, `/login`), 마이페이지(`/mypage` 찜 목록·정보 수정·탈퇴) |
+| 관리자 KPI | `/admin` — KPI 대시보드, 방문·유입, 공간(지점)별 성과, 콘텐츠·검색, 회원 목록, 접수 관리, KPI 정의·목표 |
+| 백엔드 | Cloudflare Pages Functions — 접수(`/api/host/apply`, `/api/booking/request`, `/api/contact`), 방문 수집(`/api/track`), 회원(`/api/auth/*`), 관리자(`/api/admin/*`). D1(`DB`) 저장, KV·웹훅 선택 |
 
 자세한 기획·구조는 `docs/` 폴더를 보세요.
 
 - `docs/호스트_기능_기획서.md` — 입점·예약·결제·운영 흐름과 데이터 구조
 - `docs/SEO_전략.md` — 키워드, 페이지 구조, 색인 정책, 서치어드바이저·서치콘솔 등록법
-- `docs/배포_가이드.md` — GitHub ↔ Cloudflare Pages 연동, KV·웹훅 설정
+- `docs/배포_가이드.md` — GitHub ↔ Cloudflare Pages 연동, D1·KV·웹훅 설정
+- `docs/KPI_관리자_가이드.md` — 관리자 페이지 켜는 법, 메뉴, 수집 항목, 지표 정의
 - `docs/데이터_교체_가이드.md` — `public/data/spaces.json` 구조와 교체 방법
 
 ## 빠른 시작 (로컬)
@@ -38,12 +41,13 @@ src/
   lib/                  router(URL 라우터) · seo(메타·JSON-LD) · data(데이터 로딩·필터) · store(로컬 저장·API)
   styles/               pvit.css(디자인 시스템) · tokens.js(색상)
   components/           Header · Footer · SpaceCard · BookingRequest · ui(공용)
-  pages/                Home · Search · Detail · LandingPages(카테고리·지역) · GuidePages · CommunityPages · StaticPages · Host*
+  pages/                Home · Search · Detail · LandingPages(카테고리·지역) · GuidePages · CommunityPages · StaticPages · Host* · AccountPages
+  pages/admin/          관리자 KPI 화면
   content/              guides(가이드 14편) · categories · regions · faq · host · legal
 public/
   data/spaces.json      공간 데이터 (교체 가능)
   og-image.png, icon-*.png, favicon.svg, site.webmanifest, _headers
-functions/api/          Cloudflare Pages Functions
+functions/               Cloudflare Pages Functions (_db.js 공용 DB 모듈, api/)
 scripts/                prerender.mjs · sitemap.mjs · og-image.mjs
 docs/                   기획·운영 문서
 ```

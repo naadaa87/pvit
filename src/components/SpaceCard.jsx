@@ -5,6 +5,7 @@ import { Link } from "../lib/router.jsx";
 import { useApp } from "../lib/app-context.jsx";
 import { cat1Of, telUrl } from "../lib/data.js";
 import { SpaceImg, VerifyBadge, PrivacyTag } from "./ui.jsx";
+import { trackClick } from "../lib/track.js";
 
 export function SpaceCard({ space, compact }) {
   const { wish, toggleWish } = useApp();
@@ -52,14 +53,14 @@ export function SpaceCard({ space, compact }) {
             {k.price} <span style={{ fontSize: 12, fontWeight: 600, color: C.sub }}>· 예상 금액대</span>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: space.tel ? "1fr 1fr 1fr" : "1fr 1fr", gap: 7 }}>
-            <a href={space.naver} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-naver" style={{ padding: "10px 6px", borderRadius: 11, fontSize: 12.5 }}>
+            <a onClick={() => trackClick("naver", space.id)} href={space.naver} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-naver" style={{ padding: "10px 6px", borderRadius: 11, fontSize: 12.5 }}>
               <MapPin size={13} /> 네이버지도
             </a>
-            <a href={space.google} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-goog" style={{ padding: "10px 6px", borderRadius: 11, fontSize: 12.5 }}>
+            <a onClick={() => trackClick("google", space.id)} href={space.google} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-goog" style={{ padding: "10px 6px", borderRadius: 11, fontSize: 12.5 }}>
               <Navigation size={13} /> 구글지도
             </a>
             {space.tel && (
-              <a href={telUrl(space.tel)} className="pv-btn pv-ghost" style={{ padding: "10px 6px", borderRadius: 11, fontSize: 12.5 }}>
+              <a onClick={() => trackClick("tel", space.id)} href={telUrl(space.tel)} className="pv-btn pv-ghost" style={{ padding: "10px 6px", borderRadius: 11, fontSize: 12.5 }}>
                 <Phone size={13} /> 전화
               </a>
             )}

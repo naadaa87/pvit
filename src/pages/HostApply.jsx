@@ -8,6 +8,7 @@ import { useSEO, ld } from "../lib/seo.jsx";
 import { Container, Field, Steps, CheckRow, Switch, Breadcrumb } from "../components/ui.jsx";
 import { PRIVACY_CHECKS, AMENITIES, PRICE_MODELS, CANCEL_POLICIES, BOOKING_CHANNELS } from "../content/host.js";
 import { load, save, remove, makeRef, postApi } from "../lib/store.js";
+import { track } from "../lib/track.js";
 
 const STEPS = ["프라이빗 기준", "사업자·대표", "공간 정보", "요금·정책", "채널·사진", "검토·제출"];
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
@@ -122,6 +123,7 @@ export function HostApplyPage() {
     save("applications", [{ ...payload, stored: r.stored, status: "review" }, ...load("applications", [])].slice(0, 20));
     setHostSession({ email: f.basic.email, name: f.basic.owner, spaceName: f.basic.name, ref, since: payload.createdAt });
     remove("apply-draft");
+    track("host_apply");
     setBusy(false);
     setDone({ ref, stored: r.stored });
     window.scrollTo({ top: 0, behavior: "smooth" });

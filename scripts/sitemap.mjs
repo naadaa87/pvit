@@ -51,6 +51,10 @@ fs.writeFileSync(path.join(DIST, "sitemap.xml"), xml, "utf8");
 const robots = `User-agent: *
 Allow: /
 Disallow: /host/center
+Disallow: /admin
+Disallow: /mypage
+Disallow: /login
+Disallow: /signup
 Disallow: /api/
 Disallow: /cdn-cgi/
 

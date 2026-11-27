@@ -5,6 +5,7 @@ import { useApp } from "../lib/app-context.jsx";
 import { telUrl } from "../lib/data.js";
 import { load, save, makeRef, postApi } from "../lib/store.js";
 import { Modal, Field } from "./ui.jsx";
+import { track, trackClick } from "../lib/track.js";
 
 const HOURS = Array.from({ length: 16 }, (_, i) => `${String(i + 8).padStart(2, "0")}:00`);
 
@@ -43,6 +44,7 @@ export function BookingRequest({ space, open, onClose }) {
     const list = load("bookings", []);
     save("bookings", [{ ...payload, stored: r.stored, status: "req" }, ...list].slice(0, 50));
     setBusy(false);
+    track("booking", { ref: space.id });
     setDone({ ref, stored: r.stored });
   };
 
@@ -66,9 +68,9 @@ export function BookingRequest({ space, open, onClose }) {
           <pre style={{ background: C.bg, borderRadius: 12, padding: 14, fontSize: 12.5, lineHeight: 1.6, whiteSpace: "pre-wrap", color: C.text, fontFamily: "inherit", margin: 0 }}>{summary(done.ref)}</pre>
           <div className="grid grid-cols-2 gap-2" style={{ marginTop: 12 }}>
             <button className="pv-btn pv-ghost" style={{ padding: 12, borderRadius: 12, fontSize: 13.5 }} onClick={() => copy(summary(done.ref))}><Copy size={14} /> 내용 복사</button>
-            <a href={space.naver} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-naver" style={{ padding: 12, borderRadius: 12, fontSize: 13.5 }}><MapPin size={14} /> 네이버지도</a>
-            {space.tel && <a href={telUrl(space.tel)} className="pv-btn pv-ghost" style={{ padding: 12, borderRadius: 12, fontSize: 13.5 }}><Phone size={14} /> 전화 문의</a>}
-            {space.reserve && <a href={space.reserve} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-primary" style={{ padding: 12, borderRadius: 12, fontSize: 13.5 }}><ExternalLink size={14} /> 예약 페이지</a>}
+            <a onClick={() => trackClick("naver", space.id)} href={space.naver} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-naver" style={{ padding: 12, borderRadius: 12, fontSize: 13.5 }}><MapPin size={14} /> 네이버지도</a>
+            {space.tel && <a onClick={() => trackClick("tel", space.id)} href={telUrl(space.tel)} className="pv-btn pv-ghost" style={{ padding: 12, borderRadius: 12, fontSize: 13.5 }}><Phone size={14} /> 전화 문의</a>}
+            {space.reserve && <a onClick={() => trackClick("reserve", space.id)} href={space.reserve} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-primary" style={{ padding: 12, borderRadius: 12, fontSize: 13.5 }}><ExternalLink size={14} /> 예약 페이지</a>}
           </div>
           {!done.stored && (
             <div style={{ fontSize: 12, color: C.sub, marginTop: 10, display: "flex", gap: 6 }}><Info size={13} style={{ flexShrink: 0, marginTop: 2 }} /> 요청 내용은 이 기기에 저장됐습니다. 결제는 호스트의 안내에 따라 진행됩니다. (프빗 자체 결제 준비 중)</div>
