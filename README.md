@@ -1,17 +1,20 @@
 # PVIT 프빗 — 우리끼리 쓰는 모든 프라이빗 공간
 
-남들과 섞이지 않는 프라이빗 공간(파티룸·프라이빗 사우나·시네마룸·키즈 워터룸·포커스룸 등)만 모아 보여주는 정보 플랫폼입니다. React + Vite 로 만들었고 Cloudflare Pages 에 배포합니다.
+남들과 섞이지 않는 프라이빗 공간(파티룸·프라이빗 사우나·1인 세신샵·룸식당·시네마룸·골프룸·글램핑·스몰웨딩홀 등)만 모아 보여주는 정보 플랫폼입니다. 한국어·영어·중국어·일본어로 제공합니다. React + Vite 로 만들었고 Cloudflare Pages 에 배포합니다.
 
 ## 무엇이 들어 있나
 
 | 영역 | 내용 |
 |---|---|
-| 고객 | 홈, 공간찾기(지역·카테고리·금액대·목적 필터), 공간 상세(지도·전화·예약 요청), 카테고리·지역 랜딩, 가이드 14편, FAQ, 커뮤니티, 핫딜 |
+| 고객 | 홈, 공간찾기(지역·카테고리·금액대·목적·프라이빗 등급 필터), 공간 상세(지도·전화·예약 요청·별점 후기), 카테고리·지역·지역×유형 랜딩, 가이드 14편, FAQ, 핫딜 |
+| 참여 | 포인트·7단계 등급·뱃지 31종, 놀이터(`/play` 출석·미션·룰렛, 취향 테스트, 공간 월드컵), 랭킹·명예의 전당, 회원 프로필 |
+| 커뮤니티 | 게시판 5개(글·댓글·공감·신고), 공간별 후기, 운영팀 팁 |
+| 다국어 | `/en` `/zh` `/ja` — 홈·검색·공간 상세·카테고리·지역·예약 가이드·FAQ, hreflang |
 | 호스트 | 입점 안내(`/host`), 6단계 입점 신청 위저드(`/host/apply`), 호스트 센터 7탭(`/host/center`), 운영 가이드(`/host/guide`) |
-| SEO | URL 라우팅, 76개 라우트 사전 렌더링(SSR), 페이지별 title/description/canonical/OG, JSON-LD(Organization·WebSite·Breadcrumb·ItemList·FAQ·Article·HowTo·LocalBusiness), sitemap.xml, robots.txt |
+| SEO·GEO | 약 1,600개 라우트 사전 렌더링, 페이지별 메타·canonical·hreflang, JSON-LD(Organization·WebSite·Breadcrumb·ItemList·FAQ·Article·HowTo·LocalBusiness·DefinedTermSet·Dataset·DiscussionForumPosting), 사이트맵 인덱스, robots.txt(AI 크롤러 허용), llms.txt·llms-full.txt, RSS, IndexNow, 기준·용어집·데이터 리포트 페이지 |
 | 회원 | 회원가입·로그인(`/signup`, `/login`), 마이페이지(`/mypage` 찜 목록·정보 수정·탈퇴) |
-| 관리자 KPI | `/admin` — KPI 대시보드, 방문·유입, 공간(지점)별 성과, 콘텐츠·검색, 회원 목록, 접수 관리, KPI 정의·목표 |
-| 백엔드 | Cloudflare Pages Functions — 접수(`/api/host/apply`, `/api/booking/request`, `/api/contact`), 방문 수집(`/api/track`), 회원(`/api/auth/*`), 관리자(`/api/admin/*`). D1(`DB`) 저장, KV·웹훅 선택 |
+| 관리자 KPI | `/admin` — KPI 대시보드, 실시간·언어·AI 유입, 방문·유입, 공간(지점)별 성과, 콘텐츠·검색, 회원, 참여·등급·포인트, 커뮤니티 관리, 접수 관리, KPI 정의·목표 |
+| 백엔드 | Cloudflare Pages Functions — 접수(`/api/host/apply`, `/api/booking/request`, `/api/contact`), 방문 수집(`/api/track`), 회원(`/api/auth/*`), 포인트·랭킹(`/api/game/*`), 커뮤니티·후기(`/api/community/*`), 관리자(`/api/admin/*`). D1(`DB`) 저장, KV·웹훅 선택 |
 
 자세한 기획·구조는 `docs/` 폴더를 보세요.
 
@@ -20,6 +23,7 @@
 - `docs/배포_가이드.md` — GitHub ↔ Cloudflare Pages 연동, D1·KV·웹훅 설정
 - `docs/KPI_관리자_가이드.md` — 관리자 페이지 켜는 법, 메뉴, 수집 항목, 지표 정의
 - `docs/데이터_교체_가이드.md` — `public/data/spaces.json` 구조와 교체 방법
+- `docs/참여_커뮤니티_다국어_가이드.md` — 포인트·등급·뱃지 규칙, 커뮤니티, 관리자 새 메뉴, 다국어, 검색·AI 노출 파일
 
 ## 빠른 시작 (로컬)
 
@@ -42,13 +46,16 @@ src/
   styles/               pvit.css(디자인 시스템) · tokens.js(색상)
   components/           Header · Footer · SpaceCard · BookingRequest · ui(공용)
   pages/                Home · Search · Detail · LandingPages(카테고리·지역) · GuidePages · CommunityPages · StaticPages · Host* · AccountPages
-  pages/admin/          관리자 KPI 화면
-  content/              guides(가이드 14편) · categories · regions · faq · host · legal
+  pages/admin/          관리자 KPI 화면 (sections · sections2)
+  pages/intl/           영어·중국어·일본어 페이지
+  i18n/                 외국어 문구 · 주소 규칙 · 로마자 변환
+  content/              guides(가이드 14편) · categories · regions · faq · host · legal · taxonomy(슬러그·번역) · game(포인트·등급·뱃지 규칙) · play · reference(기준·용어집)
 public/
   data/spaces.json      공간 데이터 (교체 가능)
   og-image.png, icon-*.png, favicon.svg, site.webmanifest, _headers
 functions/               Cloudflare Pages Functions (_db.js 공용 DB 모듈, api/)
-scripts/                prerender.mjs · sitemap.mjs · og-image.mjs
+scripts/                routes.mjs(공용 라우트 목록) · prerender.mjs · sitemap.mjs(사이트맵·robots·llms·rss·IndexNow) · og-image.mjs
+data-archive/           예전 자동 생성 후보 3,000건 (배포에 포함되지 않음)
 docs/                   기획·운영 문서
 ```
 

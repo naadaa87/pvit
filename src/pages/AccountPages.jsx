@@ -8,6 +8,8 @@ import { memberApi } from "../lib/member.js";
 import { track } from "../lib/track.js";
 import { Container, Field, CheckRow, Empty } from "../components/ui.jsx";
 import { SpaceCard } from "../components/SpaceCard.jsx";
+import { MyGame } from "../components/MyGame.jsx";
+import { emitReward } from "../lib/game.js";
 
 const card = { background: "#fff", border: `1px solid ${C.line}`, borderRadius: 22, padding: "clamp(22px, 4vw, 32px)" };
 
@@ -93,6 +95,7 @@ export function SignupPage() {
     if (!r.ok) return setErr(r.field ? { [r.field]: r.error } : { form: r.error });
     track("signup");
     setMember(r.member);
+    if (r.game) emitReward(r.game, "회원가입 환영");
     notify(`가입을 환영해요, ${r.member.nickname}님!`);
     navigate(nextPath(query));
   };
@@ -182,6 +185,8 @@ export function MyPage() {
           </div>
           <button className="pv-btn pv-ghost" style={{ padding: "10px 16px", borderRadius: 11, fontSize: 13.5 }} onClick={logout}><LogOut size={14} /> 로그아웃</button>
         </div>
+
+        <MyGame />
 
         <section style={{ ...card, marginBottom: 16 }}>
           <h2 style={{ fontSize: 17, fontWeight: 900, color: C.ink, margin: "0 0 14px" }} className="flex items-center gap-2"><Heart size={17} color={C.coral} /> 찜한 공간 {liked.length}곳</h2>

@@ -42,6 +42,46 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`,
   // 로그인 실패 기록 (무차별 대입 방지)
   `CREATE TABLE IF NOT EXISTS login_fail (key TEXT, ts INTEGER)`,
+  // ── 활동 점수·등급 ──
+  `CREATE TABLE IF NOT EXISTS profiles (
+    uid INTEGER PRIMARY KEY, points INTEGER DEFAULT 0, level INTEGER DEFAULT 1,
+    streak INTEGER DEFAULT 0, last_checkin TEXT, stats TEXT DEFAULT '{}', badges TEXT DEFAULT '[]',
+    title TEXT, bio TEXT, banned INTEGER DEFAULT 0, updated INTEGER
+  )`,
+  `CREATE INDEX IF NOT EXISTS prof_points ON profiles(points DESC)`,
+  `CREATE TABLE IF NOT EXISTS point_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, ts INTEGER NOT NULL, day TEXT NOT NULL,
+    action TEXT NOT NULL, pts INTEGER NOT NULL, ref TEXT
+  )`,
+  `CREATE INDEX IF NOT EXISTS pl_uid_day ON point_log(uid, day, action)`,
+  `CREATE INDEX IF NOT EXISTS pl_day ON point_log(day)`,
+  `CREATE INDEX IF NOT EXISTS pl_uid_action_ref ON point_log(uid, action, ref)`,
+  // ── 커뮤니티 ──
+  `CREATE TABLE IF NOT EXISTS posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, board TEXT NOT NULL,
+    title TEXT NOT NULL, body TEXT NOT NULL, space_id TEXT,
+    created INTEGER NOT NULL, updated INTEGER, day TEXT,
+    views INTEGER DEFAULT 0, likes INTEGER DEFAULT 0, comments INTEGER DEFAULT 0, status TEXT DEFAULT 'ok'
+  )`,
+  `CREATE INDEX IF NOT EXISTS posts_board ON posts(board, created DESC)`,
+  `CREATE INDEX IF NOT EXISTS posts_uid ON posts(uid, created DESC)`,
+  `CREATE TABLE IF NOT EXISTS comments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, post_id INTEGER NOT NULL, uid INTEGER NOT NULL,
+    body TEXT NOT NULL, created INTEGER NOT NULL, day TEXT, status TEXT DEFAULT 'ok'
+  )`,
+  `CREATE INDEX IF NOT EXISTS cm_post ON comments(post_id, created)`,
+  `CREATE TABLE IF NOT EXISTS reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, space_id TEXT NOT NULL, uid INTEGER NOT NULL,
+    rating INTEGER NOT NULL, body TEXT NOT NULL, purpose TEXT, visit TEXT,
+    created INTEGER NOT NULL, day TEXT, helpful INTEGER DEFAULT 0, status TEXT DEFAULT 'ok',
+    UNIQUE(space_id, uid)
+  )`,
+  `CREATE INDEX IF NOT EXISTS rv_space ON reviews(space_id, created DESC)`,
+  `CREATE TABLE IF NOT EXISTS reactions (kind TEXT, ref TEXT, uid INTEGER, created INTEGER, PRIMARY KEY (kind, ref, uid))`,
+  `CREATE TABLE IF NOT EXISTS reports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, ref TEXT, uid INTEGER, reason TEXT,
+    created INTEGER, status TEXT DEFAULT 'open'
+  )`,
 ];
 
 let ready = null;
@@ -190,4 +230,13 @@ export async function currentMember(env, request) {
   const id = Number(payload.slice(1));
   if (!id) return null;
   return q.first(env, "SELECT id, email, nickname, region, interests, marketing, created_at, last_login, logins FROM members WHERE id=? AND status='active'", id);
+}
+
+/* 공개 닉네임 (탈퇴·정지 회원 처리) */
+export const nickOf = (row) => (row && row.nickname) || "탈퇴한 회원";
+
+/* 텍스트 정리: 제어문자 제거, 길이 제한 */
+export function cleanText(v, max) {
+  if (typeof v !== "string") return "";
+  return v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, max);
 }

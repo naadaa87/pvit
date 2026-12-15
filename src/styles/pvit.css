@@ -137,3 +137,18 @@ body { background: var(--pv-bg); }
 @media print {
   header, footer, .pv-noprint { display: none !important; }
 }
+
+/* ── 활동 보상 · 놀이터 ── */
+@keyframes pvPop { 0% { opacity: 0; transform: translateY(16px) scale(.9); } 15% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+.pv-pop { animation: pvPop 2.6s ease both; }
+@keyframes pvConfetti { from { background-position: 0 0, 0 0, 0 0, 0 0; } to { background-position: 0 340px, 0 300px, 0 380px, 0 320px; } }
+.pv-confetti { position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(circle, #6D5BFF 2px, transparent 2.5px), radial-gradient(circle, #FF4D6D 2px, transparent 2.5px), radial-gradient(circle, #FFB020 2px, transparent 2.5px), radial-gradient(circle, #12B76A 2px, transparent 2.5px);
+  background-size: 46px 52px, 58px 44px, 40px 60px, 64px 48px; background-position: 0 0, 20px 10px, 8px 30px, 30px 4px;
+  animation: pvConfetti 3s linear infinite; }
+@keyframes pvWheel { from { transform: rotate(0); } }
+.pv-tab { padding: 8px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 800; border: 1px solid #E7E9F1; background: #fff; color: #1A1F30; cursor: pointer; }
+.pv-tab[aria-pressed="true"] { background: #0A0E1A; color: #fff; border-color: #0A0E1A; }
+.pv-answer { background: linear-gradient(180deg, #F7F5FF, #fff); border: 1px solid #E3DEFF; border-left: 4px solid #6D5BFF; border-radius: 14px; padding: 16px 18px; }
+.pv-prose p { margin: 0 0 12px; line-height: 1.75; }
+@media (prefers-reduced-motion: reduce) { .pv-pop, .pv-confetti, .pv-up { animation: none !important; } }

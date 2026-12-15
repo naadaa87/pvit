@@ -10,6 +10,7 @@ import {
   ensureSchema, q, json, readJson, sameOrigin, hashPassword, safeEqual,
   signToken, setCookie, currentMember, MEMBER_COOKIE, tooManyFails, recordFail, clientKey,
 } from "../../_db.js";
+import { award } from "../../_game.js";
 
 const SESSION_DAYS = 30;
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
@@ -54,7 +55,8 @@ export async function onRequest({ request, env, params }) {
       email, nickname, hash, salt, clean(b.region, 20), clean(b.interests, 200), b.marketing ? 1 : 0, now, now, clean(b.src, 40));
     const id = r.meta?.last_row_id;
     const m = await q.first(env, "SELECT * FROM members WHERE id=?", id);
-    return json({ ok: true, member: pub(m) }, 200, { "Set-Cookie": await sessionCookie(env, request, id) });
+    const game = await award(env, id, "signup").catch(() => null);
+    return json({ ok: true, member: pub(m), game }, 200, { "Set-Cookie": await sessionCookie(env, request, id) });
   }
 
   if (action === "login") {
@@ -101,6 +103,10 @@ export async function onRequest({ request, env, params }) {
     await env.DB.batch([
       env.DB.prepare("DELETE FROM members WHERE id=?").bind(me.id),
       env.DB.prepare("UPDATE events SET uid=NULL WHERE uid=?").bind(me.id),
+      // 포인트·등급은 삭제, 작성한 글·댓글·후기는 '탈퇴한 회원'으로 남는다
+      env.DB.prepare("DELETE FROM profiles WHERE uid=?").bind(me.id),
+      env.DB.prepare("DELETE FROM point_log WHERE uid=?").bind(me.id),
+      env.DB.prepare("DELETE FROM reactions WHERE uid=?").bind(me.id),
     ]);
     return json({ ok: true }, 200, { "Set-Cookie": setCookie(request, MEMBER_COOKIE, "", 0) });
   }

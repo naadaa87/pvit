@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Lock, BadgeCheck, Info, CheckCircle2, ChevronRight, AlertCircle, X, Check } from "lucide-react";
+import { Lock, BadgeCheck, Info, CheckCircle2, ChevronRight, AlertCircle, X, Check, MapPinned } from "lucide-react";
 import { C } from "../styles/tokens.js";
 import { cat1Of } from "../lib/data.js";
 import { Link } from "../lib/router.jsx";
 
-export function Container({ children, className = "", style }) {
-  return <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${className}`} style={style}>{children}</div>;
+export function Container({ children, className = "", style, lang }) {
+  return <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${className}`} style={style} lang={lang}>{children}</div>;
 }
 
 export function Logo({ dark, size = 21 }) {
@@ -22,8 +22,15 @@ export function Logo({ dark, size = 21 }) {
   );
 }
 
-export function VerifyBadge({ grade, size = "sm" }) {
+export function VerifyBadge({ grade, size = "sm", v, label }) {
   const big = size === "lg";
+  if (grade !== "A" && grade !== "B" && v) {
+    return (
+      <span title="상호·주소를 공개 자료로 확인한 공간" style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: big ? "6px 12px" : "4px 9px", borderRadius: 999, background: "rgba(66,133,244,.14)", color: "#2A62C9", fontSize: big ? 13 : 11.5, fontWeight: 800 }}>
+        <MapPinned size={big ? 15 : 12} /> {label?.address || "주소 확인"}
+      </span>
+    );
+  }
   if (grade === "A" || grade === "B") {
     return (
       <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: big ? "6px 12px" : "4px 9px", borderRadius: 999, background: "rgba(18,183,106,.12)", color: C.green, fontSize: big ? 13 : 11.5, fontWeight: 800 }}>
@@ -33,7 +40,20 @@ export function VerifyBadge({ grade, size = "sm" }) {
   }
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: big ? "6px 12px" : "4px 9px", borderRadius: 999, background: "rgba(255,176,32,.14)", color: "#B57E00", fontSize: big ? 13 : 11.5, fontWeight: 800 }}>
-      <Info size={big ? 15 : 12} /> 정보 확인 중
+      <Info size={big ? 15 : 12} /> {label?.pending || "정보 확인 중"}
+    </span>
+  );
+}
+
+/* 프라이빗 구조 등급 — S 독채·단독대관 / A 독립룸 / B 구획·부스 */
+export function PrivacyGrade({ pg, dark, locale = "ko" }) {
+  if (!pg) return null;
+  const txt = { S: { ko: "S · 독채·단독", en: "S · Whole venue", zh: "S · 整场独享", ja: "S · 一棟貸切" }, A: { ko: "A · 독립룸", en: "A · Private room", zh: "A · 独立包间", ja: "A · 個室" }, B: { ko: "B · 구획형", en: "B · Booth", zh: "B · 隔间", ja: "B · ブース" } }[pg];
+  if (!txt) return null;
+  const col = { S: "#7C3AED", A: "#2563EB", B: "#64748B" }[pg];
+  return (
+    <span title="프빗 프라이빗 구조 등급" style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 9px", borderRadius: 999, background: dark ? "rgba(255,255,255,.16)" : `${col}16`, color: dark ? "#fff" : col, fontSize: 11.5, fontWeight: 900 }}>
+      <Lock size={11} /> {txt[locale] || txt.ko}
     </span>
   );
 }
@@ -100,7 +120,7 @@ export function VerifyNotice({ compact }) {
     <div style={{ background: "linear-gradient(90deg, rgba(255,176,32,.1), rgba(255,176,32,.05))", border: "1px solid rgba(255,176,32,.35)", borderRadius: 14, padding: compact ? "10px 14px" : "14px 18px", display: "flex", gap: 10, alignItems: "flex-start" }}>
       <AlertCircle size={17} color="#B57E00" style={{ flexShrink: 0, marginTop: 1 }} />
       <div style={{ fontSize: compact ? 12.5 : 13.5, color: "#8A6100", lineHeight: 1.55 }}>
-        <b>1차 수집 데이터 검증 진행 중</b> — 현재 목록은 후보 데이터로, 상호·주소·연락처 확인 절차가 진행 중입니다. 지도 버튼은 <b>검색 결과 페이지</b>로 연결되며, 방문 전 운영 여부를 꼭 확인해 주세요. 공간 운영자시라면 <Link to="/host" className="pv-link" style={{ color: "#8A6100" }}>호스트 등록</Link>으로 정보를 인증해 주세요.
+        <b>1차 웹리서치 데이터</b> — 실제 업체를 공개 자료로 조사해 정리했고, '주소 확인' 표시가 있는 곳은 전체 주소까지 확인했습니다. 지도 버튼은 <b>검색 결과 페이지</b>로 연결되니, 방문 전 운영 여부·가격을 꼭 확인해 주세요. 공간 운영자시라면 <Link to="/host" className="pv-link" style={{ color: "#8A6100" }}>호스트 등록</Link>으로 정보를 직접 관리할 수 있어요.
       </div>
     </div>
   );

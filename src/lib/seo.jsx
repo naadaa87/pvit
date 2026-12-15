@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect } from "react";
+import { langOf, alternatesOf, HREFLANG, OG_LOCALE } from "../i18n/paths.js";
 
 /* ------------------------------------------------------------
    SEO 레이어
@@ -12,7 +13,7 @@ export const SITE = {
   url: "https://pvit.kr",
   tagline: "우리끼리 쓰는 모든 프라이빗 공간",
   description:
-    "파티룸, 프라이빗 사우나, 룸식당, 독채 숙소, 키즈룸, 시네마룸, 포커스룸까지. 남들과 섞이지 않는 프라이빗 공간을 지역·목적·가격대로 찾아보세요.",
+    "파티룸, 프라이빗 사우나, 1인 세신샵, 룸식당, 시네마룸, 골프룸, 글램핑, 스몰웨딩홀까지. 남들과 섞이지 않는 프라이빗 공간을 지역·목적·가격대로 찾아보세요.",
   ogImage: "/og-image.png",
   locale: "ko_KR",
   twitter: "",
@@ -28,7 +29,11 @@ export function SeoProvider({ collector, children }) {
   return <SeoCtx.Provider value={collector || null}>{children}</SeoCtx.Provider>;
 }
 
-export function titleOf(t) {
+export function titleOf(t, lang = "ko") {
+  if (lang !== "ko") {
+    if (!t) return "PVIT — Private spaces in Korea";
+    return /PVIT/.test(t) ? t : `${t} | PVIT`;
+  }
   if (!t) return `${SITE.name} — ${SITE.tagline}`;
   return t.includes("프빗") ? t : `${t} | ${SITE.name}`;
 }
@@ -78,8 +83,12 @@ function setJsonLd(items) {
 export function useSEO(meta) {
   const collector = useContext(SeoCtx);
   const skip = !!meta.skip; // 다른 페이지 안에 포함된 컴포넌트는 메타를 덮어쓰지 않는다
+  const lang = meta.lang || langOf(meta.path || "/");
+  const alts = meta.noindex ? null : meta.alternates === undefined ? alternatesOf(meta.path || "/") : meta.alternates;
   const full = {
-    title: titleOf(meta.title),
+    lang,
+    alternates: alts ? Object.fromEntries(Object.entries(alts).map(([l, p]) => [l, absolute(p)])) : null,
+    title: titleOf(meta.title, lang),
     description: meta.description || SITE.description,
     canonical: absolute(meta.path || "/"),
     image: absolute(meta.image || SITE.ogImage),
@@ -104,7 +113,14 @@ export function useSEO(meta) {
     setMeta("property", "og:image", full.image);
     setMeta("property", "og:type", full.type);
     setMeta("property", "og:site_name", SITE.name);
-    setMeta("property", "og:locale", SITE.locale);
+    setMeta("property", "og:locale", OG_LOCALE[full.lang] || SITE.locale);
+    document.documentElement.lang = HREFLANG[full.lang] || "ko";
+    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((n) => n.remove());
+    if (full.alternates) {
+      const add = (hl, href) => { const l = document.createElement("link"); l.rel = "alternate"; l.hreflang = hl; l.href = href; document.head.appendChild(l); };
+      Object.entries(full.alternates).forEach(([l, href]) => add(HREFLANG[l], href));
+      add("x-default", full.alternates.ko);
+    }
     setMeta("name", "twitter:card", "summary_large_image");
     setMeta("name", "twitter:title", full.title);
     setMeta("name", "twitter:description", full.description);
@@ -112,7 +128,7 @@ export function useSEO(meta) {
     setLink("canonical", full.canonical);
     setJsonLd(full.jsonLd);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [skip, full.title, full.description, full.canonical, full.image, full.noindex, JSON.stringify(full.jsonLd)]);
+  }, [skip, full.title, full.description, full.canonical, full.image, full.noindex, full.lang, JSON.stringify(full.jsonLd)]);
 }
 
 /* SSR 에서 <head> 에 넣을 문자열 생성 */
@@ -130,7 +146,8 @@ export function renderHeadTags(full) {
     `<meta property="og:image" content="${esc(full.image)}">`,
     `<meta property="og:type" content="${esc(full.type)}">`,
     `<meta property="og:site_name" content="${esc(SITE.name)}">`,
-    `<meta property="og:locale" content="${SITE.locale}">`,
+    `<meta property="og:locale" content="${OG_LOCALE[full.lang] || SITE.locale}">`,
+    ...(full.alternates ? [...Object.entries(full.alternates).map(([l, href]) => `<link rel="alternate" hreflang="${HREFLANG[l]}" href="${esc(href)}">`), `<link rel="alternate" hreflang="x-default" href="${esc(full.alternates.ko)}">`] : []),
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${esc(full.title)}">`,
     `<meta name="twitter:description" content="${esc(full.description)}">`,
@@ -147,18 +164,25 @@ export const ld = {
   org: () => ({
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": SITE.url + "/#org",
     name: SITE.name,
-    alternateName: ["PVIT", "프빗"],
+    alternateName: ["PVIT", "프빗", "Pvit Korea"],
     url: SITE.url,
     logo: absolute("/icon-512.png"),
     description: SITE.description,
+    slogan: SITE.tagline,
+    knowsAbout: ["프라이빗 공간", "파티룸", "프라이빗 사우나", "1인 세신샵", "룸식당", "원테이블 레스토랑", "프라이빗 시네마룸", "프라이빗 골프룸", "포커스룸", "스몰웨딩홀", "프라이빗 글램핑", "private spaces in Korea"],
+    areaServed: { "@type": "Country", name: "대한민국" },
   }),
-  website: () => ({
+  website: (lang = "ko") => ({
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE.name,
+    alternateName: ["PVIT", "프빗", "pvit.kr"],
     url: SITE.url,
-    inLanguage: "ko",
+    description: SITE.description,
+    inLanguage: ["ko", "en", "zh-Hans", "ja"],
+    publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
     potentialAction: {
       "@type": "SearchAction",
       target: { "@type": "EntryPoint", urlTemplate: SITE.url + "/search?q={search_term_string}" },
@@ -211,13 +235,17 @@ export const ld = {
     image: absolute(SITE.ogImage),
   }),
   /* 검증된(A/B) 공간에만 LocalBusiness 를 붙인다. 미검증은 WebPage 만. */
-  place: (s) => ({
+  place: (s, o = {}) => ({
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
+    "@id": absolute(`/space/${s.id}`) + "#place",
     name: s.n,
-    description: s.desc,
-    url: absolute(`/space/${s.id}`),
-    address: { "@type": "PostalAddress", addressRegion: s.s, addressLocality: s.g, addressCountry: "KR" },
+    ...(o.alternateName ? { alternateName: o.alternateName } : {}),
+    description: o.description || s.desc,
+    url: absolute(o.path || `/space/${s.id}`),
+    keywords: [s.kind?.c3, s.kind?.c1, ...(s.kind?.tags || [])].filter(Boolean).join(", "),
+    address: { "@type": "PostalAddress", addressRegion: s.s, addressLocality: s.g && s.g !== "확인중" ? s.g : undefined, ...(s.a ? { streetAddress: s.a } : {}), addressCountry: "KR" },
+    hasMap: s.naver,
     ...(s.tel ? { telephone: s.tel } : {}),
     ...(s.img ? { image: s.img } : {}),
     ...(s.home ? { sameAs: [s.home] } : {}),

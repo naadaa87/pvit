@@ -4,7 +4,7 @@ import { C } from "../styles/tokens.js";
 import { Link } from "../lib/router.jsx";
 import { useApp } from "../lib/app-context.jsx";
 import { cat1Of, telUrl } from "../lib/data.js";
-import { SpaceImg, VerifyBadge, PrivacyTag } from "./ui.jsx";
+import { SpaceImg, VerifyBadge, PrivacyTag, PrivacyGrade } from "./ui.jsx";
 import { trackClick } from "../lib/track.js";
 
 export function SpaceCard({ space, compact }) {
@@ -19,7 +19,8 @@ export function SpaceCard({ space, compact }) {
           <SpaceImg space={space} style={{ height: compact ? 140 : 168 }} />
         </Link>
         <div style={{ position: "absolute", top: 10, left: 10, display: "flex", gap: 6, pointerEvents: "none" }}>
-          <VerifyBadge grade={space.grade} />
+          <VerifyBadge grade={space.grade} v={space.v} />
+          <PrivacyGrade pg={space.pg} dark />
         </div>
         <button
           onClick={(e) => { e.preventDefault(); toggleWish(space.id); }}

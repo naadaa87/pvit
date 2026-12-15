@@ -4,6 +4,7 @@ import { C } from "../styles/tokens.js";
 import { useApp } from "../lib/app-context.jsx";
 import { telUrl } from "../lib/data.js";
 import { load, save, makeRef, postApi } from "../lib/store.js";
+import { emitReward } from "../lib/game.js";
 import { Modal, Field } from "./ui.jsx";
 import { track, trackClick } from "../lib/track.js";
 
@@ -45,6 +46,7 @@ export function BookingRequest({ space, open, onClose }) {
     save("bookings", [{ ...payload, stored: r.stored, status: "req" }, ...list].slice(0, 50));
     setBusy(false);
     track("booking", { ref: space.id });
+    if (r && r.game) emitReward(r.game, "예약 요청");
     setDone({ ref, stored: r.stored });
   };
 

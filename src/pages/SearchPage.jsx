@@ -24,7 +24,7 @@ function FauxMap({ items }) {
       ))}
       <div style={{ position: "absolute", bottom: 12, left: 12, right: 12, background: "rgba(255,255,255,.92)", backdropFilter: "blur(6px)", borderRadius: 12, padding: "10px 14px", fontSize: 12.5, color: C.sub, display: "flex", gap: 8, alignItems: "center" }}>
         <Info size={14} color={C.violet} style={{ flexShrink: 0 }} />
-        데모 지도입니다. 핀을 누르면 해당 공간의 네이버지도 검색으로 이동합니다. (정식 버전: 지도 API 연동 예정)
+        위치는 대략적인 예시입니다. 핀을 누르면 해당 공간의 네이버지도 검색으로 이동합니다.
       </div>
     </div>
   );
@@ -131,7 +131,13 @@ export function SearchPage({ fixed = {} }) {
         </div>
       </div>
       <div>
-        <button className={`pv-chip ${f.grade ? "on" : ""}`} onClick={() => set("grade", f.grade ? "" : "1")}>인증 공간만 보기</button>
+        <div style={{ fontWeight: 800, fontSize: 13.5, color: C.ink, marginBottom: 9 }}>프라이빗 등급 <a href="/standard" className="pv-link" style={{ fontSize: 12, fontWeight: 700 }}>기준 보기</a></div>
+        <div className="flex flex-wrap gap-1.5">
+          {[["", "전체"], ["S", "S 독채·단독"], ["A", "A 독립룸"], ["B", "B 구획형"]].map(([k, l]) => <button key={l} className={`pv-chip ${(f.pg || "") === k ? "on" : ""}`} onClick={() => set("pg", k)}>{l}</button>)}
+        </div>
+      </div>
+      <div>
+        <button className={`pv-chip ${f.grade ? "on" : ""}`} onClick={() => set("grade", f.grade ? "" : "1")}>주소 확인·인증 공간만</button>
       </div>
       {mobile && (
         <button className="pv-btn pv-primary w-full" style={{ padding: 13, borderRadius: 12, fontSize: 15 }} onClick={() => setMobileFilter(false)}>

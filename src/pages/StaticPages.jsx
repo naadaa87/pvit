@@ -62,7 +62,7 @@ export function AboutPage() {
   const { data } = useApp();
   useSEO({
     title: "PVIT 프빗 소개 — 우리끼리 쓰는 모든 프라이빗 공간",
-    description: "프빗은 파티룸, 프라이빗 사우나, 룸식당, 독채 숙소, 키즈룸, 포커스룸처럼 남들과 섞이지 않는 공간만 모아 보여주는 프라이빗 공간 종합 플랫폼입니다. 브랜드 의미와 이용 방법을 소개합니다.",
+    description: "프빗은 파티룸, 프라이빗 사우나, 룸식당, 1인 세신샵, 글램핑, 스몰웨딩홀처럼 남들과 섞이지 않는 공간만 모아 보여주는 프라이빗 공간 종합 플랫폼입니다. 브랜드 의미와 이용 방법을 소개합니다.",
     path: "/about",
     jsonLd: [ld.org(), ld.breadcrumb([{ name: "홈", path: "/" }, { name: "PVIT 소개", path: "/about" }])],
   });
@@ -108,7 +108,7 @@ export function AboutPage() {
       </div>
 
       <Container className="py-14">
-        <SectionHead eyebrow="CATEGORY" title={`7개 카테고리 · ${fmtN(data.total)}개 공간`} sub="1차 수집을 마치고 실존·연락처 검증을 진행하고 있어요. 룸식당·독채 숙소·촬영 스튜디오·반려동물 공간은 다음 확장 카테고리입니다." />
+        <SectionHead eyebrow="CATEGORY" title={`${Object.keys(data.catCount).length}개 카테고리 · ${fmtN(data.total)}개 공간`} sub="공개 자료로 직접 조사한 실제 업체들이에요. 독채 숙소·촬영 스튜디오·반려동물 공간은 다음 확장 카테고리입니다." />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {Object.entries(CAT1).map(([name, m]) => (
             <Link key={name} to={`/category/${m.slug}`} className="pv-card flex items-center gap-3" style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 15, padding: "15px 17px", textDecoration: "none" }}>

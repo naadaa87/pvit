@@ -3,8 +3,8 @@
    검색엔진·미리보기 봇은 걸러낸다 */
 import { ensureSchema, q, json, kst, currentMember } from "../_db.js";
 
-const TYPES = new Set(["pageview", "leave", "click", "like", "unlike", "search", "booking", "host_apply", "signup", "share"]);
-const PTYPES = new Set(["home", "search", "space", "category", "region", "guides", "guide", "community", "post", "host", "host_apply", "host_center", "host_guide", "hotdeal", "about", "faq", "legal", "account", "other"]);
+const TYPES = new Set(["pageview", "leave", "click", "like", "unlike", "search", "booking", "host_apply", "signup", "share", "checkin", "post", "review", "play", "lang"]);
+const PTYPES = new Set(["home", "search", "space", "category", "region", "guides", "guide", "community", "post", "host", "host_apply", "host_center", "host_guide", "hotdeal", "about", "faq", "legal", "account", "write", "play", "ranking", "profile", "reference", "other"]);
 const BOT = /(bot|crawler|spider|slurp|headless|lighthouse|pingdom|yeti|daumoa|facebookexternalhit|kakaotalk-scrap|preview|python-requests|curl\/|wget)/i;
 const s = (v, n) => (typeof v === "string" ? v.slice(0, n) : null);
 const num = (v) => (typeof v === "number" && isFinite(v) ? v : null);

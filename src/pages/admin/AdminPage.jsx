@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { LayoutDashboard, BarChart3, MapPin, BookOpen, Users, Inbox, Target, LogOut, RefreshCw, Lock, ExternalLink, Database, KeyRound, CalendarDays } from "lucide-react";
+import { LayoutDashboard, BarChart3, MapPin, BookOpen, Users, Inbox, Target, LogOut, RefreshCw, Lock, ExternalLink, Database, KeyRound, CalendarDays, Activity, Trophy, MessagesSquare } from "lucide-react";
 import { C } from "../../styles/tokens.js";
 import { Link, useRoute } from "../../lib/router.jsx";
 import { useApp } from "../../lib/app-context.jsx";
@@ -8,13 +8,17 @@ import { adminApi } from "../../lib/member.js";
 import { setOptOut } from "../../lib/track.js";
 import { Logo } from "../../components/ui.jsx";
 import { DashboardTab, TrafficTab, SpacesTab, ContentTab, MembersTab, SubmissionsTab, KpiTab } from "./sections.jsx";
+import { EngagementTab, CommunityAdminTab, LiveTab } from "./sections2.jsx";
 
 export const TABS = [
   ["dashboard", "KPI 대시보드", LayoutDashboard],
+  ["live", "실시간·언어·AI", Activity],
   ["traffic", "방문·유입", BarChart3],
   ["spaces", "공간(지점) 성과", MapPin],
   ["content", "콘텐츠·검색", BookOpen],
   ["members", "회원", Users],
+  ["engagement", "참여·등급·포인트", Trophy],
+  ["community", "커뮤니티 관리", MessagesSquare],
   ["submissions", "접수 관리", Inbox],
   ["kpi", "KPI 정의·목표", Target],
 ];
@@ -113,7 +117,7 @@ export function AdminPage() {
   if (!status.authed) return <Login onDone={check} />;
 
   const logout = async () => { await adminApi.logout(); check(); };
-  const Section = { dashboard: DashboardTab, traffic: TrafficTab, spaces: SpacesTab, content: ContentTab, members: MembersTab, submissions: SubmissionsTab, kpi: KpiTab }[tab];
+  const Section = { dashboard: DashboardTab, live: LiveTab, traffic: TrafficTab, spaces: SpacesTab, content: ContentTab, members: MembersTab, engagement: EngagementTab, community: CommunityAdminTab, submissions: SubmissionsTab, kpi: KpiTab }[tab];
 
   return (
     <div className="lg:flex" style={{ minHeight: "100vh" }}>
@@ -145,7 +149,7 @@ export function AdminPage() {
       <main style={{ flex: 1, minWidth: 0, padding: "20px clamp(14px, 3vw, 30px) 60px" }}>
         <h1 style={{ fontSize: 22, fontWeight: 900, color: C.ink, margin: "0 0 12px" }}>{TABS.find((t) => t[0] === tab)[1]}</h1>
         {/* 필터는 한 줄, 아래 모든 수치에 같이 적용 */}
-        {tab !== "kpi" && (
+        {tab !== "kpi" && tab !== "community" && (
           <div className="flex items-center gap-2 flex-wrap" style={{ marginBottom: 16 }}>
             <CalendarDays size={16} color={C.sub} />
             {PRESETS.map(([id, label]) => (

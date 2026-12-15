@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { BookOpen, Clock, ChevronRight, ArrowRight } from "lucide-react";
 import { C } from "../styles/tokens.js";
 import { Link } from "../lib/router.jsx";
 import { useSEO, ld } from "../lib/seo.jsx";
 import { Container, Breadcrumb, SectionHead } from "../components/ui.jsx";
 import { GUIDES, GUIDE_SECTIONS, guideBySlug } from "../content/guides.js";
+import { gameApi } from "../lib/game.js";
 import { NotFoundPage } from "./StaticPages.jsx";
 
 /* /guide — 가이드 허브 (콘텐츠 SEO 허브) */
@@ -72,6 +73,8 @@ export function GuideArticlePage({ slug }) {
       ld.article({ title: g.title, description: g.description, path: `/guide/${g.slug}`, date: g.date, section: g.section }),
     ],
   });
+  // 15초 이상 읽으면 가이드 읽기 포인트
+  useEffect(() => { const t = setTimeout(() => gameApi.act("guide", g.slug), 15000); return () => clearTimeout(t); }, [g.slug]);
   return (
     <Container className="py-8">
       <article style={{ maxWidth: 760, margin: "0 auto" }}>

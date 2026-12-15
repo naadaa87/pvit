@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Waves, Clapperboard, Dumbbell, PartyPopper, UtensilsCrossed, Baby, Briefcase, Sparkles } from "lucide-react";
+import { Waves, Clapperboard, Dumbbell, PartyPopper, UtensilsCrossed, Baby, Briefcase, Sparkles, Gem, Tent, Music } from "lucide-react";
 import { C } from "../styles/tokens.js";
+import { CAT_SLUGS, KIND_SLUGS, REGION_SLUGS, slugify as _slugify } from "../content/taxonomy.js";
 
 /* ---------- 운영 설정 ---------- */
 export const CONFIG = {
@@ -9,46 +10,34 @@ export const CONFIG = {
   VERIFY_MODE: "open",
   // 미검증(D) 공간 상세 페이지를 검색엔진에 색인시킬지. false = noindex (근거 없는 중복 페이지로 도메인 평가가 떨어지는 것을 방지)
   INDEX_UNVERIFIED: false,
+  // 실제 조사한 업체(1차 웹리서치)는 고유 설명이 있어 색인한다. 보류(hold) 항목은 제외.
+  INDEX_RESEARCHED: true,
+  // 단독 이용 여부 재확인이 필요한 '보류' 항목을 목록에 보일지
+  SHOW_HOLD: false,
   PAGE_SIZE: 24,
   DATA_URL: "data/spaces.json",
 };
 
 /* ---------- 대분류 메타 ---------- */
 export const CAT1 = {
-  "스파·웰니스": { slug: "spa", Icon: Waves, color: "#23B5C9", blurb: "프라이빗 사우나 · 1인 세신", short: "스파" },
-  "영화·게임": { slug: "cinema-game", Icon: Clapperboard, color: "#8B5CF6", blurb: "시네마룸 · 사운드룸", short: "영화·게임" },
-  "운동·스포츠": { slug: "sports", Icon: Dumbbell, color: "#12B76A", blurb: "1인 헬스룸 · 골프룸", short: "운동" },
-  "파티·모임": { slug: "party", Icon: PartyPopper, color: "#FF5C8A", blurb: "올인원 파티룸", short: "파티" },
-  "다이닝·쿠킹": { slug: "dining", Icon: UtensilsCrossed, color: "#FF7A45", blurb: "프라이빗 키친", short: "다이닝" },
-  "키즈·패밀리": { slug: "kids", Icon: Baby, color: "#FFB020", blurb: "프라이빗 워터룸", short: "키즈" },
-  "업무·스터디": { slug: "work", Icon: Briefcase, color: "#5B8DEF", blurb: "1인 포커스룸", short: "업무" },
+  "스파·웰니스": { slug: CAT_SLUGS["스파·웰니스"], Icon: Waves, color: "#23B5C9", blurb: "프라이빗 사우나 · 1인 세신", short: "스파" },
+  "영화·게임": { slug: CAT_SLUGS["영화·게임"], Icon: Clapperboard, color: "#8B5CF6", blurb: "시네마룸 · 사운드룸", short: "영화·게임" },
+  "운동·스포츠": { slug: CAT_SLUGS["운동·스포츠"], Icon: Dumbbell, color: "#12B76A", blurb: "1인 헬스룸 · 골프룸", short: "운동" },
+  "파티·모임": { slug: CAT_SLUGS["파티·모임"], Icon: PartyPopper, color: "#FF5C8A", blurb: "올인원 파티룸", short: "파티" },
+  "다이닝·쿠킹": { slug: CAT_SLUGS["다이닝·쿠킹"], Icon: UtensilsCrossed, color: "#FF7A45", blurb: "룸식당 · 원테이블 · 프라이빗 키친", short: "다이닝" },
+  "키즈·패밀리": { slug: CAT_SLUGS["키즈·패밀리"], Icon: Baby, color: "#FFB020", blurb: "프라이빗 워터룸", short: "키즈" },
+  "업무·스터디": { slug: CAT_SLUGS["업무·스터디"], Icon: Briefcase, color: "#5B8DEF", blurb: "포커스룸 · 세미나 · 워케이션", short: "업무" },
+  "행사·웨딩": { slug: CAT_SLUGS["행사·웨딩"], Icon: Gem, color: "#E0559C", blurb: "스몰웨딩 · 컨벤션", short: "행사" },
+  "아웃도어·캠핑": { slug: CAT_SLUGS["아웃도어·캠핑"], Icon: Tent, color: "#2F9E6E", blurb: "독채 글램핑 · 카라반", short: "캠핑" },
+  "취미·연습": { slug: CAT_SLUGS["취미·연습"], Icon: Music, color: "#7A6CF0", blurb: "댄스·보컬·악기 연습실", short: "연습" },
 };
 export const cat1Of = (name) => CAT1[name] || { slug: slugify(name), Icon: Sparkles, color: C.violet, blurb: "", short: name };
 
-/* 소분류 슬러그 */
-export const KIND_SLUG = {
-  "프라이빗 사우나": "private-sauna",
-  "1인 세신·스파": "sesin-spa",
-  "프라이빗 시네마룸": "cinema-room",
-  "프라이빗 사운드룸": "sound-room",
-  "1인 헬스룸": "private-gym",
-  "프라이빗 골프룸": "golf-room",
-  "올인원 파티룸": "party-room",
-  "프라이빗 키친": "private-kitchen",
-  "프라이빗 워터룸": "kids-water-room",
-  "포커스룸": "focus-room",
-};
+/* 소분류·지역 슬러그 (src/content/taxonomy.js 공용) */
+export const KIND_SLUG = KIND_SLUGS;
+export const REGION_SLUG = REGION_SLUGS;
 
-/* 지역 슬러그 */
-export const REGION_SLUG = {
-  서울: "seoul", 경기: "gyeonggi", 인천: "incheon", 부산: "busan", 대구: "daegu", 광주: "gwangju",
-  대전: "daejeon", 울산: "ulsan", 세종: "sejong", 강원: "gangwon", 충북: "chungbuk", 충남: "chungnam",
-  전북: "jeonbuk", 전남: "jeonnam", 경북: "gyeongbuk", 경남: "gyeongnam", 제주: "jeju",
-};
-
-export function slugify(s) {
-  return encodeURIComponent(String(s || "").trim().replace(/\s+/g, "-"));
-}
+export const slugify = _slugify;
 export const kindSlug = (c3) => KIND_SLUG[c3] || slugify(c3);
 export const regionSlug = (sido) => REGION_SLUG[sido] || slugify(sido);
 
@@ -86,11 +75,13 @@ export function enrich(raw) {
     ...r,
     kind: kinds[r.k] || kinds[0],
     desc: r.desc || descs[r.d] || "",
-    grade: r.grade || raw.meta?.defaultGrade || "D",
+    // grade = 정보 검증 단계(A 호스트 인증 · B 공식채널 검증 · 그 외 D 미검증)
+    grade: r.grade === "A" || r.grade === "B" ? r.grade : raw.meta?.defaultGrade || "D",
     naver: r.naverUrl || naverUrl(r.q || `${r.n} ${r.s} ${r.g}`),
     google: r.googleUrl || googleUrl(r.q || `${r.n} ${r.s} ${r.g}`),
   }));
   if (CONFIG.VERIFY_MODE === "strict") spaces = spaces.filter((s) => s.grade === "A" || s.grade === "B");
+  if (!CONFIG.SHOW_HOLD) spaces = spaces.filter((s) => !s.hold);
 
   const regions = {};
   spaces.forEach((s) => { (regions[s.s] = regions[s.s] || new Set()).add(s.g); });
@@ -135,16 +126,25 @@ export function filterSpaces(data, f) {
   if (f.gu) arr = arr.filter((s) => s.g === f.gu);
   if (f.price) arr = arr.filter((s) => s.kind.price === f.price);
   if (f.tag) arr = arr.filter((s) => s.kind.tags.includes(f.tag));
-  if (f.grade) arr = arr.filter((s) => s.grade === "A" || s.grade === "B");
+  if (f.grade) arr = arr.filter((s) => s.grade === "A" || s.grade === "B" || s.v);
+  if (f.pg) arr = arr.filter((s) => s.pg === f.pg);
   if (f.q && f.q.trim()) {
     const q = f.q.trim().toLowerCase();
     arr = arr.filter((s) => (s.n + " " + s.desc + " " + s.q + " " + s.kind.c3 + " " + s.kind.c1 + " " + s.kind.tags.join(" ")).toLowerCase().includes(q));
   }
   if (f.sort === "이름순") arr = [...arr].sort((a, b) => a.n.localeCompare(b.n, "ko"));
   else if (f.sort === "지역순") arr = [...arr].sort((a, b) => (a.s + a.g).localeCompare(b.s + b.g, "ko"));
-  else if (f.sort === "인증순") arr = [...arr].sort((a, b) => gradeRank(a.grade) - gradeRank(b.grade));
+  else if (f.sort === "인증순") arr = [...arr].sort((a, b) => gradeRank(a.grade) - gradeRank(b.grade) || (b.v || 0) - (a.v || 0) || pgRank(a.pg) - pgRank(b.pg));
   return arr;
 }
+const pgRank = (g) => ({ S: 0, A: 1, B: 2 }[g] ?? 3);
 const gradeRank = (g) => ({ A: 0, B: 1, C: 2 }[g] ?? 3);
+
+/* 검색엔진 색인 대상인지: 검증(A/B) 또는 실제 조사한 업체(보류 제외) */
+export function isIndexable(s) {
+  if (s.grade === "A" || s.grade === "B") return true;
+  if (CONFIG.INDEX_UNVERIFIED) return true;
+  return CONFIG.INDEX_RESEARCHED && !s.hold && !!(s.desc && s.desc.length > 10);
+}
 
 export const fmtN = (n) => (n || 0).toLocaleString("ko-KR");

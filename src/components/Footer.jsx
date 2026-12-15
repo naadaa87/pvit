@@ -18,7 +18,7 @@ export function Footer() {
           <div className="col-span-2 md:col-span-1">
             <Logo dark />
             <p style={{ color: C.subDark, marginTop: 14, fontSize: 13.5, lineHeight: 1.7 }}>
-              파티룸부터 프라이빗 스파, 룸식당, 독채 숙소, 키즈룸까지. 남들과 섞이지 않는 프라이빗 공간을 한 곳에서.
+              파티룸부터 프라이빗 사우나, 룸식당, 1인 세신, 글램핑, 스몰웨딩까지. 남들과 섞이지 않는 프라이빗 공간을 한 곳에서.
             </p>
           </div>
           <div>
@@ -27,6 +27,9 @@ export function Footer() {
             <Link to="/hotdeal" style={item}>핫딜·타임딜</Link>
             <Link to="/guide" style={item}>프라이빗 공간 가이드</Link>
             <Link to="/community" style={item}>커뮤니티</Link>
+            <Link to="/play" style={item}>놀이터 (출석·룰렛·테스트)</Link>
+            <Link to="/ranking" style={item}>랭킹</Link>
+            <Link to="/badges" style={item}>회원 등급·뱃지</Link>
             <Link to="/faq" style={item}>자주 묻는 질문</Link>
             <Link to="/about" style={item}>PVIT 소개</Link>
           </div>
@@ -49,13 +52,20 @@ export function Footer() {
             <Link to="/host/center" style={item}>호스트 센터</Link>
             <Link to="/host/guide" style={item}>호스트 운영 가이드</Link>
             <Link to="/host" query={{ section: "ads" }} style={item}>광고·제휴 문의</Link>
+            <div style={{ ...col, marginTop: 18 }}>자료</div>
+            <Link to="/standard" style={item}>프라이빗 공간 기준</Link>
+            <Link to="/glossary" style={item}>용어집</Link>
+            <Link to="/data" style={item}>데이터 리포트</Link>
           </div>
         </div>
         <div style={{ borderTop: "1px solid rgba(255,255,255,.1)", marginTop: 36, paddingTop: 20, display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", fontSize: 12.5, color: "rgba(255,255,255,.42)" }}>
           <div className="flex flex-wrap gap-4">
             <Link to="/terms" style={{ color: "inherit", textDecoration: "none" }}>이용약관</Link>
             <Link to="/privacy" style={{ color: "inherit", textDecoration: "none", fontWeight: 700 }}>개인정보처리방침</Link>
-            <span>현재 목록은 1차 수집 데이터로 검증이 진행 중입니다.</span>
+            <a href="/en" hrefLang="en" style={{ color: "inherit", textDecoration: "none" }}>English</a>
+            <a href="/zh" hrefLang="zh-Hans" style={{ color: "inherit", textDecoration: "none" }}>中文</a>
+            <a href="/ja" hrefLang="ja" style={{ color: "inherit", textDecoration: "none" }}>日本語</a>
+            <span>공간 정보는 공개 자료를 바탕으로 프빗이 직접 조사했습니다. 방문 전 운영 여부를 확인해 주세요.</span>
           </div>
           <span>© 2026 PVIT · 우리끼리 쓰는 모든 공간</span>
         </div>

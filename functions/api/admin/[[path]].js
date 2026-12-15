@@ -12,11 +12,19 @@
    GET  submissions?kind&status    입점 신청·예약 요청·문의 목록
    POST submissions/status {id, status}
    GET/POST targets                월간 KPI 목표
+   GET  engagement?from&to         참여·게임 KPI (DAU/WAU/MAU, 활동별 P, 등급 분포, 코호트)
+   GET  realtime                   최근 5분·30분 접속
+   GET  locales?from&to            언어별(ko/en/zh/ja) 방문
+   GET  community?kind&status      글·댓글·후기·신고 목록
+   POST moderate {kind,id,status}  숨김/복구, 신고 처리
+   POST points {uid,pts,memo}      포인트 지급·차감
+   POST ban {uid,on}               활동 제한
    ------------------------------------------------------------ */
 import {
   ensureSchema, q, json, readJson, sameOrigin, kst, isDay, sha256, safeEqual,
   signToken, verifyToken, getCookie, setCookie, tooManyFails, recordFail, clientKey,
 } from "../../_db.js";
+import { engagement, realtime, locales, communityAdmin, moderate, points, ban } from "../../_admin2.js";
 
 const ADMIN_COOKIE = "pvit_a";
 const ADMIN_TTL = 12 * 3600;
@@ -358,6 +366,10 @@ export async function onRequest({ request, env, params }) {
       if (action === "members") return json({ ok: true, ...(await members(env, url)) });
       if (action === "members.csv") return membersCsv(env);
       if (action === "submissions") return json({ ok: true, ...(await submissions(env, url)) });
+      if (action === "engagement") return json({ ok: true, ...(await engagement(env, url)) });
+      if (action === "realtime") return json({ ok: true, ...(await realtime(env)) });
+      if (action === "locales") return json({ ok: true, ...(await locales(env, url)) });
+      if (action === "community") return json({ ok: true, ...(await communityAdmin(env, url)) });
       if (action === "targets") {
         const r = await q.first(env, "SELECT v FROM meta WHERE k='kpi_targets'");
         return json({ ok: true, targets: r?.v ? JSON.parse(r.v) : null });
@@ -371,6 +383,9 @@ export async function onRequest({ request, env, params }) {
         await q.run(env, "UPDATE submissions SET status=? WHERE id=?", b.status, String(b.id || ""));
         return json({ ok: true });
       }
+      if (action === "moderate") return json(await moderate(env, b));
+      if (action === "points") return json(await points(env, b));
+      if (action === "ban") return json(await ban(env, b));
       if (action === "targets") {
         const keys = ["uv", "signups", "contactClicks", "bookingRequests", "hostApplies", "conversionRate"];
         const t = {};

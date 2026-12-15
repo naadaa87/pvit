@@ -26,17 +26,28 @@ export function landingName(ptype, ref) {
 
 export function pageName(path, ptype, ref, data) {
   if (path === "/") return "홈";
+  const lm = /^\/(en|zh|ja)(\/|$)/.exec(path || "");
+  if (lm) return `[${lm[1].toUpperCase()}] ` + (path.replace(/^\/(en|zh|ja)/, "") || "/");
   if (ptype === "space") return data?.byId[ref]?.n ? `공간 · ${data.byId[ref].n}` : `공간 · ${ref}`;
   if (ptype === "guide") return `가이드 · ${guideTitle(ref)}`;
   if (["category", "region", "post", "guides", "community", "hotdeal", "host", "host_guide", "about", "faq"].includes(ptype)) return landingName(ptype, ref);
   return {
-    search: "공간찾기", host_apply: "입점 신청서", host_center: "호스트 센터", legal: "약관·개인정보", account: "회원(로그인·가입·마이)",
+    search: "공간찾기", write: "글쓰기", play: "놀이터", ranking: "랭킹·뱃지", profile: "회원 프로필", reference: "기준·용어·데이터",
+    host_apply: "입점 신청서", host_center: "호스트 센터", legal: "약관·개인정보", account: "회원(로그인·가입·마이)",
   }[ptype] || path;
 }
 
 export const SOURCE = {
   naver: "네이버", google: "구글", kakao: "카카오(톡·다음)", instagram: "인스타그램", facebook: "페이스북",
   youtube: "유튜브", bing: "빙", sns: "기타 SNS", choisijun: "choisijun.com", direct: "직접 방문·즐겨찾기", other: "기타 사이트",
+  chatgpt: "AI · ChatGPT", perplexity: "AI · 퍼플렉시티", claude: "AI · Claude", gemini: "AI · 제미나이", copilot: "AI · 코파일럿", ai_kr: "AI · 국내(클로바X·뤼튼 등)",
+};
+export const LANG = { ko: "한국어", en: "English", zh: "中文", ja: "日本語" };
+export const ACTION = {
+  signup: "가입 환영", profile: "프로필 완성", checkin: "출석", streak7: "7일 연속 보너스", streak30: "30일 연속 보너스",
+  post: "글쓰기", post_long: "정성 글 보너스", comment: "댓글", like_got: "공감 받음", review: "후기", view: "공간 둘러보기",
+  wish: "찜", guide: "가이드 읽기", share: "공유", booking: "예약 요청", quiz: "취향 테스트", worldcup: "공간 월드컵",
+  roulette: "룰렛", mission: "오늘의 미션", admin: "운영자 조정",
 };
 export const DEVICE = { mobile: "모바일", tablet: "태블릿", desktop: "PC" };
 export const CLICK = { naver: "네이버지도", google: "구글지도", tel: "전화", reserve: "예약 페이지", home: "홈페이지", insta: "인스타그램", kakao: "카카오톡 채널" };
@@ -74,6 +85,14 @@ export const KPI_DEFS = [
   ["입점 신청", "호스트 입점 신청서 제출 수", "접수 기준", "공급(호스트) 확보 속도"],
   ["가이드 완독률", "가이드 글을 90% 이상 스크롤한 방문의 비율", "가이드별 스크롤 깊이", "콘텐츠 품질 (SEO 유입의 질)"],
   ["결과 없는 검색어", "검색했는데 결과가 0건이었던 검색어", "검색 이벤트 중 결과 수 0", "추가해야 할 공간·지역 데이터 목록"],
+  ["DAU · WAU · MAU", "오늘 / 최근 7일 / 최근 30일 동안 들어온 방문자(또는 활동한 회원) 수", "방문자는 페이지뷰, 회원은 포인트 기록 기준", "서비스를 '자주' 쓰는 사람의 규모"],
+  ["고착도 (DAU÷MAU)", "한 달 방문자 중 오늘도 온 사람의 비율", "DAU ÷ MAU", "습관처럼 들어오는지 (20% 이상이면 양호)"],
+  ["출석 체크 수", "하루 동안 출석 버튼을 누른 회원 수", "포인트 기록의 출석 건수", "매일 돌아오는 회원 규모"],
+  ["커뮤니티 활동", "글·댓글·후기 작성 수", "작성일 기준, 삭제 글 포함", "사용자 생성 콘텐츠(UGC) 증가 속도 — SEO 자산"],
+  ["평균 별점", "기간 안에 작성된 후기의 평균 별점", "1~5점 평균", "공간 품질에 대한 이용자 평가"],
+  ["주차별 재활동률 (코호트)", "가입 주별로, 가입 1~4주 뒤에도 포인트 활동을 한 회원 비율", "가입 후 n주차에 활동한 회원 ÷ 그 주 가입자", "가입 후 얼마나 남아 있는지"],
+  ["언어별 방문", "/en·/zh·/ja 외국어 페이지 방문", "주소 앞부분으로 구분", "외국인 이용 수요"],
+  ["AI 유입", "ChatGPT·퍼플렉시티·Claude·제미나이 등 AI 서비스에서 링크를 타고 들어온 방문", "유입 경로(리퍼러) 기준", "AI 답변 노출(GEO) 성과"],
 ];
 
 export const TARGET_FIELDS = [

@@ -11,9 +11,16 @@ import { Footer } from "./components/Footer.jsx";
 import { HomePage } from "./pages/HomePage.jsx";
 import { SearchPage } from "./pages/SearchPage.jsx";
 import { DetailPage } from "./pages/DetailPage.jsx";
-import { CategoryPage, RegionPage } from "./pages/LandingPages.jsx";
+import { CategoryPage, RegionPage, RegionKindPage } from "./pages/LandingPages.jsx";
 import { GuideIndexPage, GuideArticlePage } from "./pages/GuidePages.jsx";
-import { CommunityPage, PostPage } from "./pages/CommunityPages.jsx";
+import { CommunityPage, PostPage, UserPostPage, WritePage } from "./pages/CommunityPages.jsx";
+import { PlayPage, TastePage, WorldcupPage } from "./pages/PlayPages.jsx";
+import { RankingPage, BadgesPage, UserPage } from "./pages/RankingPages.jsx";
+import { StandardPage, GlossaryPage, DataPage } from "./pages/ReferencePages.jsx";
+import { IntlHome, IntlSearch, IntlSpace, IntlCategory, IntlRegion, IntlAbout, IntlFaq, IntlGuide, IntlHeader, IntlFooter } from "./pages/intl/IntlPages.jsx";
+import { RewardLayer } from "./components/game-ui.jsx";
+import { gameApi, setGameMember } from "./lib/game.js";
+import { langOf } from "./i18n/paths.js";
 import { HotDealPage, AboutPage, FaqPage, LegalPage, NotFoundPage } from "./pages/StaticPages.jsx";
 import { HostLandingPage } from "./pages/HostLanding.jsx";
 import { HostApplyPage } from "./pages/HostApply.jsx";
@@ -34,11 +41,33 @@ export const ROUTES = [
   { path: "/space/:id", render: (p) => <DetailPage id={p.id} /> },
   { path: "/category/:slug", render: (p) => <CategoryPage slug={p.slug} /> },
   { path: "/region/:slug", render: (p) => <RegionPage slug={p.slug} /> },
+  { path: "/region/:slug/:kind", render: (p) => <RegionKindPage slug={p.slug} kind={p.kind} /> },
   { path: "/guide", render: () => <GuideIndexPage /> },
   { path: "/guide/:slug", render: (p) => <GuideArticlePage slug={p.slug} /> },
   { path: "/hotdeal", render: () => <HotDealPage /> },
   { path: "/community", render: () => <CommunityPage /> },
+  { path: "/community/write", render: () => <WritePage /> },
+  { path: "/community/post/:id", render: (p) => <UserPostPage id={p.id} /> },
   { path: "/community/:id", render: (p) => <PostPage id={p.id} /> },
+  { path: "/play", render: () => <PlayPage /> },
+  { path: "/play/test", render: () => <TastePage /> },
+  { path: "/play/worldcup", render: () => <WorldcupPage /> },
+  { path: "/ranking", render: () => <RankingPage /> },
+  { path: "/badges", render: () => <BadgesPage /> },
+  { path: "/u/:id", render: (p) => <UserPage id={p.id} /> },
+  { path: "/standard", render: () => <StandardPage /> },
+  { path: "/glossary", render: () => <GlossaryPage /> },
+  { path: "/data", render: () => <DataPage /> },
+  ...["en", "zh", "ja"].flatMap((l) => [
+    { path: `/${l}`, render: () => <IntlHome lang={l} /> },
+    { path: `/${l}/search`, render: () => <IntlSearch lang={l} /> },
+    { path: `/${l}/space/:id`, render: (p) => <IntlSpace lang={l} id={p.id} /> },
+    { path: `/${l}/category/:slug`, render: (p) => <IntlCategory lang={l} slug={p.slug} /> },
+    { path: `/${l}/region/:slug`, render: (p) => <IntlRegion lang={l} slug={p.slug} /> },
+    { path: `/${l}/about`, render: () => <IntlAbout lang={l} /> },
+    { path: `/${l}/faq`, render: () => <IntlFaq lang={l} /> },
+    { path: `/${l}/guide`, render: () => <IntlGuide lang={l} /> },
+  ]),
   { path: "/host", render: () => <HostLandingPage /> },
   { path: "/host/apply", render: () => <HostApplyPage /> },
   { path: "/host/center", render: () => <HostCenterPage /> },
@@ -86,6 +115,7 @@ function Shell({ data }) {
     save("wish", [...nx]);
     setWish(nx);
     track(had ? "unlike" : "like", { ref: id });
+    if (!had) gameApi.act("wish", id);
   };
   const setHostSession = (s) => { setHostSessionState(s); if (s) save("host-session", s); else remove("host-session"); };
 
@@ -95,6 +125,7 @@ function Shell({ data }) {
   useEffect(() => {
     memberApi.me().then((r) => { if (r.ok) setMember(r.member || null); setMemberReady(true); });
   }, []);
+  useEffect(() => { setGameMember(!!member); }, [member]);
 
   // 페이지 이동마다 방문 기록 + 토스트 정리
   useEffect(() => { setToast(""); trackPage(pathname); }, [pathname]);
@@ -115,6 +146,20 @@ function Shell({ data }) {
     );
   }
 
+  const lang = langOf(pathname);
+  if (lang !== "ko") {
+    return (
+      <AppCtx.Provider value={ctx}>
+        <div id="pvit" style={{ background: C.bg, minHeight: "100vh" }} data-ready="1">
+          <IntlHeader lang={lang} />
+          <main><Switch routes={ROUTES} pathname={pathname} /></main>
+          <IntlFooter lang={lang} />
+          <Toast msg={toast} />
+        </div>
+      </AppCtx.Provider>
+    );
+  }
+
   return (
     <AppCtx.Provider value={ctx}>
       <div id="pvit" style={{ background: C.bg, minHeight: "100vh" }} data-ready="1">
@@ -127,6 +172,7 @@ function Shell({ data }) {
         </main>
         <Footer />
         <Toast msg={toast} />
+        <RewardLayer />
       </div>
     </AppCtx.Provider>
   );

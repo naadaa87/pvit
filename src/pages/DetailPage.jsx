@@ -1,22 +1,34 @@
-import React, { useState, useMemo } from "react";
-import { MapPin, Navigation, Phone, Heart, Globe, CalendarDays, ShieldCheck, Check, CheckCircle2, MessageCircle, ArrowRight, ChevronDown, ChevronUp, Info, Wallet, Lock, Sparkles, Flag, Instagram } from "lucide-react";
+import React, { useState, useMemo, useEffect } from "react";
+import { MapPin, Navigation, Phone, Heart, Globe, CalendarDays, ShieldCheck, Check, CheckCircle2, MessageCircle, ArrowRight, ChevronDown, ChevronUp, Info, Wallet, Lock, Sparkles, Flag, Instagram, Share2 } from "lucide-react";
 import { C } from "../styles/tokens.js";
 import { Link, useRoute } from "../lib/router.jsx";
 import { useApp } from "../lib/app-context.jsx";
-import { CONFIG, cat1Of, telUrl, regionSlug } from "../lib/data.js";
+import { CONFIG, cat1Of, telUrl, regionSlug, isIndexable } from "../lib/data.js";
 import { useSEO, ld } from "../lib/seo.jsx";
-import { Container, SpaceImg, VerifyBadge, PrivacyTag, VerifyNotice, Breadcrumb, SectionHead } from "../components/ui.jsx";
+import { Container, SpaceImg, VerifyBadge, PrivacyTag, PrivacyGrade, VerifyNotice, Breadcrumb, SectionHead } from "../components/ui.jsx";
 import { SpaceCard } from "../components/SpaceCard.jsx";
 import { BookingRequest } from "../components/BookingRequest.jsx";
-import { trackClick } from "../lib/track.js";
+import { trackClick, track } from "../lib/track.js";
 import { GUIDES_BY_CAT, guideBySlug } from "../content/guides.js";
 import { NotFoundPage } from "./StaticPages.jsx";
+import { Reviews } from "../components/Reviews.jsx";
+import { gameApi } from "../lib/game.js";
 
 export function DetailPage({ id }) {
   const { data, wish, toggleWish, notify } = useApp();
   const s = data.byId[id];
   if (!s) return <NotFoundPage />;
   return <Detail s={s} data={data} wish={wish} toggleWish={toggleWish} notify={notify} />;
+}
+
+function faqsFor(s) {
+  const k = s.kind;
+  const pgText = { S: "독채·단독 대관(S등급)", A: "독립룸(A등급)", B: "구획·부스형(B등급)" }[s.pg];
+  return [
+    [`${s.n}은 어디에 있나요?`, `${s.a || `${s.s} ${s.g !== "확인중" ? s.g : ""}`.trim()}에 있는 ${k.c3}입니다. 정확한 위치와 운영 시간은 네이버지도·구글지도에서 확인하세요.`],
+    [`${s.n}은 프라이빗한가요?`, pgText ? `프빗 기준으로 ${pgText}에 해당합니다. 이용 형태는 "${k.form}"입니다.` : `이용 형태는 "${k.form}"으로 분류되어 있습니다.`],
+    [`${k.c3} 가격은 보통 얼마인가요?`, `같은 유형 공간의 일반적인 금액대는 ${k.price}입니다. 이 공간의 실제 요금은 공식 예약 채널에서 확인하세요.`],
+  ];
 }
 
 function Detail({ s, data, wish, toggleWish, notify }) {
@@ -42,15 +54,31 @@ function Detail({ s, data, wish, toggleWish, notify }) {
     description: desc.slice(0, 155),
     path: `/space/${s.id}`,
     image: s.img,
-    noindex: !verified && !CONFIG.INDEX_UNVERIFIED,
+    noindex: !isIndexable(s),
     jsonLd: [
       ld.breadcrumb([{ name: "홈", path: "/" }, { name: k.c1, path: `/category/${cat.slug}` }, { name: `${s.s}`, path: `/region/${regionSlug(s.s)}` }, { name: s.n, path: `/space/${s.id}` }]),
-      ...(verified ? [ld.place(s)] : []),
+      ...(isIndexable(s) ? [ld.place(s), ld.faq(faqsFor(s))] : []),
     ],
   });
 
-  const privacyPoints = [k.form, "예약 시간 내 우리 일행만 이용", "외부인과 동선이 겹치지 않는 독립 구조", "예약제 기반 운영"];
+  const privacyPoints = s.pg === "B"
+    ? [k.form, "부스·칸막이로 시선과 소리를 나눈 구조", "공용 복도·화장실은 다른 이용객과 함께 쓸 수 있음", "예약제 기반 운영"]
+    : s.pg === "S"
+      ? [k.form, "예약 시간 동안 공간 전체를 우리 일행만 이용", "다른 팀과 입구·동선이 겹치지 않음", "예약제 기반 운영"]
+      : [k.form, "예약 시간 내 우리 일행만 쓰는 독립된 방", "문으로 닫혀 옆 팀과 시선이 분리됨", "예약제 기반 운영"];
+  useEffect(() => { gameApi.act("view", s.id, { c1: k.c1, sido: s.s }); }, [s.id]);
+  const share = async () => {
+    const url = `${window.location.origin}/space/${s.id}`;
+    const text = `${s.n} · ${s.s} ${k.c3} | 프빗`;
+    try {
+      if (navigator.share) await navigator.share({ title: text, url });
+      else { await navigator.clipboard.writeText(url); notify("링크를 복사했어요"); }
+      track("share", { ref: s.id });
+      gameApi.act("share", s.id);
+    } catch { /* 공유 취소 */ }
+  };
   const faqs = [
+    ...faqsFor(s),
     ["정말 우리 일행만 쓰는 건가요?", `이 공간의 이용 방식은 "${k.form}"으로 분류되어 있어요. 예약 시간 동안 다른 팀과 공간이 겹치지 않는 구조인지, 예약 전 지도·전화로 한 번 더 확인하시길 권해요.`],
     ["가격은 정확한가요?", `표시된 "${k.price}"은 동일 유형 공간의 일반적인 금액대예요. 요일·시간·인원에 따라 달라질 수 있으니 예약 채널에서 최종 확인해 주세요.`],
     ["예약은 어떻게 하나요?", verified ? "아래 '예약 요청' 버튼으로 날짜·시간·인원을 보내면 호스트가 확인 후 안내합니다. 네이버예약·전화 등 기존 채널로도 예약할 수 있어요." : "네이버지도에서 해당 공간을 찾은 뒤 네이버예약·전화·홈페이지 등 공식 채널로 예약하시면 됩니다. '예약 요청' 버튼으로 요청서를 만들어 문의에 활용할 수도 있어요."],
@@ -88,6 +116,11 @@ function Detail({ s, data, wish, toggleWish, notify }) {
           <Heart size={16} fill={liked ? C.coral : "none"} color={liked ? C.coral : C.text} /> {liked ? "찜 해제" : "찜하기"}
         </button>
       )}
+      {full && (
+        <button className="pv-btn pv-ghost w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }} onClick={share}>
+          <Share2 size={16} /> 공유하기
+        </button>
+      )}
     </div>
   );
 
@@ -116,7 +149,8 @@ function Detail({ s, data, wish, toggleWish, notify }) {
 
           <div style={{ marginTop: 18 }}>
             <div className="flex items-center gap-2" style={{ flexWrap: "wrap" }}>
-              <VerifyBadge grade={s.grade} size="lg" />
+              <VerifyBadge grade={s.grade} v={s.v} size="lg" />
+              <PrivacyGrade pg={s.pg} />
               <PrivacyTag form={k.form} />
             </div>
             <h1 style={{ fontSize: "clamp(22px, 4vw, 32px)", fontWeight: 900, color: C.ink, letterSpacing: "-0.02em", margin: "12px 0 6px" }}>{s.n}</h1>
@@ -133,7 +167,7 @@ function Detail({ s, data, wish, toggleWish, notify }) {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <Fact icon={Wallet} label="예상 금액대" value={k.price} />
               <Fact icon={Lock} label="이용 방식" value={k.form} />
-              <Fact icon={MapPin} label="위치" value={`${s.s} ${s.g}`} />
+              <Fact icon={MapPin} label="위치" value={s.a || `${s.s} ${s.g}`} />
               <Fact icon={Sparkles} label="세부 유형" value={k.c3} />
             </div>
           </div>
@@ -187,15 +221,7 @@ function Detail({ s, data, wish, toggleWish, notify }) {
             </section>
           )}
 
-          <section style={{ marginTop: 26 }}>
-            <h2 style={{ fontSize: 19, fontWeight: 900, color: C.ink, marginBottom: 10 }}>이용 후기</h2>
-            <div style={{ background: "#fff", border: `1.5px dashed ${C.line}`, borderRadius: 16, padding: "26px 20px", textAlign: "center" }}>
-              <MessageCircle size={26} color={C.sub} style={{ margin: "0 auto 8px" }} />
-              <div style={{ fontWeight: 800, fontSize: 15, color: C.ink }}>아직 등록된 후기가 없어요</div>
-              <div style={{ fontSize: 13.5, color: C.sub, marginTop: 5 }}>다녀오셨다면 커뮤니티에 첫 후기를 남겨주세요.</div>
-              <Link to="/community" className="pv-btn pv-ghost" style={{ padding: "10px 20px", borderRadius: 11, fontSize: 13.5, marginTop: 14 }}>커뮤니티에 후기 쓰기 <ArrowRight size={14} /></Link>
-            </div>
-          </section>
+          <Reviews space={s} />
 
           <section style={{ marginTop: 26 }}>
             <h2 style={{ fontSize: 19, fontWeight: 900, color: C.ink, marginBottom: 10 }}>자주 묻는 질문</h2>

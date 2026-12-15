@@ -38,7 +38,8 @@ export function setOptOut(on) {
 /* 경로 → 페이지 유형·대상 */
 export function classify(pathname) {
   const p = pathname.split("?")[0];
-  const seg = p.split("/").filter(Boolean);
+  let seg = p.split("/").filter(Boolean);
+  if (["en", "zh", "ja"].includes(seg[0])) seg = seg.slice(1); // 다국어 페이지는 같은 분류로 (언어는 주소 앞부분으로 집계)
   const [a, b] = seg;
   if (!a) return { ptype: "home" };
   if (a === "admin") return null; // 관리자 화면은 수집하지 않음
@@ -47,7 +48,15 @@ export function classify(pathname) {
   if (a === "category" && b) return { ptype: "category", ref: b };
   if (a === "region" && b) return { ptype: "region", ref: b };
   if (a === "guide") return b ? { ptype: "guide", ref: b } : { ptype: "guides" };
-  if (a === "community") return b ? { ptype: "post", ref: b } : { ptype: "community" };
+  if (a === "community") {
+    if (b === "write") return { ptype: "write" };
+    if (b === "post") return { ptype: "post", ref: "u" + seg[2] };
+    return b ? { ptype: "post", ref: b } : { ptype: "community" };
+  }
+  if (a === "play") return { ptype: "play", ref: b };
+  if (a === "ranking" || a === "badges") return { ptype: "ranking", ref: a };
+  if (a === "u") return { ptype: "profile", ref: b };
+  if (["standard", "glossary", "data"].includes(a)) return { ptype: "reference", ref: a };
   if (a === "host") return { ptype: { apply: "host_apply", center: "host_center", guide: "host_guide" }[b] || "host" };
   if (a === "hotdeal") return { ptype: "hotdeal" };
   if (a === "about") return { ptype: "about" };
@@ -70,6 +79,8 @@ function sourceOf() {
     const host = new URL(document.referrer).hostname.replace(/^www\./, "");
     if (host === window.location.hostname.replace(/^www\./, "")) return { src: "direct", host: "" };
     const rules = [
+      [/(chatgpt\.com|chat\.openai\.com)$/, "chatgpt"], [/perplexity\.ai$/, "perplexity"], [/claude\.ai$/, "claude"],
+      [/gemini\.google\.com$/, "gemini"], [/copilot\.microsoft\.com$/, "copilot"], [/(wrtn\.ai|clova-x\.naver\.com|cue\.search\.naver\.com)$/, "ai_kr"],
       [/naver\.(com|me)$|naver\.net$/, "naver"], [/google\./, "google"], [/(daum\.net|kakao\.com)$/, "kakao"],
       [/instagram\.com$/, "instagram"], [/(facebook\.com|fb\.com)$/, "facebook"], [/(youtube\.com|youtu\.be)$/, "youtube"],
       [/bing\.com$/, "bing"], [/(threads\.net|x\.com|twitter\.com|t\.co)$/, "sns"], [/choisijun\.com$/, "choisijun"],

@@ -590,3 +590,6 @@ export function KpiTab() {
     </>
   );
 }
+
+/* 다른 관리자 화면에서 같이 쓰는 조각 */
+export { Card, Group, State, NoData, Table, downloadCsv, DlBtn, Trend };
