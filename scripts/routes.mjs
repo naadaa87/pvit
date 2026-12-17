@@ -52,12 +52,12 @@ export function buildRoutes() {
   add("/data", "0.7", "weekly", { lastmod: dataDate });
   add("/host", "0.7", "monthly");
   add("/host/guide", "0.6", "monthly");
-  add("/host/apply", "0.4", "monthly");
+  add("/host/apply", "0.4", "monthly", { index: false }); // 페이지에 noindex → 사이트맵에서 뺌
   add("/hotdeal", "0.5", "weekly");
   add("/about", "0.5", "monthly", { paired: true });
   add("/faq", "0.6", "monthly", { paired: true });
-  add("/terms", "0.2", "yearly");
-  add("/privacy", "0.2", "yearly");
+  add("/terms", "0.2", "yearly", { index: false });
+  add("/privacy", "0.2", "yearly", { index: false });
 
   Object.keys(byC1).forEach((c) => add(`/category/${TX.catSlugOf(c)}`, "0.9", "weekly", { paired: true, lastmod: dataDate }));
   Object.keys(byC3).forEach((c) => add(`/category/${TX.kindSlugOf(c)}`, "0.8", "weekly", { paired: true, lastmod: dataDate }));
