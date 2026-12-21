@@ -82,7 +82,7 @@ export function BookingRequest({ space, open, onClose }) {
       ) : (
         <div>
           <div style={{ background: C.bg, borderRadius: 12, padding: "10px 14px", fontSize: 13, color: C.sub, marginBottom: 14, lineHeight: 1.5 }}>
-            <b style={{ color: C.ink }}>{space.n}</b> · {space.s} {space.g} · {space.kind.price}
+            <b style={{ color: C.ink }}>{space.n}</b> · {space.s} {space.g} · {space.price || space.kind.price}
             {!verified && <div style={{ marginTop: 4, color: "#8A6100" }}>인증 전 공간입니다. 요청서를 만들어 공식 채널로 직접 문의하는 방식으로 진행됩니다.</div>}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

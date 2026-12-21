@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { MapPin, Navigation, Phone, Heart, Globe, CalendarDays, ShieldCheck, Check, CheckCircle2, MessageCircle, ArrowRight, ChevronDown, ChevronUp, Info, Wallet, Lock, Sparkles, Flag, Instagram, Share2 } from "lucide-react";
+import { MapPin, Navigation, Phone, Heart, Globe, CalendarDays, ShieldCheck, Check, CheckCircle2, MessageCircle, ArrowRight, ChevronDown, ChevronUp, Info, Wallet, Lock, Sparkles, Flag, Instagram, Share2, Users, Clock } from "lucide-react";
 import { C } from "../styles/tokens.js";
 import { Link, useRoute } from "../lib/router.jsx";
 import { useApp } from "../lib/app-context.jsx";
@@ -21,13 +21,22 @@ export function DetailPage({ id }) {
   return <Detail s={s} data={data} wish={wish} toggleWish={toggleWish} notify={notify} />;
 }
 
+/* 받침 유무에 따라 은/는, 이/가 */
+const josa = (w, a, b) => {
+  const c = String(w).trim().slice(-1).charCodeAt(0);
+  if (c < 0xac00 || c > 0xd7a3) return /[0-9LMNRlmnr]$/.test(String(w).trim()) ? a : b;
+  return (c - 0xac00) % 28 ? a : b;
+};
+
 function faqsFor(s) {
   const k = s.kind;
   const pgText = { S: "독채·단독 대관(S등급)", A: "독립룸(A등급)", B: "구획·부스형(B등급)" }[s.pg];
   return [
-    [`${s.n}은 어디에 있나요?`, `${s.a || `${s.s} ${s.g !== "확인중" ? s.g : ""}`.trim()}에 있는 ${k.c3}입니다. 정확한 위치와 운영 시간은 네이버지도·구글지도에서 확인하세요.`],
-    [`${s.n}은 프라이빗한가요?`, pgText ? `프빗 기준으로 ${pgText}에 해당합니다. 이용 형태는 "${k.form}"입니다.` : `이용 형태는 "${k.form}"으로 분류되어 있습니다.`],
-    [`${k.c3} 가격은 보통 얼마인가요?`, `같은 유형 공간의 일반적인 금액대는 ${k.price}입니다. 이 공간의 실제 요금은 공식 예약 채널에서 확인하세요.`],
+    [`${s.n}${josa(s.n, "은", "는")} 어디에 있나요?`, `${s.a || `${s.s} ${s.g !== "확인중" ? s.g : ""}`.trim()}에 있는 ${k.c3}입니다. 정확한 위치와 운영 시간은 네이버지도·구글지도에서 확인하세요.`],
+    [`${s.n}${josa(s.n, "은", "는")} 프라이빗한가요?`, pgText ? `프빗 기준으로 ${pgText}에 해당합니다. 이용 형태는 "${k.form}"입니다.` : `이용 형태는 "${k.form}"으로 분류되어 있습니다.`],
+    s.price
+      ? [`${s.n} 요금은 얼마인가요?`, `${s.price}부터 시작합니다. 요일(월~목·금·토·일)과 이용 시간대(낮·밤·올데이)에 따라 달라지니 아래 요금표와 예약 페이지에서 확인하세요.${s.cap ? ` 인원은 ${s.cap}입니다.` : ""}`]
+      : [`${k.c3} 가격은 보통 얼마인가요?`, `같은 유형 공간의 일반적인 금액대는 ${k.price}입니다. 이 공간의 실제 요금은 공식 예약 채널에서 확인하세요.`],
   ];
 }
 
@@ -42,12 +51,14 @@ function Detail({ s, data, wish, toggleWish, notify }) {
 
   const similar = useMemo(() => {
     const same = data.spaces.filter((x) => x.k === s.k && x.id !== s.id);
-    const local = same.filter((x) => x.s === s.s);
-    return [...local, ...same.filter((x) => x.s !== s.s)].slice(0, 4);
+    const near = same.filter((x) => x.s === s.s && x.g === s.g);
+    const local = same.filter((x) => x.s === s.s && x.g !== s.g);
+    return [...near, ...local, ...same.filter((x) => x.s !== s.s)].slice(0, 4);
   }, [data, s]);
 
   const guides = (GUIDES_BY_CAT[k.c1] || []).map(guideBySlug).filter(Boolean);
-  const desc = `${s.n} — ${s.s} ${s.g}의 ${k.c3}. ${k.form}, ${k.price}. ${s.desc} 네이버지도·구글지도로 위치와 최신 정보를 확인하고 공식 채널로 예약하세요.`;
+  const priceText = s.price || k.price;
+  const desc = `${s.n} — ${s.s} ${s.g}의 ${k.c3}. ${s.cap ? s.cap + ", " : `${k.form}, `}${priceText}. ${s.desc} 네이버지도·구글지도로 위치와 최신 정보를 확인하고 공식 채널로 예약하세요.`;
 
   useSEO({
     title: `${s.n} — ${s.s} ${s.g} ${k.c3}`,
@@ -80,7 +91,9 @@ function Detail({ s, data, wish, toggleWish, notify }) {
   const faqs = [
     ...faqsFor(s),
     ["정말 우리 일행만 쓰는 건가요?", `이 공간의 이용 방식은 "${k.form}"으로 분류되어 있어요. 예약 시간 동안 다른 팀과 공간이 겹치지 않는 구조인지, 예약 전 지도·전화로 한 번 더 확인하시길 권해요.`],
-    ["가격은 정확한가요?", `표시된 "${k.price}"은 동일 유형 공간의 일반적인 금액대예요. 요일·시간·인원에 따라 달라질 수 있으니 예약 채널에서 최종 확인해 주세요.`],
+    s.pk
+      ? ["가격은 정확한가요?", `요금표는 운영사가 공개한 기본 요금이에요. 기준 인원을 넘으면 추가 요금이 붙고, 명절·연말 같은 특정일은 달라질 수 있으니 예약 페이지에서 최종 금액을 확인해 주세요.`]
+      : ["가격은 정확한가요?", `표시된 "${k.price}"은 동일 유형 공간의 일반적인 금액대예요. 요일·시간·인원에 따라 달라질 수 있으니 예약 채널에서 최종 확인해 주세요.`],
     ["예약은 어떻게 하나요?", verified ? "아래 '예약 요청' 버튼으로 날짜·시간·인원을 보내면 호스트가 확인 후 안내합니다. 네이버예약·전화 등 기존 채널로도 예약할 수 있어요." : "네이버지도에서 해당 공간을 찾은 뒤 네이버예약·전화·홈페이지 등 공식 채널로 예약하시면 됩니다. '예약 요청' 버튼으로 요청서를 만들어 문의에 활용할 수도 있어요."],
   ];
 
@@ -165,20 +178,81 @@ function Detail({ s, data, wish, toggleWish, notify }) {
 
           <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18, padding: 20, marginTop: 18 }}>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <Fact icon={Wallet} label="예상 금액대" value={k.price} />
+              <Fact icon={Wallet} label={s.price ? "요금" : "예상 금액대"} value={priceText} />
               <Fact icon={Lock} label="이용 방식" value={k.form} />
               <Fact icon={MapPin} label="위치" value={s.a || `${s.s} ${s.g}`} />
-              <Fact icon={Sparkles} label="세부 유형" value={k.c3} />
+              {s.cap ? <Fact icon={Users} label="인원" value={s.cap} /> : <Fact icon={Sparkles} label="세부 유형" value={k.c3} />}
             </div>
           </div>
 
           <section style={{ marginTop: 26 }}>
             <h2 style={{ fontSize: 19, fontWeight: 900, color: C.ink, marginBottom: 10 }}>공간 소개</h2>
-            <p style={{ fontSize: 15, color: C.text, lineHeight: 1.75 }}>{s.desc}</p>
+            {(s.intro ? s.intro.split(/\n\s*\n/) : [s.desc]).map((para, i) => (
+              <p key={i} style={{ fontSize: 15, color: C.text, lineHeight: 1.75, margin: i ? "10px 0 0" : 0 }}>{para}</p>
+            ))}
             <div className="flex flex-wrap gap-1.5" style={{ marginTop: 12 }}>
               {k.tags.map((t) => <Link key={t} to="/search" query={{ tag: t }} className="pv-chip">#{t}</Link>)}
             </div>
+            {s.imgs?.length > 1 && (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(96px, 1fr))", gap: 8, marginTop: 16 }}>
+                {s.imgs.slice(1).map((src, i) => (
+                  <a key={src} href={src} target="_blank" rel="noopener noreferrer" style={{ display: "block", borderRadius: 12, overflow: "hidden", aspectRatio: "4 / 3", background: C.bg }}>
+                    <img src={src} alt={`${s.n} 사진 ${i + 2}`} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                  </a>
+                ))}
+              </div>
+            )}
           </section>
+
+          {s.pk?.length > 0 && (
+            <section style={{ marginTop: 26 }}>
+              <h2 style={{ fontSize: 19, fontWeight: 900, color: C.ink, marginBottom: 6 }}>요금표</h2>
+              <p style={{ fontSize: 13.5, color: C.sub, marginBottom: 12 }}>{s.cap} 기준 요금이에요.{s.fee ? ` ${s.fee}.` : ""}</p>
+              <div style={{ overflowX: "auto", background: "#fff", border: `1px solid ${C.line}`, borderRadius: 16 }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
+                  <thead>
+                    <tr style={{ background: C.bg }}>
+                      {["시간대", "월~목", "금", "토", "일"].map((h) => <th key={h} scope="col" style={{ padding: "11px 12px", textAlign: h === "시간대" ? "left" : "right", fontWeight: 800, color: C.sub, fontSize: 12.5 }}>{h}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {s.pk.map(([label, hrs, p]) => (
+                      <tr key={label + hrs} style={{ borderTop: `1px solid ${C.line}` }}>
+                        <th scope="row" style={{ padding: "11px 12px", textAlign: "left", fontWeight: 800, color: C.ink }}>
+                          {label}<div style={{ fontSize: 12, color: C.sub, fontWeight: 600, marginTop: 2 }}><Clock size={11} style={{ display: "inline", verticalAlign: "-1px" }} /> {hrs}</div>
+                        </th>
+                        {p.map((v, i) => <td key={i} style={{ padding: "11px 12px", textAlign: "right", fontWeight: 700, color: v ? C.ink : C.sub, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{v ? (v % 10000 === 0 ? `${v / 10000}만원` : `${(v / 10000).toFixed(1)}만원`) : "—"}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p style={{ fontSize: 12, color: C.sub, marginTop: 8 }}>만원 단위로 표시했어요. — 표시는 해당 요일에 그 시간대 상품이 없다는 뜻이에요. 특정일 요금과 예약 가능 여부는 예약 페이지에서 확인하세요.</p>
+            </section>
+          )}
+
+          {(s.info?.length > 0 || s.amen?.length > 0) && (
+            <section style={{ marginTop: 26 }}>
+              <h2 style={{ fontSize: 19, fontWeight: 900, color: C.ink, marginBottom: 12 }}>이용 안내</h2>
+              {s.amen?.length > 0 && (
+                <div className="flex flex-wrap gap-2" style={{ marginBottom: 12 }}>
+                  {s.amen.map((a) => (
+                    <span key={a} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 13px", borderRadius: 12, background: C.violetSoft, fontSize: 13, fontWeight: 700, color: C.violet }}>
+                      <Check size={13} strokeWidth={3} /> {a}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 16, overflow: "hidden" }}>
+                {(s.info || []).map(([label, text], i) => (
+                  <div key={label} style={{ display: "grid", gridTemplateColumns: "92px 1fr", gap: 12, padding: "12px 16px", borderTop: i ? `1px solid ${C.line}` : "none", fontSize: 13.5, lineHeight: 1.6 }}>
+                    <span style={{ color: C.sub, fontWeight: 800 }}>{label}</span>
+                    <span style={{ color: C.text }}>{text}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section style={{ background: `linear-gradient(135deg, ${C.ink}, #17103A)`, borderRadius: 20, padding: "clamp(20px, 3.5vw, 30px)", marginTop: 26 }}>
             <div className="flex items-center gap-2" style={{ marginBottom: 14 }}>
@@ -245,11 +319,14 @@ function Detail({ s, data, wish, toggleWish, notify }) {
         <aside className="hidden lg:block">
           <div style={{ position: "sticky", top: 84 }}>
             <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 20, padding: 20, boxShadow: "0 12px 34px rgba(16,22,43,.08)" }}>
-              <div style={{ fontSize: 12.5, color: C.sub, fontWeight: 700 }}>예상 금액대</div>
-              <div style={{ fontSize: 23, fontWeight: 900, color: C.ink, margin: "4px 0 14px" }}>{k.price}</div>
+              <div style={{ fontSize: 12.5, color: C.sub, fontWeight: 700 }}>{s.price ? "요금" : "예상 금액대"}</div>
+              <div style={{ fontSize: 23, fontWeight: 900, color: C.ink, margin: "4px 0 14px" }}>{priceText}</div>
+              {s.cap && <div style={{ fontSize: 13, color: C.sub, fontWeight: 700, margin: "-8px 0 14px" }}><Users size={13} style={{ display: "inline", verticalAlign: "-2px" }} /> {s.cap}</div>}
               <CTA full />
               <div style={{ borderTop: `1px solid ${C.line}`, marginTop: 16, paddingTop: 13, fontSize: 12, color: C.sub, lineHeight: 1.6 }}>
-                지도 버튼은 <b>{s.q}</b> 검색 결과로 연결됩니다. 실제 운영 여부·가격을 꼭 확인하세요.
+                {s.naverUrl
+                  ? <>네이버지도 버튼은 이 공간의 네이버 플레이스로 바로 연결됩니다.{s.brand ? ` ${s.brand}이 직접 운영하는 지점이에요.` : ""}</>
+                  : <>지도 버튼은 <b>{s.q}</b> 검색 결과로 연결됩니다. 실제 운영 여부·가격을 꼭 확인하세요.</>}
               </div>
             </div>
             {!verified && <div style={{ marginTop: 12 }}><VerifyNotice compact /></div>}

@@ -45,20 +45,20 @@ export function SpaceCard({ space, compact }) {
           {space.desc}
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 5, margin: "10px 0" }}>
-          {k.tags.slice(0, 3).map((t) => (
+          {(space.brand ? [space.cap?.replace(/^기준 \d+명 · /, ""), ...(space.amen || [])].filter(Boolean) : k.tags).slice(0, 3).map((t) => (
             <span key={t} style={{ fontSize: 11.5, fontWeight: 700, color: C.violet, background: C.violetSoft, padding: "3px 9px", borderRadius: 999 }}>#{t}</span>
           ))}
         </div>
         <div style={{ marginTop: "auto" }}>
           <div style={{ fontSize: 15, fontWeight: 900, color: C.ink, marginBottom: 10 }}>
-            {k.price} <span style={{ fontSize: 12, fontWeight: 600, color: C.sub }}>· 예상 금액대</span>
+            {space.price || k.price} <span style={{ fontSize: 12, fontWeight: 600, color: C.sub }}>· {space.price ? "실제 요금" : "예상 금액대"}</span>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: space.tel ? "1fr 1fr 1fr" : "1fr 1fr", gap: 7 }}>
             <a onClick={() => trackClick("naver", space.id)} href={space.naver} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-naver" style={{ padding: "10px 6px", borderRadius: 11, fontSize: 12.5 }}>
-              <MapPin size={13} /> 네이버지도
+              <MapPin size={13} /> {space.tel ? "네이버" : "네이버지도"}
             </a>
             <a onClick={() => trackClick("google", space.id)} href={space.google} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-goog" style={{ padding: "10px 6px", borderRadius: 11, fontSize: 12.5 }}>
-              <Navigation size={13} /> 구글지도
+              <Navigation size={13} /> {space.tel ? "구글" : "구글지도"}
             </a>
             {space.tel && (
               <a onClick={() => trackClick("tel", space.id)} href={telUrl(space.tel)} className="pv-btn pv-ghost" style={{ padding: "10px 6px", borderRadius: 11, fontSize: 12.5 }}>

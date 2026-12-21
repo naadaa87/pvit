@@ -249,6 +249,8 @@ export const ld = {
     ...(s.tel ? { telephone: s.tel } : {}),
     ...(s.img ? { image: s.img } : {}),
     ...(s.home ? { sameAs: [s.home] } : {}),
+    ...(s.price ? { priceRange: s.price } : {}),
+    ...(s.brand ? { brand: { "@type": "Brand", name: s.brand } } : {}),
   }),
   howto: (name, steps) => ({
     "@context": "https://schema.org",
