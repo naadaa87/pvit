@@ -71,9 +71,16 @@ export const FALLBACK = {
 export function enrich(raw) {
   const kinds = raw.kinds || [];
   const descs = raw.descs || [];
-  let spaces = (raw.spaces || []).map((r) => ({
+  // 승인된 호스트 공간(/api/spaces)을 합친다. 같은 번호면 호스트가 관리하는 내용이 우선
+  const hosted = (raw.hosted || []).map((r) => {
+    const k = kinds.findIndex((x) => x.c3 === r.kn);
+    const base = kinds[k] || { c1: r.kc, c2: r.kn, c3: r.kn, tags: [], checks: [], price: r.price };
+    return { ...r, k: k < 0 ? `h:${r.kn}` : k, kindObj: { ...base, form: r.pg === "A" ? "독립룸" : "단독 대관" } };
+  });
+  const hostIds = new Set(hosted.map((r) => r.id));
+  let spaces = [...hosted, ...(raw.spaces || []).filter((r) => !hostIds.has(r.id))].map(({ kindObj, ...r }) => ({
     ...r,
-    kind: kinds[r.k] || kinds[0],
+    kind: kindObj || kinds[r.k] || kinds[0],
     desc: r.desc || descs[r.d] || "",
     // grade = 정보 검증 단계(A 호스트 인증 · B 공식채널 검증 · 그 외 D 미검증)
     grade: r.grade === "A" || r.grade === "B" ? r.grade : raw.meta?.defaultGrade || "D",
@@ -96,7 +103,7 @@ export function enrich(raw) {
   });
   const byId = Object.fromEntries(spaces.map((s) => [s.id, s]));
   const cat1List = [...new Set(kinds.map((k) => k.c1))];
-  return { kinds, spaces, byId, regionIndex, regionCount, catCount, kindCount, cat1List, total: spaces.length, isFallback: !!raw.__fb, meta: raw.meta || {} };
+  return { kinds, spaces, byId, regionIndex, regionCount, catCount, kindCount, cat1List, total: spaces.length, isFallback: !!raw.__fb, hostReady: raw.hosted !== undefined, meta: raw.meta || {} };
 }
 
 /* 브라우저: public/data/spaces.json 로드. SSR: initialData 사용. */
@@ -107,11 +114,14 @@ export function useSpaces(initialData) {
   useEffect(() => {
     if (initialData) return;
     let alive = true;
+    // 호스트 공간은 따로 불러와 합친다 (늦거나 실패해도 나머지 목록은 바로 보인다)
+    const hosted = fetch("/api/spaces").then((r) => (r.ok ? r.json() : null)).then((j) => j?.spaces || []).catch(() => []);
+    const mergeHosted = (raw) => hosted.then((list) => { if (alive) setState((st) => ({ ...st, data: enrich({ ...raw, hosted: list }) })); });
     const base = (typeof import.meta !== "undefined" && import.meta.env?.BASE_URL) || "/";
     fetch(base + CONFIG.DATA_URL)
       .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then((j) => alive && setState({ loading: false, data: enrich(j), error: null }))
-      .catch(() => alive && setState({ loading: false, data: enrich({ ...FALLBACK, __fb: true }), error: "fallback" }));
+      .then((j) => { if (!alive) return; setState({ loading: false, data: enrich(j), error: null }); mergeHosted(j); })
+      .catch(() => { if (!alive) return; setState({ loading: false, data: enrich({ ...FALLBACK, __fb: true }), error: "fallback" }); mergeHosted({ ...FALLBACK, __fb: true }); });
     return () => { alive = false; };
   }, [initialData]);
   return state;

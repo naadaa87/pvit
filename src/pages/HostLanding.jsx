@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Building2, ArrowRight, Check, ChevronDown, ChevronUp, Lock, ShieldCheck, LayoutDashboard, Megaphone, BookOpen, Mail } from "lucide-react";
 import { C } from "../styles/tokens.js";
 import { Link, useRoute } from "../lib/router.jsx";
@@ -7,13 +7,13 @@ import { useSEO, ld } from "../lib/seo.jsx";
 import { Container, SectionHead, Breadcrumb, Field } from "../components/ui.jsx";
 import { HOST_BENEFITS, HOST_PROCESS, HOST_PLANS, PRIVACY_CHECKS } from "../content/host.js";
 import { FAQ_HOST } from "../content/faq.js";
-import { postApi, load, save, makeRef } from "../lib/store.js";
+import { postApi, makeRef } from "../lib/store.js";
 
 export function HostLandingPage() {
   const { query } = useRoute();
-  const { notify } = useApp();
+  const { notify, member } = useApp();
   const [open, setOpen] = useState(null);
-  const [ad, setAd] = useState({ name: "", contact: "", space: "", interest: "노출 부스트", memo: "" });
+  const [ad, setAd] = useState({ name: "", contact: "", space: "", interest: "입점·등록 문의", memo: "" });
   const [adDone, setAdDone] = useState(false);
 
   useSEO({
@@ -27,11 +27,13 @@ export function HostLandingPage() {
     ],
   });
 
+  useEffect(() => { if (query.section === "ads") setTimeout(() => document.getElementById("ads")?.scrollIntoView({ behavior: "smooth" }), 80); }, [query.section]);
+
   const submitAd = async () => {
     if (!ad.name || !ad.contact) { notify("담당자명과 연락처를 입력해 주세요"); return; }
     const payload = { ref: makeRef("AD"), ...ad, createdAt: new Date().toISOString() };
-    await postApi("/api/contact", { type: "ads", ...payload });
-    save("contacts", [payload, ...load("contacts", [])].slice(0, 20));
+    const r = await postApi("/api/contact", { type: "ads", ...payload });
+    if (!r.ok) { notify(r.error); return; }
     setAdDone(true);
   };
 
@@ -50,11 +52,11 @@ export function HostLandingPage() {
                 <span style={{ color: C.violet }}>'우리끼리'를 찾는 고객</span>에게 보여주세요.
               </h1>
               <p style={{ fontSize: 16, color: C.sub, lineHeight: 1.7, marginTop: 16, maxWidth: 560 }}>
-                프빗 방문자는 처음부터 '남들과 섞이지 않는 공간'을 찾는 사람들입니다. 공간의 구조적 장점이 그대로 선택 이유가 됩니다. 등록 10분, 검수 2~3일, 그다음은 호스트 센터에서 관리합니다.
+                프빗 방문자는 처음부터 '남들과 섞이지 않는 공간'을 찾는 사람들입니다. 공간의 구조적 장점이 그대로 선택 이유가 됩니다. 등록은 5분이면 끝나고, 영업일 2~3일 안에 확인해 드립니다.
               </p>
               <div className="flex flex-wrap gap-3" style={{ marginTop: 24 }}>
-                <Link to="/host/apply" className="pv-btn pv-primary" style={{ padding: "14px 26px", borderRadius: 13, fontSize: 15.5 }}>공간 등록 신청 <ArrowRight size={16} /></Link>
-                <Link to="/host/center" className="pv-btn pv-ghost" style={{ padding: "14px 26px", borderRadius: 13, fontSize: 15.5 }}><LayoutDashboard size={16} /> 호스트 센터 둘러보기</Link>
+                <Link to="/host/apply" className="pv-btn pv-primary" style={{ padding: "14px 26px", borderRadius: 13, fontSize: 15.5 }}>무료로 공간 등록하기 <ArrowRight size={16} /></Link>
+                <Link to="/host/center" className="pv-btn pv-ghost" style={{ padding: "14px 26px", borderRadius: 13, fontSize: 15.5 }}><LayoutDashboard size={16} /> {member?.host ? "호스트 센터" : "이미 등록하셨나요?"}</Link>
               </div>
             </div>
             <div className="lg:col-span-2" style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 22, padding: 22, boxShadow: "0 18px 50px rgba(16,22,43,.1)" }}>
@@ -87,7 +89,7 @@ export function HostLandingPage() {
 
       <div style={{ background: "#fff", borderTop: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}` }}>
         <Container className="py-14">
-          <SectionHead eyebrow="PROCESS" title="입점 절차 — 신청부터 운영까지" sub="신청 10분 · 검수 영업일 2~3일" />
+          <SectionHead eyebrow="PROCESS" title="입점 절차 — 신청부터 운영까지" sub="신청 5분 · 확인 영업일 2~3일" />
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             {HOST_PROCESS.map(([t, d], i) => (
               <div key={t} style={{ background: C.bg, border: `1px solid ${C.line}`, borderRadius: 18, padding: 20, position: "relative" }}>
@@ -101,13 +103,13 @@ export function HostLandingPage() {
       </div>
 
       <Container className="py-14">
-        <SectionHead eyebrow="HOST CENTER" title="호스트 센터에서 할 수 있는 것" sub="예약·문의·핫딜·정보 수정을 한 화면에서" />
+        <SectionHead eyebrow="HOST CENTER" title="호스트 센터에서 할 수 있는 것" sub="예약·사진·요금·핫딜을 휴대폰에서도 바로" />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[
-            [LayoutDashboard, "대시보드", "오늘 예약, 문의, 공간 상태, 할 일"],
-            [Building2, "내 공간", "정보 수정 요청, 사진, 요금표, 정책"],
-            [ShieldCheck, "예약 관리", "요청 확인·확정·취소, 주간 캘린더"],
-            [Megaphone, "핫딜·프로모션", "타임딜 신청, 상위노출, 인증 프로그램"],
+            [LayoutDashboard, "할 일 먼저 보기", "답할 예약 요청과 채울 정보를 첫 화면에"],
+            [Building2, "직접 수정", "사진·요금·소개를 고치면 바로 반영"],
+            [ShieldCheck, "예약 확정", "확정하면 고객에게 보낼 문자까지 자동 작성"],
+            [Megaphone, "핫딜", "비는 시간을 할인가로 채우기"],
           ].map(([I, t, d]) => (
             <Link key={t} to="/host/center" className="pv-card" style={{ display: "block", textDecoration: "none", background: "#fff", border: `1px solid ${C.line}`, borderRadius: 16, padding: 18 }}>
               <I size={20} color={C.violet} />
@@ -120,20 +122,20 @@ export function HostLandingPage() {
 
       <div style={{ background: "#fff", borderTop: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}` }}>
         <Container className="py-14">
-          <SectionHead eyebrow="PLAN" title="요금 구조" sub="기본 입점은 무료입니다. 유료 상품은 정식 오픈 시 금액을 공지하고, 사전 입점 호스트에게 먼저 안내합니다." />
+          <SectionHead eyebrow="PLAN" title="요금 구조" sub="기본 입점은 무료입니다. 유료 상품은 준비되면 입점 호스트에게 먼저 안내합니다." />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {HOST_PLANS.map((p) => (
               <div key={p.name} style={{ background: p.highlight ? `linear-gradient(160deg, ${C.ink}, #1E1440)` : C.bg, border: `1px solid ${p.highlight ? "transparent" : C.line}`, borderRadius: 20, padding: 24, color: p.highlight ? "#fff" : C.ink, display: "flex", flexDirection: "column" }}>
                 <div style={{ fontWeight: 900, fontSize: 17 }}>{p.name}</div>
                 <div style={{ fontSize: 26, fontWeight: 900, marginTop: 8, color: p.highlight ? C.violet2 : C.ink }}>{p.price}</div>
                 <div style={{ fontSize: 12.5, opacity: .7, marginTop: 2 }}>{p.note}</div>
-                <ul style={{ listStyle: "none", padding: 0, margin: "16px 0 0", display: "flex", flexDirection: "column", gap: 7 }}>
+                <ul style={{ listStyle: "none", padding: 0, margin: "16px 0 0", display: "flex", flexDirection: "column", gap: 7, flex: 1 }}>
                   {p.items.map((it) => <li key={it} className="flex items-start gap-2" style={{ fontSize: 13.5, lineHeight: 1.5 }}><Check size={14} color={C.green} strokeWidth={3} style={{ flexShrink: 0, marginTop: 3 }} /> {it}</li>)}
                 </ul>
                 {p.highlight ? (
-                  <Link to="/host/apply" className="pv-btn pv-primary" style={{ padding: 12, borderRadius: 12, fontSize: 14, marginTop: "auto", paddingTop: 12 }}>{p.cta}</Link>
+                  <Link to="/host/apply" className="pv-btn pv-primary" style={{ padding: 12, borderRadius: 12, fontSize: 14, marginTop: 20 }}>{p.cta}</Link>
                 ) : (
-                  <a href="#ads" className="pv-btn pv-ghost" style={{ padding: 12, borderRadius: 12, fontSize: 14, marginTop: "auto" }}>{p.cta}</a>
+                  <a href="#ads" className="pv-btn pv-ghost" style={{ padding: 12, borderRadius: 12, fontSize: 14, marginTop: 20 }}>{p.cta}</a>
                 )}
               </div>
             ))}
@@ -157,7 +159,7 @@ export function HostLandingPage() {
             <Link to="/host/guide" className="pv-link flex items-center gap-1" style={{ fontSize: 14, marginTop: 8 }}><BookOpen size={15} /> 호스트 운영 가이드 읽기 <ArrowRight size={14} /></Link>
           </div>
           <div id="ads">
-            <SectionHead eyebrow="ADS · PARTNERSHIP" title="광고·제휴 문의" sub="상위노출, 핫딜, 인증 프로그램, 콘텐츠 제휴" />
+            <SectionHead eyebrow="CONTACT" title="문의하기" sub="등록이 막히거나 궁금한 점, 광고·제휴까지 편하게 남겨주세요" />
             <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 20, padding: 22 }}>
               {adDone ? (
                 <div style={{ textAlign: "center", padding: "20px 0" }} className="pv-up">
@@ -170,12 +172,12 @@ export function HostLandingPage() {
                   <Field label="담당자명" required><input className="pv-input" value={ad.name} onChange={(e) => setAd({ ...ad, name: e.target.value })} /></Field>
                   <Field label="연락처 또는 이메일" required><input className="pv-input" value={ad.contact} onChange={(e) => setAd({ ...ad, contact: e.target.value })} /></Field>
                   <Field label="공간·회사명" full><input className="pv-input" value={ad.space} onChange={(e) => setAd({ ...ad, space: e.target.value })} /></Field>
-                  <Field label="관심 상품" full>
+                  <Field label="문의 종류" full>
                     <select className="pv-select" value={ad.interest} onChange={(e) => setAd({ ...ad, interest: e.target.value })}>
-                      {["노출 부스트", "핫딜 등록", "프빗 인증 프로그램", "콘텐츠·커뮤니티 광고", "제휴 프로모션", "기타"].map((o) => <option key={o}>{o}</option>)}
+                      {["입점·등록 문의", "호스트 센터 이용 문의", "노출 부스트", "프빗 인증 프로그램", "광고·제휴", "기타"].map((o) => <option key={o}>{o}</option>)}
                     </select>
                   </Field>
-                  <Field label="문의 내용" full><textarea className="pv-textarea" rows={3} value={ad.memo} onChange={(e) => setAd({ ...ad, memo: e.target.value })} placeholder="지점 수, 희망 시기, 예산 범위 등 자유롭게 적어주세요" /></Field>
+                  <Field label="문의 내용" full><textarea className="pv-textarea" rows={3} value={ad.memo} onChange={(e) => setAd({ ...ad, memo: e.target.value })} placeholder="자유롭게 적어주세요" /></Field>
                   <button className="pv-btn pv-primary sm:col-span-2" style={{ padding: 13, borderRadius: 12, fontSize: 14.5 }} onClick={submitAd}>문의 보내기 <ArrowRight size={15} /></button>
                 </div>
               )}

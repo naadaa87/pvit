@@ -82,6 +82,38 @@ const SCHEMA = [
     id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, ref TEXT, uid INTEGER, reason TEXT,
     created INTEGER, status TEXT DEFAULT 'open'
   )`,
+  // ── 호스트 공간 ── data=작성 중인 내용, pub=승인되어 사이트에 보이는 내용
+  `CREATE TABLE IF NOT EXISTS host_spaces (
+    no INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE, uid INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'draft', is_open INTEGER DEFAULT 1, recheck INTEGER DEFAULT 0,
+    claim TEXT, data TEXT NOT NULL, pub TEXT, note TEXT,
+    created INTEGER, updated INTEGER, submitted INTEGER, approved INTEGER
+  )`,
+  `CREATE INDEX IF NOT EXISTS hs_uid ON host_spaces(uid)`,
+  `CREATE INDEX IF NOT EXISTS hs_status ON host_spaces(status, updated DESC)`,
+  `CREATE INDEX IF NOT EXISTS hs_claim ON host_spaces(claim)`,
+  `CREATE TABLE IF NOT EXISTS host_photos (
+    id TEXT PRIMARY KEY, space_id TEXT NOT NULL, uid INTEGER NOT NULL, sort INTEGER DEFAULT 0, size INTEGER, created INTEGER
+  )`,
+  `CREATE INDEX IF NOT EXISTS hp_space ON host_photos(space_id, sort)`,
+  // 사진 원본: R2·KV 가 없을 때만 여기에 저장
+  `CREATE TABLE IF NOT EXISTS photo_blobs (k TEXT PRIMARY KEY, data BLOB)`,
+  // ── 예약 요청 ── host_uid 가 비어 있으면 아직 호스트가 연결되지 않은 공간
+  `CREATE TABLE IF NOT EXISTS bookings (
+    id TEXT PRIMARY KEY, space_id TEXT NOT NULL, space_name TEXT, host_uid INTEGER, member_id INTEGER,
+    name TEXT, phone TEXT, date TEXT, start TEXT, hours REAL, people INTEGER, purpose TEXT, memo TEXT,
+    status TEXT DEFAULT 'req', reply TEXT, created INTEGER, updated INTEGER
+  )`,
+  `CREATE INDEX IF NOT EXISTS bk_host ON bookings(host_uid, created DESC)`,
+  `CREATE INDEX IF NOT EXISTS bk_member ON bookings(member_id, created DESC)`,
+  `CREATE INDEX IF NOT EXISTS bk_space ON bookings(space_id, status)`,
+  `CREATE TABLE IF NOT EXISTS host_deals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, space_id TEXT NOT NULL,
+    title TEXT, date_from TEXT, date_to TEXT, cond TEXT, original INTEGER, sale INTEGER,
+    status TEXT DEFAULT 'review', note TEXT, created INTEGER
+  )`,
+  `CREATE INDEX IF NOT EXISTS hd_status ON host_deals(status, date_to)`,
+  `CREATE TABLE IF NOT EXISTS review_replies (review_id INTEGER PRIMARY KEY, uid INTEGER, body TEXT, created INTEGER)`,
 ];
 
 let ready = null;

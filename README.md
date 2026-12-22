@@ -10,7 +10,7 @@
 | 참여 | 포인트·7단계 등급·뱃지 31종, 놀이터(`/play` 출석·미션·룰렛, 취향 테스트, 공간 월드컵), 랭킹·명예의 전당, 회원 프로필 |
 | 커뮤니티 | 게시판 5개(글·댓글·공감·신고), 공간별 후기, 운영팀 팁 |
 | 다국어 | `/en` `/zh` `/ja` — 홈·검색·공간 상세·카테고리·지역·예약 가이드·FAQ, hreflang |
-| 호스트 | 입점 안내(`/host`), 6단계 입점 신청 위저드(`/host/apply`), 호스트 센터 7탭(`/host/center`), 운영 가이드(`/host/guide`) |
+| 호스트 | 입점 안내(`/host`), 가입 포함 4단계 공간 등록(`/host/apply`, 자동 저장·사진 업로드), 호스트 센터(`/host/center` 예약·공간·핫딜·후기), 운영 가이드(`/host/guide`) |
 | SEO·GEO | 약 1,600개 라우트 사전 렌더링, 페이지별 메타·canonical·hreflang, JSON-LD(Organization·WebSite·Breadcrumb·ItemList·FAQ·Article·HowTo·LocalBusiness·DefinedTermSet·Dataset·DiscussionForumPosting), 사이트맵 인덱스, robots.txt(AI 크롤러 허용), llms.txt·llms-full.txt, RSS, IndexNow, 기준·용어집·데이터 리포트 페이지 |
 | 회원 | 회원가입·로그인(`/signup`, `/login`), 마이페이지(`/mypage` 찜 목록·정보 수정·탈퇴) |
 | 관리자 KPI | `/admin` — KPI 대시보드, 실시간·언어·AI 유입, 방문·유입, 공간(지점)별 성과, 콘텐츠·검색, 회원, 참여·등급·포인트, 커뮤니티 관리, 접수 관리, KPI 정의·목표 |
@@ -18,7 +18,7 @@
 
 자세한 기획·구조는 `docs/` 폴더를 보세요.
 
-- `docs/호스트_기능_기획서.md` — 입점·예약·결제·운영 흐름과 데이터 구조
+- `docs/호스트_기능_기획서.md` — 호스트 입점·승인·예약 흐름, 운영자가 할 일, Cloudflare 설정
 - `docs/SEO_전략.md` — 키워드, 페이지 구조, 색인 정책, 서치어드바이저·서치콘솔 등록법
 - `docs/배포_가이드.md` — GitHub ↔ Cloudflare Pages 연동, D1·KV·웹훅 설정
 - `docs/KPI_관리자_가이드.md` — 관리자 페이지 켜는 법, 메뉴, 수집 항목, 지표 정의

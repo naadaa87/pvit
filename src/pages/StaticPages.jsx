@@ -1,57 +1,60 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Search, MapPin, CalendarDays, ArrowRight, Flame, BadgeCheck, Sparkles, ChevronDown, ChevronUp, HelpCircle, Home } from "lucide-react";
 import { C } from "../styles/tokens.js";
 import { Link } from "../lib/router.jsx";
 import { useApp } from "../lib/app-context.jsx";
 import { CAT1, fmtN } from "../lib/data.js";
 import { useSEO, ld, SITE } from "../lib/seo.jsx";
-import { Container, Logo, SectionHead, Breadcrumb } from "../components/ui.jsx";
+import { Container, Logo, SectionHead, Breadcrumb, SpaceImg } from "../components/ui.jsx";
 import { FAQ_CUSTOMER, FAQ_HOST } from "../content/faq.js";
 import { TERMS, PRIVACY, COMPANY } from "../content/legal.js";
 
-/* ---------- 핫딜 (오픈 준비) ---------- */
+/* ---------- 핫딜: 승인된 호스트가 올린 할인 ---------- */
 export function HotDealPage() {
+  const { data, member } = useApp();
+  const [deals, setDeals] = useState(null);
   useSEO({
-    title: "프라이빗 공간 핫딜·타임딜 — 비는 시간을 할인가로",
-    description: "평일 낮·당일 예약 타임딜, 오픈 기념 특가. 검증된 호스트의 프라이빗 공간 할인을 모아 보여주는 핫딜 페이지입니다. 오픈 준비 중.",
+    title: "프라이빗 공간 핫딜 — 비는 시간을 할인가로",
+    description: "평일 낮·당일 예약 할인. 호스트 인증을 마친 프라이빗 공간의 할인만 모아 보여드립니다.",
     path: "/hotdeal",
     jsonLd: [ld.breadcrumb([{ name: "홈", path: "/" }, { name: "핫딜", path: "/hotdeal" }])],
   });
+  useEffect(() => { fetch("/api/deals").then((r) => r.json()).then((r) => setDeals(r.deals || [])).catch(() => setDeals([])); }, []);
+  const list = (deals || []).map((d) => ({ ...d, s: data.byId[d.space] })).filter((d) => d.s);
+  const won = (n) => Number(n).toLocaleString("ko-KR") + "원";
   return (
     <div>
       <section style={{ background: `radial-gradient(900px 400px at 15% -10%, rgba(255,77,109,.16), transparent 60%), #fff`, borderBottom: `1px solid ${C.line}` }}>
-        <Container className="py-14 sm:py-16">
-          <div style={{ maxWidth: 640 }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 14px", borderRadius: 999, background: "rgba(255,77,109,.1)", color: C.coral, fontSize: 12.5, fontWeight: 800 }}>
-              <Flame size={13} /> HOT DEAL · 오픈 준비 중
-            </div>
-            <h1 style={{ color: C.ink, fontSize: "clamp(26px, 5vw, 40px)", fontWeight: 900, letterSpacing: "-0.02em", margin: "16px 0 0" }}>
-              프라이빗 공간 핫딜,<br />곧 시작합니다.
-            </h1>
-            <p style={{ color: C.sub, fontSize: 15.5, lineHeight: 1.7, marginTop: 14 }}>
-              마감 임박 타임딜, 평일 낮 특가, 당일 예약 할인 — 검증된 호스트의 공간만 모아 실제 할인가로 선보일 예정입니다.
-            </p>
-            <div className="flex flex-wrap gap-3" style={{ marginTop: 24 }}>
-              <Link to="/host/center" query={{ tab: "deals" }} className="pv-btn pv-deal" style={{ padding: "13px 26px", borderRadius: 13, fontSize: 15 }}>호스트 핫딜 신청 <ArrowRight size={16} /></Link>
-              <Link to="/search" className="pv-btn pv-ghost" style={{ padding: "13px 26px", borderRadius: 13, fontSize: 15 }}>공간 먼저 둘러보기</Link>
-            </div>
-          </div>
+        <Container className="py-12 sm:py-14">
+          <h1 style={{ color: C.ink, fontSize: "clamp(26px, 5vw, 38px)", fontWeight: 900, letterSpacing: "-0.02em", margin: 0 }}>프라이빗 공간 핫딜</h1>
+          <p style={{ color: C.sub, fontSize: 15.5, lineHeight: 1.7, margin: "12px 0 0", maxWidth: 560 }}>평일 낮이나 당일처럼 비는 시간을 할인가로 쓸 수 있어요. 호스트 인증을 마친 공간만 올라옵니다.</p>
         </Container>
       </section>
-      <Container className="py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {[
-            [Flame, "타임딜", "마감 카운트다운과 함께 오늘만 할인되는 공간. 원가·할인가·남은 수량이 표시됩니다."],
-            [BadgeCheck, "검증 호스트 한정", "호스트 인증(A등급)을 마친 공간만 핫딜에 참여합니다. 허위 할인은 올라오지 않습니다."],
-            [Sparkles, "비는 시간 채우기", "평일 낮, 당일 예약처럼 비는 시간을 할인으로 채웁니다. 고객은 싸게, 호스트는 가동률을."],
-          ].map(([I, t, d]) => (
-            <div key={t} style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18, padding: 22 }}>
-              <span style={{ width: 42, height: 42, borderRadius: 12, display: "grid", placeItems: "center", background: "rgba(255,77,109,.1)" }}><I size={20} color={C.coral} /></span>
-              <div style={{ fontWeight: 900, fontSize: 16.5, color: C.ink, marginTop: 12 }}>{t}</div>
-              <p style={{ fontSize: 13.5, color: C.sub, lineHeight: 1.65, marginTop: 6 }}>{d}</p>
-            </div>
-          ))}
-        </div>
+      <Container className="py-10">
+        {list.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {list.map((d) => (
+              <Link key={d.id} to={`/space/${d.space}`} className="pv-card" style={{ display: "block", textDecoration: "none", background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18, overflow: "hidden" }}>
+                <SpaceImg space={d.s} small style={{ height: 170 }} />
+                <div style={{ padding: 16 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 800, color: C.coral }}>{d.title}</div>
+                  <div style={{ fontWeight: 900, fontSize: 16.5, color: C.ink, marginTop: 3 }}>{d.s.n}</div>
+                  <div style={{ fontSize: 13, color: C.sub, marginTop: 2 }}>{d.s.s} {d.s.g} · {d.s.kind.c3}</div>
+                  <div className="flex items-baseline gap-2" style={{ marginTop: 9 }}><b style={{ fontSize: 19, color: C.coral }}>{Math.round((1 - d.sale / d.original) * 100)}%</b><b style={{ fontSize: 18, color: C.ink }}>{won(d.sale)}</b><s style={{ fontSize: 13, color: C.sub }}>{won(d.original)}</s></div>
+                  {d.cond && <div style={{ fontSize: 13, color: C.text, marginTop: 5 }}>{d.cond}</div>}
+                  <div style={{ fontSize: 12.5, color: C.sub, marginTop: 5 }}>{d.date_from} ~ {d.date_to}</div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18, padding: "44px 20px", textAlign: "center" }}>
+            <Flame size={30} color={C.coral} style={{ margin: "0 auto 10px" }} />
+            <div style={{ fontWeight: 900, fontSize: 17, color: C.ink }}>{deals ? "지금 진행 중인 핫딜이 없어요" : "불러오는 중…"}</div>
+            {deals && <><p style={{ fontSize: 14, color: C.sub, margin: "6px 0 16px" }}>새 핫딜이 올라오면 이곳에 바로 보여요.</p><Link to="/search" className="pv-btn pv-ghost" style={{ padding: "12px 20px", borderRadius: 12, fontSize: 14 }}>공간 둘러보기</Link></>}
+          </div>
+        )}
+        <div style={{ marginTop: 18, fontSize: 13.5, color: C.sub, textAlign: "center" }}>공간을 운영하시나요? <Link to={member?.host ? "/host/center" : "/host"} query={member?.host ? { tab: "deals" } : undefined} className="pv-link">핫딜 올리는 법 보기</Link></div>
       </Container>
     </div>
   );
@@ -170,7 +173,7 @@ export function FaqPage() {
         <Accordion items={FAQ_CUSTOMER} />
         <h2 style={{ fontSize: 19, fontWeight: 900, color: C.ink, margin: "32px 0 12px" }}>호스트</h2>
         <Accordion items={FAQ_HOST} />
-        <div style={{ marginTop: 24, fontSize: 14, color: C.sub }}>찾는 답이 없다면 <a href={`mailto:${COMPANY.email}`} className="pv-link">{COMPANY.email}</a> 로 문의해 주세요.</div>
+        <div style={{ marginTop: 24, fontSize: 14, color: C.sub }}>찾는 답이 없다면 <Link to="/host" query={{ section: "ads" }} className="pv-link">문의하기</Link>로 남겨 주세요.</div>
       </div>
     </Container>
   );
@@ -190,7 +193,7 @@ export function LegalPage({ kind }) {
       <div style={{ maxWidth: 820, margin: "0 auto" }}>
         <Breadcrumb items={[{ name: "홈", to: "/" }, { name: isTerms ? "이용약관" : "개인정보처리방침" }]} />
         <h1 style={{ fontSize: "clamp(24px, 4vw, 32px)", fontWeight: 900, color: C.ink, margin: "0 0 6px", letterSpacing: "-0.02em" }}>{isTerms ? "이용약관" : "개인정보처리방침"}</h1>
-        <div style={{ fontSize: 13, color: C.sub, marginBottom: 20 }}>시행일 {COMPANY.updated} · {COMPANY.corp}</div>
+        <div style={{ fontSize: 13, color: C.sub, marginBottom: 20 }}>시행일 {COMPANY.updated}{COMPANY.corp && ` · ${COMPANY.corp}`}</div>
         <div className="pv-prose" style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18, padding: "clamp(18px, 3vw, 30px)" }} dangerouslySetInnerHTML={{ __html: isTerms ? TERMS : PRIVACY }} />
       </div>
     </Container>

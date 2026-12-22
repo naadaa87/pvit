@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { LayoutDashboard, BarChart3, MapPin, BookOpen, Users, Inbox, Target, LogOut, RefreshCw, Lock, ExternalLink, Database, KeyRound, CalendarDays, Activity, Trophy, MessagesSquare } from "lucide-react";
+import { LayoutDashboard, BarChart3, MapPin, BookOpen, Users, Building2, Inbox, Target, LogOut, RefreshCw, Lock, ExternalLink, Database, KeyRound, CalendarDays, Activity, Trophy, MessagesSquare } from "lucide-react";
 import { C } from "../../styles/tokens.js";
 import { Link, useRoute } from "../../lib/router.jsx";
 import { useApp } from "../../lib/app-context.jsx";
@@ -8,10 +8,12 @@ import { adminApi } from "../../lib/member.js";
 import { setOptOut } from "../../lib/track.js";
 import { Logo } from "../../components/ui.jsx";
 import { DashboardTab, TrafficTab, SpacesTab, ContentTab, MembersTab, SubmissionsTab, KpiTab } from "./sections.jsx";
+import { HostsTab } from "./HostsTab.jsx";
 import { EngagementTab, CommunityAdminTab, LiveTab } from "./sections2.jsx";
 
 export const TABS = [
   ["dashboard", "KPI 대시보드", LayoutDashboard],
+  ["hosts", "입점·호스트 관리", Building2],
   ["live", "실시간·언어·AI", Activity],
   ["traffic", "방문·유입", BarChart3],
   ["spaces", "공간(지점) 성과", MapPin],
@@ -88,6 +90,9 @@ export function AdminPage() {
   const [from, to] = preset ? preset[2]() : [query.from, query.to];
   const go = (patch) => navigate({ path: "/admin", query: { tab, range: preset ? preset[0] : undefined, from: preset ? undefined : from, to: preset ? undefined : to, ...patch } }, { keepScroll: true });
   const [reloadKey, setReloadKey] = useState(0);
+  const [badge, setBadge] = useState({});
+  useEffect(() => { if (status?.authed) adminApi.get("badge").then((r) => r.ok && setBadge(r)); }, [status?.authed, tab, reloadKey]);
+  const count = { hosts: (badge.review || 0) + (badge.deals || 0), submissions: badge.subs || 0 };
 
   if (!status) return <div style={{ padding: 80, textAlign: "center", color: C.sub }}><RefreshCw size={18} className="pv-spin" style={{ display: "inline" }} /> 확인 중…</div>;
   if (status.error) return <Setup icon={Database} title="관리자 API에 연결하지 못했어요"><p>{status.error}</p><p>배포 직후라면 1~2분 뒤 새로고침해 보세요.</p></Setup>;
@@ -117,7 +122,7 @@ export function AdminPage() {
   if (!status.authed) return <Login onDone={check} />;
 
   const logout = async () => { await adminApi.logout(); check(); };
-  const Section = { dashboard: DashboardTab, live: LiveTab, traffic: TrafficTab, spaces: SpacesTab, content: ContentTab, members: MembersTab, engagement: EngagementTab, community: CommunityAdminTab, submissions: SubmissionsTab, kpi: KpiTab }[tab];
+  const Section = { dashboard: DashboardTab, hosts: HostsTab, live: LiveTab, traffic: TrafficTab, spaces: SpacesTab, content: ContentTab, members: MembersTab, engagement: EngagementTab, community: CommunityAdminTab, submissions: SubmissionsTab, kpi: KpiTab }[tab];
 
   return (
     <div className="lg:flex" style={{ minHeight: "100vh" }}>
@@ -135,6 +140,7 @@ export function AdminPage() {
             {TABS.map(([id, label, I]) => (
               <button key={id} onClick={() => go({ tab: id, page: undefined })} className="pv-btn" style={{ justifyContent: "flex-start", flexShrink: 0, background: tab === id ? C.ink : "transparent", color: tab === id ? "#fff" : C.text, padding: "10px 12px", borderRadius: 11, fontSize: 13.5 }}>
                 <I size={16} /> {label}
+                {count[id] > 0 && <span style={{ marginLeft: "auto", background: C.coral, color: "#fff", fontSize: 11, fontWeight: 900, padding: "1px 7px", borderRadius: 999 }}>{count[id]}</span>}
               </button>
             ))}
           </nav>
@@ -149,7 +155,7 @@ export function AdminPage() {
       <main style={{ flex: 1, minWidth: 0, padding: "20px clamp(14px, 3vw, 30px) 60px" }}>
         <h1 style={{ fontSize: 22, fontWeight: 900, color: C.ink, margin: "0 0 12px" }}>{TABS.find((t) => t[0] === tab)[1]}</h1>
         {/* 필터는 한 줄, 아래 모든 수치에 같이 적용 */}
-        {tab !== "kpi" && tab !== "community" && (
+        {!["kpi", "community", "hosts", "submissions"].includes(tab) && (
           <div className="flex items-center gap-2 flex-wrap" style={{ marginBottom: 16 }}>
             <CalendarDays size={16} color={C.sub} />
             {PRESETS.map(([id, label]) => (

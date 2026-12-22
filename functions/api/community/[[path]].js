@@ -70,8 +70,8 @@ async function getPost(env, id, m) {
 }
 
 async function reviewsOf(env, space, m) {
-  const list = await q.all(env, `SELECT x.id, x.uid, x.rating, x.body, x.purpose, x.visit, x.created, x.helpful, ${authorCols}
-    FROM reviews x ${authorJoin} WHERE x.space_id=? AND x.status='ok' ORDER BY x.helpful DESC, x.id DESC LIMIT 100`, space);
+  const list = await q.all(env, `SELECT x.id, x.uid, x.rating, x.body, x.purpose, x.visit, x.created, x.helpful, rr.body AS reply, ${authorCols}
+    FROM reviews x ${authorJoin} LEFT JOIN review_replies rr ON rr.review_id = x.id WHERE x.space_id=? AND x.status='ok' ORDER BY x.helpful DESC, x.id DESC LIMIT 100`, space);
   const agg = await q.first(env, "SELECT COUNT(*) n, AVG(rating) avg FROM reviews WHERE space_id=? AND status='ok'", space);
   const dist = await q.all(env, "SELECT rating, COUNT(*) n FROM reviews WHERE space_id=? AND status='ok' GROUP BY rating", space);
   let helped = [];

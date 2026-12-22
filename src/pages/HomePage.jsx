@@ -218,7 +218,7 @@ export function HomePage() {
           <Link to="/hotdeal" className="pv-card lg:col-span-1" style={{ display: "block", textDecoration: "none", background: `linear-gradient(135deg, ${C.coral}, ${C.coral2})`, borderRadius: 20, padding: 24, color: "#fff" }}>
             <div className="flex items-center gap-2" style={{ fontSize: 12.5, fontWeight: 800, opacity: .9 }}><Flame size={14} /> HOT DEAL</div>
             <div style={{ fontSize: 22, fontWeight: 900, marginTop: 10, lineHeight: 1.3 }}>비는 시간을<br />할인가로.</div>
-            <div style={{ fontSize: 13.5, marginTop: 8, opacity: .9, lineHeight: 1.5 }}>평일 낮·당일 예약 타임딜. 검증 호스트 한정으로 오픈 준비 중입니다.</div>
+            <div style={{ fontSize: 13.5, marginTop: 8, opacity: .9, lineHeight: 1.5 }}>평일 낮·당일 예약 할인. 인증 호스트의 공간만 올라옵니다.</div>
             <div className="flex items-center gap-1" style={{ marginTop: 16, fontWeight: 800, fontSize: 14 }}>핫딜 보기 <ArrowRight size={15} /></div>
           </Link>
           <div className="lg:col-span-2" style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 20, padding: 24 }}>

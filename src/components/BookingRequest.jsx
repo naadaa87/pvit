@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { CalendarDays, Copy, MapPin, Phone, CheckCircle2, Info, ExternalLink } from "lucide-react";
 import { C } from "../styles/tokens.js";
 import { useApp } from "../lib/app-context.jsx";
+import { fmtPhone } from "../lib/host-model.js";
 import { telUrl } from "../lib/data.js";
-import { load, save, makeRef, postApi } from "../lib/store.js";
+import { makeRef, postApi } from "../lib/store.js";
 import { emitReward } from "../lib/game.js";
 import { Modal, Field } from "./ui.jsx";
 import { track, trackClick } from "../lib/track.js";
@@ -15,8 +16,7 @@ const HOURS = Array.from({ length: 16 }, (_, i) => `${String(i + 8).padStart(2, 
 export function BookingRequest({ space, open, onClose }) {
   const { notify } = useApp();
   const verified = space.grade === "A" || space.grade === "B";
-  const today = new Date();
-  const minDate = today.toISOString().slice(0, 10);
+  const minDate = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); // 한국 날짜
   const [f, setF] = useState({ date: "", start: "19:00", hours: 3, people: 4, purpose: space.kind.tags[0] || "", name: "", phone: "", memo: "", agree: false });
   const [err, setErr] = useState({});
   const [done, setDone] = useState(null);
@@ -42,12 +42,11 @@ export function BookingRequest({ space, open, onClose }) {
     const ref = makeRef("BK");
     const payload = { ref, spaceId: space.id, spaceName: space.n, region: `${space.s} ${space.g}`, ...f, createdAt: new Date().toISOString(), verified };
     const r = await postApi("/api/booking/request", payload);
-    const list = load("bookings", []);
-    save("bookings", [{ ...payload, stored: r.stored, status: "req" }, ...list].slice(0, 50));
     setBusy(false);
+    if (!r.ok) return setErr({ form: r.error });
     track("booking", { ref: space.id });
     if (r && r.game) emitReward(r.game, "예약 요청");
-    setDone({ ref, stored: r.stored });
+    setDone({ ref, stored: r.stored, delivered: r.delivered });
   };
 
   const copy = async (text) => {
@@ -62,9 +61,11 @@ export function BookingRequest({ space, open, onClose }) {
             <span style={{ width: 58, height: 58, borderRadius: 999, display: "grid", placeItems: "center", background: "rgba(18,183,106,.12)", margin: "0 auto 12px" }}><CheckCircle2 size={28} color={C.green} /></span>
             <div style={{ fontWeight: 900, fontSize: 18, color: C.ink }}>요청번호 {done.ref}</div>
             <div style={{ fontSize: 13.5, color: C.sub, marginTop: 6, lineHeight: 1.6 }}>
-              {verified
-                ? "호스트에게 요청이 전달됐습니다. 보통 1시간 안에 확정·안내 연락이 갑니다."
-                : "이 공간은 아직 호스트 인증 전이라 직접 전달이 되지 않습니다. 아래 요청 내용을 복사해 네이버지도·전화로 문의해 주세요. 호스트가 입점하면 요청이 자동으로 전달됩니다."}
+              {done.delivered
+                ? "호스트에게 요청이 전달됐어요. 확인하고 적어주신 번호로 연락드릴 거예요."
+                : verified
+                ? "요청이 접수됐어요. 담당자가 확인하고 적어주신 번호로 연락드릴게요. 급하시면 아래 버튼으로 바로 문의하셔도 됩니다."
+                : "이 공간은 아직 호스트 인증 전이라 직접 전달이 되지 않습니다. 아래 요청 내용을 복사해 네이버지도·전화로 문의해 주세요. "}
             </div>
           </div>
           <pre style={{ background: C.bg, borderRadius: 12, padding: 14, fontSize: 12.5, lineHeight: 1.6, whiteSpace: "pre-wrap", color: C.text, fontFamily: "inherit", margin: 0 }}>{summary(done.ref)}</pre>
@@ -75,7 +76,7 @@ export function BookingRequest({ space, open, onClose }) {
             {space.reserve && <a onClick={() => trackClick("reserve", space.id)} href={space.reserve} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-primary" style={{ padding: 12, borderRadius: 12, fontSize: 13.5 }}><ExternalLink size={14} /> 예약 페이지</a>}
           </div>
           {!done.stored && (
-            <div style={{ fontSize: 12, color: C.sub, marginTop: 10, display: "flex", gap: 6 }}><Info size={13} style={{ flexShrink: 0, marginTop: 2 }} /> 요청 내용은 이 기기에 저장됐습니다. 결제는 호스트의 안내에 따라 진행됩니다. (프빗 자체 결제 준비 중)</div>
+            <div style={{ fontSize: 12, color: C.sub, marginTop: 10, display: "flex", gap: 6 }}><Info size={13} style={{ flexShrink: 0, marginTop: 2 }} /> 지금은 요청이 저장되지 않았어요. 위 내용을 복사해 공간에 직접 문의해 주세요.</div>
           )}
           <button className="pv-btn pv-ink w-full" style={{ padding: 13, borderRadius: 12, fontSize: 14.5, marginTop: 12 }} onClick={onClose}>닫기</button>
         </div>
@@ -101,13 +102,14 @@ export function BookingRequest({ space, open, onClose }) {
               </select>
             </Field>
             <Field label="이름" required error={err.name}><input className={`pv-input ${err.name ? "err" : ""}`} placeholder="홍길동" value={f.name} onChange={set("name")} /></Field>
-            <Field label="연락처" required error={err.phone}><input className={`pv-input ${err.phone ? "err" : ""}`} placeholder="010-0000-0000" value={f.phone} onChange={set("phone")} inputMode="tel" /></Field>
+            <Field label="연락처" required error={err.phone}><input className={`pv-input ${err.phone ? "err" : ""}`} placeholder="010-0000-0000" value={f.phone} onChange={(e) => setF({ ...f, phone: fmtPhone(e.target.value) })} inputMode="tel" /></Field>
             <Field label="요청사항" full><textarea className="pv-textarea" rows={2} placeholder="예: 케이크 반입 가능한지, 주차 2대 가능한지" value={f.memo} onChange={set("memo")} /></Field>
           </div>
           <label className="flex items-start gap-2.5" style={{ cursor: "pointer", marginTop: 14, fontSize: 13, color: C.sub, lineHeight: 1.5 }}>
             <input type="checkbox" checked={f.agree} onChange={set("agree")} style={{ width: 17, height: 17, accentColor: C.violet, marginTop: 2 }} />
             <span>예약 요청 전달을 위해 이름·연락처·이용 정보를 해당 공간 호스트에게 제공하는 데 동의합니다. {err.agree && <span style={{ color: C.coral, fontWeight: 700 }}>{err.agree}</span>}</span>
           </label>
+          {err.form && <div role="alert" style={{ fontSize: 13.5, color: C.coral, fontWeight: 700, marginTop: 12 }}>{err.form}</div>}
           <button className="pv-btn pv-primary w-full" disabled={busy} style={{ padding: 14, borderRadius: 13, fontSize: 15, marginTop: 14 }} onClick={submit}>
             <CalendarDays size={16} /> {busy ? "전송 중…" : "예약 요청 보내기"}
           </button>

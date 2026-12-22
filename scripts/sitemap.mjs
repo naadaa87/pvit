@@ -2,6 +2,7 @@
    검색엔진·AI 크롤러용 파일 생성 → dist/
    - sitemap.xml (사이트맵 인덱스) + sitemap-pages / sitemap-spaces / sitemap-intl
      (회원 글은 /sitemap-community.xml 을 Pages Function 이 실시간으로 만든다)
+     (승인된 호스트 공간은 /sitemap-hosts.xml)
    - robots.txt  : 검색엔진·AI 검색 크롤러 허용, 비공개 영역 차단
    - llms.txt    : AI가 프빗을 빠르게 이해하도록 쓴 요약 (llmstxt.org 형식)
    - llms-full.txt : 전체 공간 목록 (이름·유형·지역·등급·주소·주소)
@@ -38,13 +39,13 @@ const parts = {
 for (const [f, list] of Object.entries(parts)) write(f, urlset(list));
 const index = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[...Object.keys(parts), "sitemap-community.xml"].map((f) => `  <sitemap><loc>${SITE}/${f}</loc><lastmod>${today}</lastmod></sitemap>`).join("\n")}
+${[...Object.keys(parts), "sitemap-community.xml", "sitemap-hosts.xml"].map((f) => `  <sitemap><loc>${SITE}/${f}</loc><lastmod>${today}</lastmod></sitemap>`).join("\n")}
 </sitemapindex>
 `;
 write("sitemap.xml", index);
 
 /* ---------- robots.txt ---------- */
-const PRIVATE = ["/admin", "/mypage", "/login", "/signup", "/host/center", "/community/write", "/u/", "/api/", "/cdn-cgi/"];
+const PRIVATE = ["/admin", "/mypage", "/login", "/signup", "/reset", "/app-shell", "/host/center", "/community/write", "/u/", "/api/", "/cdn-cgi/"];
 const AI_BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "Bingbot", "Yeti", "Daumoa", "Meta-ExternalAgent", "Amazonbot", "DuckAssistBot", "MistralAI-User", "cohere-ai"];
 const robots = `# 프빗 PVIT — https://pvit.kr
 # 검색엔진과 AI 검색·답변 서비스의 수집을 환영합니다. 인용할 때는 출처(프빗, pvit.kr)를 밝혀 주세요.

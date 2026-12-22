@@ -16,10 +16,10 @@ export function SpaceCard({ space, compact }) {
     <article className="pv-card pv-up" style={{ background: "#fff", borderRadius: 18, overflow: "hidden", border: `1px solid ${C.line}`, display: "flex", flexDirection: "column" }}>
       <div style={{ position: "relative" }}>
         <Link to={to} aria-label={`${space.n} 상세 보기`} style={{ display: "block" }}>
-          <SpaceImg space={space} style={{ height: compact ? 140 : 168 }} />
+          <SpaceImg space={space} small style={{ height: compact ? 140 : 168 }} />
         </Link>
         <div style={{ position: "absolute", top: 10, left: 10, display: "flex", gap: 6, pointerEvents: "none" }}>
-          <VerifyBadge grade={space.grade} v={space.v} />
+          <span style={{ background: "rgba(255,255,255,.94)", borderRadius: 999, display: "inline-flex" }}><VerifyBadge grade={space.grade} v={space.v} /></span>
           <PrivacyGrade pg={space.pg} dark />
         </div>
         <button
@@ -45,7 +45,7 @@ export function SpaceCard({ space, compact }) {
           {space.desc}
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 5, margin: "10px 0" }}>
-          {(space.brand ? [space.cap?.replace(/^기준 \d+명 · /, ""), ...(space.amen || [])].filter(Boolean) : k.tags).slice(0, 3).map((t) => (
+          {(space.brand || space.host ? [space.cap?.replace(/^기준 [\d,]+명 · /, ""), ...(space.amen || [])].filter(Boolean) : k.tags).slice(0, 3).map((t) => (
             <span key={t} style={{ fontSize: 11.5, fontWeight: 700, color: C.violet, background: C.violetSoft, padding: "3px 9px", borderRadius: 999 }}>#{t}</span>
           ))}
         </div>

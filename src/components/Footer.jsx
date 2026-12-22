@@ -1,4 +1,5 @@
 import React from "react";
+import { COMPANY } from "../content/legal.js";
 import { C } from "../styles/tokens.js";
 import { Link } from "../lib/router.jsx";
 import { useApp } from "../lib/app-context.jsx";
@@ -69,6 +70,7 @@ export function Footer() {
           </div>
           <span>© 2026 PVIT · 우리끼리 쓰는 모든 공간</span>
         </div>
+        {COMPANY.corp && <div style={{ fontSize: 12, color: "rgba(255,255,255,.42)", marginTop: 12, lineHeight: 1.7 }}>{[COMPANY.corp, COMPANY.ceo && `대표 ${COMPANY.ceo}`, COMPANY.bizNo && `사업자등록번호 ${COMPANY.bizNo}`, COMPANY.address, COMPANY.email].filter(Boolean).join(" · ")}</div>}
       </Container>
     </footer>
   );

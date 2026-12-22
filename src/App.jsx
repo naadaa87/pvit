@@ -27,6 +27,7 @@ import { HostApplyPage } from "./pages/HostApply.jsx";
 import { HostCenterPage } from "./pages/HostCenter.jsx";
 import { HostGuidePage } from "./pages/HostGuide.jsx";
 import { LoginPage, SignupPage, MyPage } from "./pages/AccountPages.jsx";
+import { ForgotPage, ResetPage } from "./pages/PasswordPages.jsx";
 // 관리자 화면은 별도 파일로 나눠, 일반 방문자는 내려받지 않게 한다
 const AdminPage = React.lazy(() => import("./pages/admin/AdminPage.jsx").then((m) => ({ default: m.AdminPage })));
 import { trackPage, track } from "./lib/track.js";
@@ -78,6 +79,8 @@ export const ROUTES = [
   { path: "/privacy", render: () => <LegalPage kind="privacy" /> },
   { path: "/login", render: () => <LoginPage /> },
   { path: "/signup", render: () => <SignupPage /> },
+  { path: "/forgot", render: () => <ForgotPage /> },
+  { path: "/reset", render: () => <ResetPage /> },
   { path: "/mypage", render: () => <MyPage /> },
   { path: "*", render: () => <NotFoundPage /> },
 ];
@@ -104,7 +107,6 @@ function Shell({ data }) {
   const { pathname } = useRoute();
   const [toast, setToast] = useState("");
   const [wish, setWish] = useState(() => new Set(load("wish", [])));
-  const [hostSession, setHostSessionState] = useState(() => load("host-session", null));
   const timer = useRef(null);
 
   const notify = (m) => { setToast(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(""), 2600); };
@@ -117,7 +119,8 @@ function Shell({ data }) {
     track(had ? "unlike" : "like", { ref: id });
     if (!had) gameApi.act("wish", id);
   };
-  const setHostSession = (s) => { setHostSessionState(s); if (s) save("host-session", s); else remove("host-session"); };
+  // 예전 데모 호스트 센터가 남긴 데이터 정리
+  useEffect(() => { ["host-session", "host-state", "applications", "apply-draft"].forEach(remove); }, []);
 
   // 회원 로그인 상태 (서버 세션 쿠키 기준)
   const [member, setMember] = useState(null);
@@ -130,7 +133,7 @@ function Shell({ data }) {
   // 페이지 이동마다 방문 기록 + 토스트 정리
   useEffect(() => { setToast(""); trackPage(pathname); }, [pathname]);
 
-  const ctx = { data, wish, toggleWish, notify, hostSession, setHostSession, member, setMember, memberReady };
+  const ctx = { data, wish, toggleWish, notify, member, setMember, memberReady };
 
   // 관리자 화면은 사이트 머리말·꼬리말 없이 전체 화면으로
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {

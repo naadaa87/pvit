@@ -35,7 +35,7 @@ body { background: var(--pv-bg); }
 }
 #pvit { -webkit-font-smoothing: antialiased; }
 #pvit ::selection { background: var(--pv-violet); color: #fff; }
-#pvit a { color: inherit; }
+:where(#pvit) a { color: inherit; }
 
 /* 카드 */
 .pv-card { transition: transform .25s ease, box-shadow .25s ease; }
@@ -152,3 +152,11 @@ body { background: var(--pv-bg); }
 .pv-answer { background: linear-gradient(180deg, #F7F5FF, #fff); border: 1px solid #E3DEFF; border-left: 4px solid #6D5BFF; border-radius: 14px; padding: 16px 18px; }
 .pv-prose p { margin: 0 0 12px; line-height: 1.75; }
 @media (prefers-reduced-motion: reduce) { .pv-pop, .pv-confetti, .pv-up { animation: none !important; } }
+
+/* 휴대폰: 입력 글자가 16px 보다 작으면 아이폰이 화면을 확대해 버린다 */
+@media (max-width: 767px) { .pv-input, .pv-select, .pv-textarea { font-size: 16px; } }
+.pv-btn:disabled { opacity: .6; cursor: default; }
+
+/* 알림: 휴대폰에서는 아래 고정 버튼을 가리지 않게 위로 */
+.pv-toast { bottom: 92px; }
+@media (min-width: 1024px) { .pv-toast { bottom: 24px; } }

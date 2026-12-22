@@ -21,6 +21,9 @@ export const memberApi = {
   logout: () => call("/api/auth/logout", {}),
   update: (b) => call("/api/auth/update", b),
   remove: (b) => call("/api/auth/delete", b),
+  bookings: () => call("/api/auth/bookings"),
+  forgot: (email) => call("/api/auth/forgot", { email }),
+  reset: (token, password) => call("/api/auth/reset", { token, password }),
 };
 
 export const adminApi = {

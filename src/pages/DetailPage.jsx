@@ -13,10 +13,13 @@ import { GUIDES_BY_CAT, guideBySlug } from "../content/guides.js";
 import { NotFoundPage } from "./StaticPages.jsx";
 import { Reviews } from "../components/Reviews.jsx";
 import { gameApi } from "../lib/game.js";
+import { postApi } from "../lib/store.js";
 
 export function DetailPage({ id }) {
   const { data, wish, toggleWish, notify } = useApp();
   const s = data.byId[id];
+  // 호스트 공간은 목록과 따로 불러오므로, 다 불러온 뒤에 없는 공간인지 판단한다
+  if (!s && !data.hostReady && typeof window !== "undefined") return <Container className="py-8"><div className="pv-skel" style={{ height: 300 }} /><div className="pv-skel" style={{ height: 34, width: "60%", marginTop: 18 }} /></Container>;
   if (!s) return <NotFoundPage />;
   return <Detail s={s} data={data} wish={wish} toggleWish={toggleWish} notify={notify} />;
 }
@@ -35,7 +38,7 @@ function faqsFor(s) {
     [`${s.n}${josa(s.n, "은", "는")} 어디에 있나요?`, `${s.a || `${s.s} ${s.g !== "확인중" ? s.g : ""}`.trim()}에 있는 ${k.c3}입니다. 정확한 위치와 운영 시간은 네이버지도·구글지도에서 확인하세요.`],
     [`${s.n}${josa(s.n, "은", "는")} 프라이빗한가요?`, pgText ? `프빗 기준으로 ${pgText}에 해당합니다. 이용 형태는 "${k.form}"입니다.` : `이용 형태는 "${k.form}"으로 분류되어 있습니다.`],
     s.price
-      ? [`${s.n} 요금은 얼마인가요?`, `${s.price}부터 시작합니다. 요일(월~목·금·토·일)과 이용 시간대(낮·밤·올데이)에 따라 달라지니 아래 요금표와 예약 페이지에서 확인하세요.${s.cap ? ` 인원은 ${s.cap}입니다.` : ""}`]
+      ? [`${s.n} 요금은 얼마인가요?`, `${s.price}${s.pk ? "부터 시작합니다. 요일(월~목·금·토·일)과 이용 시간대(낮·밤·올데이)에 따라 달라지니 아래 요금표와 예약 페이지에서 확인하세요." : "입니다. 자세한 기준은 이용 안내에서 확인하세요."}${s.cap ? ` 인원은 ${s.cap}입니다.` : ""}`]
       : [`${k.c3} 가격은 보통 얼마인가요?`, `같은 유형 공간의 일반적인 금액대는 ${k.price}입니다. 이 공간의 실제 요금은 공식 예약 채널에서 확인하세요.`],
   ];
 }
@@ -88,11 +91,17 @@ function Detail({ s, data, wish, toggleWish, notify }) {
       gameApi.act("share", s.id);
     } catch { /* 공유 취소 */ }
   };
+  const suggest = async () => {
+    const memo = window.prompt("어떤 정보가 다른가요? (예: 전화번호가 바뀌었어요)");
+    if (!memo || !memo.trim()) return;
+    const r = await postApi("/api/contact", { type: "fix", spaceId: s.id, space: s.n, memo: memo.trim().slice(0, 500) });
+    notify(r.ok ? "알려주셔서 고마워요. 확인하고 반영할게요." : r.error);
+  };
   const faqs = [
     ...faqsFor(s),
     ["정말 우리 일행만 쓰는 건가요?", `이 공간의 이용 방식은 "${k.form}"으로 분류되어 있어요. 예약 시간 동안 다른 팀과 공간이 겹치지 않는 구조인지, 예약 전 지도·전화로 한 번 더 확인하시길 권해요.`],
-    s.pk
-      ? ["가격은 정확한가요?", `요금표는 운영사가 공개한 기본 요금이에요. 기준 인원을 넘으면 추가 요금이 붙고, 명절·연말 같은 특정일은 달라질 수 있으니 예약 페이지에서 최종 금액을 확인해 주세요.`]
+    s.pk || s.host
+      ? ["가격은 정확한가요?", `운영자가 직접 등록한 기본 요금이에요. 기준 인원을 넘으면 추가 요금이 붙고, 명절·연말 같은 특정일은 달라질 수 있으니 예약할 때 최종 금액을 확인해 주세요.`]
       : ["가격은 정확한가요?", `표시된 "${k.price}"은 동일 유형 공간의 일반적인 금액대예요. 요일·시간·인원에 따라 달라질 수 있으니 예약 채널에서 최종 확인해 주세요.`],
     ["예약은 어떻게 하나요?", verified ? "아래 '예약 요청' 버튼으로 날짜·시간·인원을 보내면 호스트가 확인 후 안내합니다. 네이버예약·전화 등 기존 채널로도 예약할 수 있어요." : "네이버지도에서 해당 공간을 찾은 뒤 네이버예약·전화·홈페이지 등 공식 채널로 예약하시면 됩니다. '예약 요청' 버튼으로 요청서를 만들어 문의에 활용할 수도 있어요."],
   ];
@@ -118,11 +127,12 @@ function Detail({ s, data, wish, toggleWish, notify }) {
           <Phone size={16} /> 전화 문의 ({s.tel})
         </a>
       ) : (
-        <div style={{ fontSize: 12.5, color: C.sub, textAlign: "center", padding: "9px 10px", background: C.bg, borderRadius: 11, lineHeight: 1.5 }}>
+        !s.host && <div style={{ fontSize: 12.5, color: C.sub, textAlign: "center", padding: "9px 10px", background: C.bg, borderRadius: 11, lineHeight: 1.5 }}>
           <Phone size={12} style={{ display: "inline", verticalAlign: "-1px" }} /> 전화번호 확인 중 — 지도에서 연락처를 확인해 주세요
         </div>
       )}
       {s.insta && <a onClick={() => trackClick("insta", s.id)} href={s.insta} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-ghost w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }}><Instagram size={16} /> 인스타그램</a>}
+      {s.kakao && <a onClick={() => trackClick("kakao", s.id)} href={s.kakao} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-ghost w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }}><MessageCircle size={16} /> 카카오톡 문의</a>}
       {s.home && <a onClick={() => trackClick("home", s.id)} href={s.home} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-ghost w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }}><Globe size={16} /> 공식 홈페이지</a>}
       {full && (
         <button className="pv-btn pv-ghost w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }} onClick={() => toggleWish(s.id)}>
@@ -245,9 +255,9 @@ function Detail({ s, data, wish, toggleWish, notify }) {
               )}
               <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 16, overflow: "hidden" }}>
                 {(s.info || []).map(([label, text], i) => (
-                  <div key={label} style={{ display: "grid", gridTemplateColumns: "92px 1fr", gap: 12, padding: "12px 16px", borderTop: i ? `1px solid ${C.line}` : "none", fontSize: 13.5, lineHeight: 1.6 }}>
+                  <div key={label} style={{ display: "grid", gridTemplateColumns: "84px 1fr", gap: 12, padding: "12px 16px", borderTop: i ? `1px solid ${C.line}` : "none", fontSize: 13.5, lineHeight: 1.6 }}>
                     <span style={{ color: C.sub, fontWeight: 800 }}>{label}</span>
-                    <span style={{ color: C.text }}>{text}</span>
+                    <span style={{ color: C.text, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{text}</span>
                   </div>
                 ))}
               </div>
@@ -311,8 +321,8 @@ function Detail({ s, data, wish, toggleWish, notify }) {
           </section>
 
           <div style={{ marginTop: 22, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 12.5, color: C.sub }}>
-            <span>이 공간을 운영하시나요? <Link to="/host/apply" query={{ claim: s.id }} className="pv-link">호스트로 등록하고 정보를 직접 관리하세요</Link></span>
-            <button className="pv-link flex items-center gap-1" style={{ fontSize: 12.5, color: C.sub }} onClick={() => notify("정보 수정 제안이 접수됐어요. 확인 후 반영할게요.")}><Flag size={12} /> 정보 수정 제안</button>
+            {s.host ? <span>호스트가 직접 관리하는 정보예요</span> : <span>이 공간을 운영하시나요? <Link to="/host/apply" query={{ claim: s.id }} className="pv-link">호스트로 등록하고 정보를 직접 관리하세요</Link></span>}
+            <button className="pv-link flex items-center gap-1" style={{ fontSize: 12.5, color: C.sub }} onClick={suggest}><Flag size={12} /> 정보 수정 제안</button>
           </div>
         </div>
 

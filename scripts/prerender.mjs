@@ -16,6 +16,9 @@ const template = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
 const ssrEntry = fs.readdirSync(SSR).find((f) => f.startsWith("entry-server") && f.endsWith(".js"));
 const { render } = await import(pathToFileURL(path.join(SSR, ssrEntry)).href);
 
+// 빈 틀: 새로 승인된 호스트 공간 페이지를 Pages Function(functions/space/[id].js)이 채울 때 쓴다
+fs.writeFileSync(path.join(DIST, "app-shell.html"), template, "utf8");
+
 const routes = buildRoutes();
 let ok = 0, fail = 0;
 const t0 = Date.now();

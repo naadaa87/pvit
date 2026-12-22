@@ -67,14 +67,14 @@ export function PrivacyTag({ form, dark }) {
 }
 
 /* 대표 이미지: img 가 있으면 실제 사진, 없으면 카테고리 그라데이션 */
-export function SpaceImg({ space, className = "", style = {}, iconSize = 44 }) {
+export function SpaceImg({ space, className = "", style = {}, iconSize = 44, small }) {
   const meta = cat1Of(space.kind.c1);
   const [err, setErr] = useState(false);
   const showImg = space.img && !err;
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ background: `linear-gradient(135deg, ${meta.color}, ${C.ink2})`, ...style }}>
       {showImg ? (
-        <img src={space.img} alt={`${space.n} 대표 사진`} loading="lazy" onError={() => setErr(true)}
+        <img src={(small && space.thumb) || space.img} alt={`${space.n} 대표 사진`} loading="lazy" onError={() => setErr(true)}
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
       ) : (
         <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }} aria-hidden="true">
@@ -89,7 +89,7 @@ export function SpaceImg({ space, className = "", style = {}, iconSize = 44 }) {
 export function Toast({ msg }) {
   if (!msg) return null;
   return (
-    <div style={{ position: "fixed", bottom: 24, left: 0, right: 0, zIndex: 200, display: "flex", justifyContent: "center", pointerEvents: "none" }}>
+    <div className="pv-toast" style={{ position: "fixed", left: 0, right: 0, zIndex: 200, display: "flex", justifyContent: "center", pointerEvents: "none" }}>
       <div role="status" className="pv-up" style={{ background: C.ink, color: "#fff", padding: "12px 22px", borderRadius: 999, fontSize: 14, fontWeight: 600, boxShadow: "0 12px 32px rgba(10,14,26,.4)", display: "flex", alignItems: "center", gap: 8, maxWidth: "90vw" }}>
         <CheckCircle2 size={16} color={C.violet2} /> {msg}
       </div>

@@ -21,7 +21,8 @@ const NAV = [
 
 export function Header() {
   const { pathname } = useRoute();
-  const { hostSession, member } = useApp();
+  const { member } = useApp();
+  const isHost = !!member?.host;
   const [open, setOpen] = useState(false);
   const [game, setGame] = useState(null);
   useEffect(() => {
@@ -58,7 +59,7 @@ export function Header() {
               <Link to="/signup" style={{ color: C.violet, textDecoration: "none", padding: "8px 8px" }}>회원가입</Link>
             </span>
           )}
-          {hostSession ? (
+          {isHost ? (
             <Link to="/host/center" className="pv-btn pv-ghost" style={{ padding: "9px 16px", borderRadius: 11, fontSize: 13.5 }}>
               <LayoutDashboard size={15} /> 호스트 센터
             </Link>
@@ -95,8 +96,8 @@ export function Header() {
                   <Link to="/signup" onClick={() => setOpen(false)} className="pv-btn pv-ghost" style={{ padding: "13px", borderRadius: 12, fontSize: 14.5, color: C.violet }}>회원가입</Link>
                 </>
               )}
-              <Link to={hostSession ? "/host/center" : "/host/apply"} onClick={() => setOpen(false)} className="pv-btn pv-ghost" style={{ padding: "13px", borderRadius: 12, fontSize: 14.5 }}>
-                {hostSession ? "호스트 센터" : "공간 등록"}
+              <Link to={isHost ? "/host/center" : "/host/apply"} onClick={() => setOpen(false)} className="pv-btn pv-ghost" style={{ padding: "13px", borderRadius: 12, fontSize: 14.5 }}>
+                {isHost ? "호스트 센터" : "공간 등록"}
               </Link>
               <Link to="/search" onClick={() => setOpen(false)} className="pv-btn pv-primary" style={{ padding: "13px", borderRadius: 12, fontSize: 14.5 }}>
                 <Search size={16} /> 공간 찾기

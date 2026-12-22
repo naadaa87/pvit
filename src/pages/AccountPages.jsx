@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { UserRound, LogIn, UserPlus, Heart, LogOut, Check, Info, Save } from "lucide-react";
+import { CalendarDays, Building2, ChevronRight, UserRound, LogIn, UserPlus, Heart, LogOut, Check, Info, Save } from "lucide-react";
 import { C } from "../styles/tokens.js";
 import { Link, useRoute } from "../lib/router.jsx";
 import { useApp } from "../lib/app-context.jsx";
@@ -10,6 +10,7 @@ import { Container, Field, CheckRow, Empty } from "../components/ui.jsx";
 import { SpaceCard } from "../components/SpaceCard.jsx";
 import { MyGame } from "../components/MyGame.jsx";
 import { emitReward } from "../lib/game.js";
+import { BookingBadge } from "../components/host-ui.jsx";
 
 const card = { background: "#fff", border: `1px solid ${C.line}`, borderRadius: 22, padding: "clamp(22px, 4vw, 32px)" };
 
@@ -59,7 +60,7 @@ export function LoginPage() {
         <div style={{ textAlign: "center", fontSize: 13.5, color: C.sub, marginTop: 18 }}>
           아직 회원이 아니신가요? <Link to="/signup" query={query.next ? { next: query.next } : undefined} className="pv-link">회원가입</Link>
         </div>
-        <div style={{ textAlign: "center", fontSize: 12, color: C.sub, marginTop: 8 }}>비밀번호를 잊으셨다면 hello@pvit.kr 로 가입 이메일과 함께 문의해 주세요.</div>
+        <div style={{ textAlign: "center", fontSize: 13.5, marginTop: 8 }}><Link to="/forgot" className="pv-link">비밀번호를 잊었어요</Link></div>
       </form>
     </Container>
   );
@@ -138,8 +139,33 @@ export function SignupPage() {
         <div style={{ textAlign: "center", fontSize: 13.5, color: C.sub, marginTop: 16 }}>
           이미 회원이신가요? <Link to="/login" query={query.next ? { next: query.next } : undefined} className="pv-link">로그인</Link>
         </div>
+        <div style={{ textAlign: "center", fontSize: 13.5, color: C.sub, marginTop: 8 }}>공간을 운영하신다면 <Link to="/host/apply" className="pv-link">호스트로 시작하기</Link></div>
       </form>
     </Container>
+  );
+}
+
+/* 내가 보낸 예약 요청 */
+function MyBookings() {
+  const [list, setList] = useState([]);
+  useEffect(() => { memberApi.bookings().then((r) => r.ok && setList(r.list)); }, []);
+  if (!list.length) return null;
+  return (
+    <section style={{ ...card, marginBottom: 16 }}>
+      <h2 style={{ fontSize: 17, fontWeight: 900, color: C.ink, margin: "0 0 6px" }} className="flex items-center gap-2"><CalendarDays size={17} color={C.violet} /> 예약 요청 {list.length}건</h2>
+      {list.map((b, i) => (
+        <div key={b.id} style={{ padding: "12px 0", borderTop: i ? `1px solid ${C.line}` : "none" }}>
+          <div className="flex items-start justify-between gap-3">
+            <div style={{ minWidth: 0 }}>
+              <Link to={`/space/${b.space_id}`} style={{ fontWeight: 800, fontSize: 15, color: C.ink, textDecoration: "none" }}>{b.space_name}</Link>
+              <div style={{ fontSize: 13.5, color: C.sub, marginTop: 2 }}>{b.date} {b.start} · {b.hours}시간 · {b.people}명</div>
+            </div>
+            {b.status === "req" ? <span className="pv-status req">답변 대기</span> : <BookingBadge s={b.status} />}
+          </div>
+          {b.reply && <div style={{ background: C.bg, borderRadius: 11, padding: "9px 12px", fontSize: 13.5, color: C.text, marginTop: 8, lineHeight: 1.6, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}><b>호스트 안내</b>{"\n"}{b.reply}</div>}
+        </div>
+      ))}
+    </section>
   );
 }
 
@@ -186,6 +212,13 @@ export function MyPage() {
           <button className="pv-btn pv-ghost" style={{ padding: "10px 16px", borderRadius: 11, fontSize: 13.5 }} onClick={logout}><LogOut size={14} /> 로그아웃</button>
         </div>
 
+        {member.host && (
+          <Link to="/host/center" className="flex items-center justify-between gap-3" style={{ ...card, padding: "16px 20px", marginBottom: 16, textDecoration: "none" }}>
+            <span className="flex items-center gap-3" style={{ fontWeight: 900, fontSize: 15.5, color: C.ink }}><Building2 size={19} color={C.violet} /> 호스트 센터 <span style={{ fontWeight: 500, fontSize: 13.5, color: C.sub }}>내 공간과 예약 요청 관리</span></span>
+            <ChevronRight size={18} color={C.sub} />
+          </Link>
+        )}
+        <MyBookings />
         <MyGame />
 
         <section style={{ ...card, marginBottom: 16 }}>
@@ -222,7 +255,7 @@ export function MyPage() {
 
         <section style={{ ...card }}>
           <h2 style={{ fontSize: 15, fontWeight: 900, color: C.ink, margin: "0 0 8px" }}>회원 탈퇴</h2>
-          <p style={{ fontSize: 13.5, color: C.sub, lineHeight: 1.6, margin: 0 }}>탈퇴하면 회원 정보가 바로 삭제되고, 방문 기록에서도 회원 번호가 지워집니다.</p>
+          <p style={{ fontSize: 13.5, color: C.sub, lineHeight: 1.6, margin: 0 }}>탈퇴하면 회원 정보가 바로 삭제되고, 방문 기록에서도 회원 번호가 지워집니다.{member.host && " 등록한 공간과 사진도 함께 삭제되고 사이트에서 내려갑니다."}</p>
           {del.open ? (
             <div className="flex flex-wrap items-end gap-2" style={{ marginTop: 12 }}>
               <Field label="비밀번호 확인" error={del.err}><input className="pv-input" type="password" autoComplete="current-password" value={del.password} onChange={(e) => setDel({ ...del, password: e.target.value, err: "" })} style={{ width: 240 }} /></Field>

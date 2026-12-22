@@ -117,6 +117,7 @@ export function Reviews({ space }) {
             <span style={{ fontSize: 11.5, color: C.sub, marginLeft: "auto" }}>{r.visit ? `${r.visit} 방문 · ` : ""}{ago(r.created)}</span>
           </div>
           <div style={{ fontSize: 14, color: C.text, marginTop: 8, lineHeight: 1.7, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{r.body}</div>
+          {r.reply && <div style={{ background: C.violetSoft, borderRadius: 12, padding: "10px 13px", marginTop: 10, fontSize: 13.5, color: C.text, lineHeight: 1.65, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}><b style={{ color: C.violet }}>호스트 답글</b>{"\n"}{r.reply}</div>}
           <div className="flex items-center gap-3" style={{ marginTop: 8 }}>
             <button onClick={() => helpful(r.id)} disabled={r.mine} className="pv-link flex items-center gap-1" style={{ fontSize: 12.5, color: r.helpedByMe ? C.violet : C.sub }}><ThumbsUp size={12} /> 도움돼요 {r.helpful}</button>
             {!r.mine && <button onClick={() => report(r.id)} className="pv-link flex items-center gap-1" style={{ fontSize: 12, color: C.sub }}><Siren size={11} /> 신고</button>}

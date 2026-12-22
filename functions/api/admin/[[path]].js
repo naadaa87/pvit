@@ -12,6 +12,11 @@
    GET  submissions?kind&status    입점 신청·예약 요청·문의 목록
    POST submissions/status {id, status}
    GET/POST targets                월간 KPI 목표
+   GET  hosts?status&q             입점 신청·호스트 공간 (사진·내용 포함), 핫딜 신청
+   POST hosts/decide {id,decision,note}  승인 approve · 보완 fix · 불가 reject · 노출 중지 pause · 재개 resume
+   POST hosts/deal {id,status}     핫딜 승인·반려
+   GET  badge                      처리할 일 개수
+   POST members/resetlink {uid}    비밀번호 재설정 링크 만들기
    GET  engagement?from&to         참여·게임 KPI (DAU/WAU/MAU, 활동별 P, 등급 분포, 코호트)
    GET  realtime                   최근 5분·30분 접속
    GET  locales?from&to            언어별(ko/en/zh/ja) 방문
@@ -24,6 +29,7 @@ import {
   ensureSchema, q, json, readJson, sameOrigin, kst, isDay, sha256, safeEqual,
   signToken, verifyToken, getCookie, setCookie, tooManyFails, recordFail, clientKey,
 } from "../../_db.js";
+import { hostList, hostDecide, hostDeal, hostBadge, resetLink } from "../../_admin3.js";
 import { engagement, realtime, locales, communityAdmin, moderate, points, ban } from "../../_admin2.js";
 
 const ADMIN_COOKIE = "pvit_a";
@@ -327,7 +333,7 @@ async function submissions(env, url) {
 }
 
 /* ---------- 라우터 ---------- */
-export async function onRequest({ request, env, params }) {
+export async function onRequest({ request, env, params, waitUntil }) {
   const url = new URL(request.url);
   const action = (params.path || []).join("/");
 
@@ -366,6 +372,8 @@ export async function onRequest({ request, env, params }) {
       if (action === "members") return json({ ok: true, ...(await members(env, url)) });
       if (action === "members.csv") return membersCsv(env);
       if (action === "submissions") return json({ ok: true, ...(await submissions(env, url)) });
+      if (action === "hosts") return json({ ok: true, ...(await hostList(env, url)) });
+      if (action === "badge") return json({ ok: true, ...(await hostBadge(env)) });
       if (action === "engagement") return json({ ok: true, ...(await engagement(env, url)) });
       if (action === "realtime") return json({ ok: true, ...(await realtime(env)) });
       if (action === "locales") return json({ ok: true, ...(await locales(env, url)) });
@@ -383,6 +391,9 @@ export async function onRequest({ request, env, params }) {
         await q.run(env, "UPDATE submissions SET status=? WHERE id=?", b.status, String(b.id || ""));
         return json({ ok: true });
       }
+      if (action === "hosts/decide") return json(await hostDecide(env, b, waitUntil));
+      if (action === "hosts/deal") return json(await hostDeal(env, b));
+      if (action === "members/resetlink") return json(await resetLink(env, b));
       if (action === "moderate") return json(await moderate(env, b));
       if (action === "points") return json(await points(env, b));
       if (action === "ban") return json(await ban(env, b));

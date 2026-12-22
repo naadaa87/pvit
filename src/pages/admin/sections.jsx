@@ -408,6 +408,12 @@ export function MembersTab({ from, to }) {
   const [page, setPage] = useState(1);
   useEffect(() => { const t = setTimeout(() => { setQTerm(term); setPage(1); }, 400); return () => clearTimeout(t); }, [term]);
   const { data: r, loading, error } = useReport("members", { from, to, q: qTerm, page });
+  const { notify } = useApp();
+  const resetLink = async (m) => {
+    const x = await adminApi.post("members/resetlink", { uid: m.id });
+    if (!x.ok) return notify(x.error);
+    try { await navigator.clipboard.writeText(x.link); notify("재설정 링크를 복사했어요 (24시간 유효)"); } catch { window.prompt("아래 링크를 회원에게 보내주세요 (24시간 유효)", x.link); }
+  };
   const dt = (ms) => (ms ? new Date(ms + 9 * 3600000).toISOString().slice(0, 16).replace("T", " ") : "-");
   return (
     <State loading={loading} error={error} data={r}>
@@ -442,6 +448,7 @@ export function MembersTab({ from, to }) {
               { key: "visits", label: "방문", align: "right" },
               { key: "likes", label: "찜", align: "right" },
               { key: "clicks", label: "연락 클릭", align: "right" },
+              { key: "_reset", label: "비밀번호", render: (m) => <button className="pv-link" style={{ fontSize: 12.5 }} onClick={() => resetLink(m)}>재설정 링크</button> },
             ]} empty={qTerm ? "검색 결과가 없어요" : "아직 가입한 회원이 없어요"} />
             {r.total > r.size && (
               <div className="flex items-center justify-center gap-2" style={{ marginTop: 12 }}>
@@ -478,7 +485,7 @@ export function SubmissionsTab() {
   const flat = (obj, pre = "") => Object.entries(obj || {}).flatMap(([k, v]) => (v && typeof v === "object" && !Array.isArray(v) ? flat(v, pre + k + ".") : [[pre + k, Array.isArray(v) ? v.join(", ") : String(v)]]));
   return (
     <>
-      <div style={{ fontSize: 12.5, color: C.sub, marginBottom: 10 }}>접수 목록은 위 기간과 관계없이 최신순 전체를 보여줍니다.</div>
+      <div style={{ fontSize: 12.5, color: C.sub, marginBottom: 10 }}>입점 신청의 승인·보완은 '입점·호스트 관리'에서 처리하면 이 목록의 상태도 함께 바뀝니다.</div>
       <div className="flex flex-wrap gap-1.5" style={{ marginBottom: 8 }}>
         {[["", "전체"], ...Object.entries(KIND)].map(([k, label]) => (
           <button key={k} className={`pv-chip ${kind === k ? "on" : ""}`} style={{ padding: "6px 12px", fontSize: 13 }} onClick={() => { setKind(k); setPage(1); }}>{label} <span style={{ opacity: 0.6 }}>{r ? count(k, "") : ""}</span></button>
