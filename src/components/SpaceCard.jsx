@@ -51,7 +51,7 @@ export function SpaceCard({ space, compact }) {
         </div>
         <div style={{ marginTop: "auto" }}>
           <div style={{ fontSize: 15, fontWeight: 900, color: C.ink, marginBottom: 10 }}>
-            {space.price || k.price} <span style={{ fontSize: 12, fontWeight: 600, color: C.sub }}>· {space.price ? "실제 요금" : "예상 금액대"}</span>
+            {space.price || k.price} <span style={{ fontSize: 12, fontWeight: 600, color: C.sub, whiteSpace: "nowrap" }}>· {space.price ? "실제 요금" : "예상 금액대"}</span>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: space.tel ? "1fr 1fr 1fr" : "1fr 1fr", gap: 7 }}>
             <a onClick={() => trackClick("naver", space.id)} href={space.naver} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-naver" style={{ padding: "10px 6px", borderRadius: 11, fontSize: 12.5 }}>

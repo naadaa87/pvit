@@ -247,7 +247,7 @@ export const ld = {
     address: { "@type": "PostalAddress", addressRegion: s.s, addressLocality: s.g && s.g !== "확인중" ? s.g : undefined, ...(s.a ? { streetAddress: s.a } : {}), addressCountry: "KR" },
     hasMap: s.naver,
     ...(s.tel ? { telephone: s.tel } : {}),
-    ...(s.img ? { image: s.img } : {}),
+    ...(s.img ? { image: absolute(s.img) } : {}),
     ...(s.home ? { sameAs: [s.home] } : {}),
     ...(s.price ? { priceRange: s.price } : {}),
     ...(s.brand ? { brand: { "@type": "Brand", name: s.brand } } : {}),

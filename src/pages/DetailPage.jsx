@@ -33,18 +33,20 @@ const josa = (w, a, b) => {
 
 function faqsFor(s) {
   const k = s.kind;
+  const form = s.form || k.form;
   const pgText = { S: "독채·단독 대관(S등급)", A: "독립룸(A등급)", B: "구획·부스형(B등급)" }[s.pg];
   return [
     [`${s.n}${josa(s.n, "은", "는")} 어디에 있나요?`, `${s.a || `${s.s} ${s.g !== "확인중" ? s.g : ""}`.trim()}에 있는 ${k.c3}입니다. 정확한 위치와 운영 시간은 네이버지도·구글지도에서 확인하세요.`],
-    [`${s.n}${josa(s.n, "은", "는")} 프라이빗한가요?`, pgText ? `프빗 기준으로 ${pgText}에 해당합니다. 이용 형태는 "${k.form}"입니다.` : `이용 형태는 "${k.form}"으로 분류되어 있습니다.`],
+    [`${s.n}${josa(s.n, "은", "는")} 프라이빗한가요?`, pgText ? `프빗 기준으로 ${pgText}에 해당합니다. 이용 형태는 "${form}"입니다.` : `이용 형태는 "${form}"으로 분류되어 있습니다.`],
     s.price
-      ? [`${s.n} 요금은 얼마인가요?`, `${s.price}${s.pk ? "부터 시작합니다. 요일(월~목·금·토·일)과 이용 시간대(낮·밤·올데이)에 따라 달라지니 아래 요금표와 예약 페이지에서 확인하세요." : "입니다. 자세한 기준은 이용 안내에서 확인하세요."}${s.cap ? ` 인원은 ${s.cap}입니다.` : ""}`]
+      ? [`${s.n} 요금은 얼마인가요?`, `${s.price}${s.pkNote ? `입니다. ${s.pkNote} 자세한 금액은 요금표에서 확인하세요.` : s.pk ? "부터 시작합니다. 요일(월~목·금·토·일)과 이용 시간대(낮·밤·올데이)에 따라 달라지니 아래 요금표와 예약 페이지에서 확인하세요." : "입니다. 자세한 기준은 이용 안내에서 확인하세요."}${s.cap ? ` 인원은 ${s.cap}입니다.` : ""}`]
       : [`${k.c3} 가격은 보통 얼마인가요?`, `같은 유형 공간의 일반적인 금액대는 ${k.price}입니다. 이 공간의 실제 요금은 공식 예약 채널에서 확인하세요.`],
   ];
 }
 
 function Detail({ s, data, wish, toggleWish, notify }) {
   const k = s.kind;
+  const form = s.form || k.form; // 공간마다 이용 방식이 다르면 form 을 따로 적는다
   const meta = cat1Of(k.c1);
   const cat = cat1Of(k.c1);
   const liked = wish.has(s.id);
@@ -61,7 +63,7 @@ function Detail({ s, data, wish, toggleWish, notify }) {
 
   const guides = (GUIDES_BY_CAT[k.c1] || []).map(guideBySlug).filter(Boolean);
   const priceText = s.price || k.price;
-  const desc = `${s.n} — ${s.s} ${s.g}의 ${k.c3}. ${s.cap ? s.cap + ", " : `${k.form}, `}${priceText}. ${s.desc} 네이버지도·구글지도로 위치와 최신 정보를 확인하고 공식 채널로 예약하세요.`;
+  const desc = `${s.n} — ${s.s} ${s.g}의 ${k.c3}. ${s.cap ? s.cap + ", " : `${form}, `}${priceText}. ${s.desc} 네이버지도·구글지도로 위치와 최신 정보를 확인하고 공식 채널로 예약하세요.`;
 
   useSEO({
     title: `${s.n} — ${s.s} ${s.g} ${k.c3}`,
@@ -75,11 +77,14 @@ function Detail({ s, data, wish, toggleWish, notify }) {
     ],
   });
 
-  const privacyPoints = s.pg === "B"
-    ? [k.form, "부스·칸막이로 시선과 소리를 나눈 구조", "공용 복도·화장실은 다른 이용객과 함께 쓸 수 있음", "예약제 기반 운영"]
+  const privacyPoints = s.points || (s.pg === "B"
+    ? [form, "부스·칸막이로 시선과 소리를 나눈 구조", "공용 복도·화장실은 다른 이용객과 함께 쓸 수 있음", "예약제 기반 운영"]
     : s.pg === "S"
-      ? [k.form, "예약 시간 동안 공간 전체를 우리 일행만 이용", "다른 팀과 입구·동선이 겹치지 않음", "예약제 기반 운영"]
-      : [k.form, "예약 시간 내 우리 일행만 쓰는 독립된 방", "문으로 닫혀 옆 팀과 시선이 분리됨", "예약제 기반 운영"];
+      ? [form, "예약 시간 동안 공간 전체를 우리 일행만 이용", "다른 팀과 입구·동선이 겹치지 않음", "예약제 기반 운영"]
+      : [form, "예약 시간 내 우리 일행만 쓰는 독립된 방", "문으로 닫혀 옆 팀과 시선이 분리됨", "예약제 기반 운영"]);
+  // 월~목·금, 토·일 요금이 모두 같으면 평일/주말 두 칸으로 줄여 보여준다 (휴대폰에서 읽기 쉽게)
+  const twoCol = !!s.pk?.length && s.pk.every(([, , p]) => p[0] === p[1] && p[2] === p[3]);
+  const pkHead = twoCol ? ["평일", "주말·공휴일"] : ["월~목", "금", "토", "일"];
   useEffect(() => { gameApi.act("view", s.id, { c1: k.c1, sido: s.s }); }, [s.id]);
   const share = async () => {
     const url = `${window.location.origin}/space/${s.id}`;
@@ -99,9 +104,9 @@ function Detail({ s, data, wish, toggleWish, notify }) {
   };
   const faqs = [
     ...faqsFor(s),
-    ["정말 우리 일행만 쓰는 건가요?", `이 공간의 이용 방식은 "${k.form}"으로 분류되어 있어요. 예약 시간 동안 다른 팀과 공간이 겹치지 않는 구조인지, 예약 전 지도·전화로 한 번 더 확인하시길 권해요.`],
+    ["정말 우리 일행만 쓰는 건가요?", `이 공간의 이용 방식은 "${form}"으로 분류되어 있어요. 예약 시간 동안 다른 팀과 공간이 겹치지 않는 구조인지, 예약 전 지도·전화로 한 번 더 확인하시길 권해요.`],
     s.pk || s.host
-      ? ["가격은 정확한가요?", `운영자가 직접 등록한 기본 요금이에요. 기준 인원을 넘으면 추가 요금이 붙고, 명절·연말 같은 특정일은 달라질 수 있으니 예약할 때 최종 금액을 확인해 주세요.`]
+      ? ["가격은 정확한가요?", `${s.grade === "B" ? "운영자의 공식 홈페이지에서 확인한" : "운영자가 직접 등록한"} 기본 요금이에요. 기준 인원을 넘으면 추가 요금이 붙고, 명절·연말 같은 특정일은 달라질 수 있으니 예약할 때 최종 금액을 확인해 주세요.`]
       : ["가격은 정확한가요?", `표시된 "${k.price}"은 동일 유형 공간의 일반적인 금액대예요. 요일·시간·인원에 따라 달라질 수 있으니 예약 채널에서 최종 확인해 주세요.`],
     ["예약은 어떻게 하나요?", verified ? "아래 '예약 요청' 버튼으로 날짜·시간·인원을 보내면 호스트가 확인 후 안내합니다. 네이버예약·전화 등 기존 채널로도 예약할 수 있어요." : "네이버지도에서 해당 공간을 찾은 뒤 네이버예약·전화·홈페이지 등 공식 채널로 예약하시면 됩니다. '예약 요청' 버튼으로 요청서를 만들어 문의에 활용할 수도 있어요."],
   ];
@@ -113,7 +118,7 @@ function Detail({ s, data, wish, toggleWish, notify }) {
       </button>
       {s.reserve && (
         <a onClick={() => trackClick("reserve", s.id)} href={s.reserve} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-ghost w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }}>
-          <Globe size={16} /> 네이버예약·예약 페이지
+          <Globe size={16} /> {/naver/.test(s.reserve) ? "네이버예약·예약 페이지" : "예약 페이지에서 바로 예약"}
         </a>
       )}
       <a onClick={() => trackClick("naver", s.id)} href={s.naver} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-naver w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }}>
@@ -174,7 +179,7 @@ function Detail({ s, data, wish, toggleWish, notify }) {
             <div className="flex items-center gap-2" style={{ flexWrap: "wrap" }}>
               <VerifyBadge grade={s.grade} v={s.v} size="lg" />
               <PrivacyGrade pg={s.pg} />
-              <PrivacyTag form={k.form} />
+              <PrivacyTag form={form} />
             </div>
             <h1 style={{ fontSize: "clamp(22px, 4vw, 32px)", fontWeight: 900, color: C.ink, letterSpacing: "-0.02em", margin: "12px 0 6px" }}>{s.n}</h1>
             <div className="flex items-center gap-2" style={{ fontSize: 14, color: C.sub, fontWeight: 600, flexWrap: "wrap" }}>
@@ -189,7 +194,7 @@ function Detail({ s, data, wish, toggleWish, notify }) {
           <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18, padding: 20, marginTop: 18 }}>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <Fact icon={Wallet} label={s.price ? "요금" : "예상 금액대"} value={priceText} />
-              <Fact icon={Lock} label="이용 방식" value={k.form} />
+              <Fact icon={Lock} label="이용 방식" value={form} />
               <Fact icon={MapPin} label="위치" value={s.a || `${s.s} ${s.g}`} />
               {s.cap ? <Fact icon={Users} label="인원" value={s.cap} /> : <Fact icon={Sparkles} label="세부 유형" value={k.c3} />}
             </div>
@@ -217,21 +222,21 @@ function Detail({ s, data, wish, toggleWish, notify }) {
           {s.pk?.length > 0 && (
             <section style={{ marginTop: 26 }}>
               <h2 style={{ fontSize: 19, fontWeight: 900, color: C.ink, marginBottom: 6 }}>요금표</h2>
-              <p style={{ fontSize: 13.5, color: C.sub, marginBottom: 12 }}>{s.cap} 기준 요금이에요.{s.fee ? ` ${s.fee}.` : ""}</p>
+              <p style={{ fontSize: 13.5, color: C.sub, marginBottom: 12 }}>{s.pkNote || `${s.cap} 기준 요금이에요.`}{s.fee ? ` ${s.fee}.` : ""}</p>
               <div style={{ overflowX: "auto", background: "#fff", border: `1px solid ${C.line}`, borderRadius: 16 }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
                   <thead>
                     <tr style={{ background: C.bg }}>
-                      {["시간대", "월~목", "금", "토", "일"].map((h) => <th key={h} scope="col" style={{ padding: "11px 12px", textAlign: h === "시간대" ? "left" : "right", fontWeight: 800, color: C.sub, fontSize: 12.5 }}>{h}</th>)}
+                      {["시간대", ...pkHead].map((h) => <th key={h} scope="col" style={{ padding: "11px 12px", textAlign: h === "시간대" ? "left" : "right", whiteSpace: "nowrap", fontWeight: 800, color: C.sub, fontSize: 12.5 }}>{h}</th>)}
                     </tr>
                   </thead>
                   <tbody>
                     {s.pk.map(([label, hrs, p]) => (
                       <tr key={label + hrs} style={{ borderTop: `1px solid ${C.line}` }}>
-                        <th scope="row" style={{ padding: "11px 12px", textAlign: "left", fontWeight: 800, color: C.ink }}>
+                        <th scope="row" style={{ padding: "11px 12px", textAlign: "left", fontWeight: 800, color: C.ink, minWidth: 104, wordBreak: "keep-all" }}>
                           {label}<div style={{ fontSize: 12, color: C.sub, fontWeight: 600, marginTop: 2 }}><Clock size={11} style={{ display: "inline", verticalAlign: "-1px" }} /> {hrs}</div>
                         </th>
-                        {p.map((v, i) => <td key={i} style={{ padding: "11px 12px", textAlign: "right", fontWeight: 700, color: v ? C.ink : C.sub, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{v ? (v % 10000 === 0 ? `${v / 10000}만원` : `${(v / 10000).toFixed(1)}만원`) : "—"}</td>)}
+                        {(twoCol ? [p[0], p[2]] : p).map((v, i) => <td key={i} style={{ padding: "11px 12px", textAlign: "right", fontWeight: 700, color: v ? C.ink : C.sub, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{v ? (v % 10000 === 0 ? `${v / 10000}만원` : `${(v / 10000).toFixed(1)}만원`) : "—"}</td>)}
                       </tr>
                     ))}
                   </tbody>
