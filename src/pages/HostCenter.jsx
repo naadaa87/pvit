@@ -6,10 +6,10 @@ import { useApp } from "../lib/app-context.jsx";
 import { useSEO } from "../lib/seo.jsx";
 import { memberApi } from "../lib/member.js";
 import { Container, Modal } from "../components/ui.jsx";
-import { F, SpaceBadge, BookingBadge } from "../components/host-ui.jsx";
+import { F, SpaceBadge, BookingBadge, ExposureLinks } from "../components/host-ui.jsx";
 import { HostAuth } from "../components/HostAuth.jsx";
 import { hostApi, photoUrl, smsUrl, isPhoneDevice } from "../lib/host.js";
-import { priceText, capText, wonText, GOOD_PHOTOS, KEY_LABEL } from "../lib/host-model.js";
+import { priceText, capText, wonText, GOOD_PHOTOS, channelsOf } from "../lib/host-model.js";
 
 const TABS = [["home", "홈", Home], ["spaces", "내 공간", Building2], ["bookings", "예약", CalendarDays], ["deals", "핫딜", Flame], ["reviews", "후기", Star], ["settings", "설정", Settings]];
 const DAY = ["일", "월", "화", "수", "목", "금", "토"];
@@ -107,7 +107,7 @@ function FirstTime() {
     <Card style={{ textAlign: "center", padding: "44px 20px" }}>
       <Building2 size={32} color={C.violet} style={{ margin: "0 auto 12px" }} />
       <h2 style={{ fontSize: 19, fontWeight: 900, color: C.ink, margin: 0 }}>첫 공간을 등록해 보세요</h2>
-      <p style={{ fontSize: 14.5, color: C.sub, lineHeight: 1.7, margin: "8px 0 18px" }}>기본 정보, 요금, 사진만 넣으면 신청이 끝나요.<br />등록과 기본 노출은 무료입니다.</p>
+      <p style={{ fontSize: 14.5, color: C.sub, lineHeight: 1.7, margin: "8px 0 18px" }}>기본 정보, 요금, 사진만 넣으면 바로 사이트에 올라가요.<br />등록과 기본 노출은 무료이고, 심사를 기다리지 않아도 됩니다.</p>
       <Link to="/host/apply" className="pv-btn pv-primary" style={{ padding: "14px 26px", borderRadius: 13, fontSize: 15.5 }}>공간 등록 시작하기 <ArrowRight size={16} /></Link>
     </Card>
   );
@@ -123,8 +123,8 @@ function HomeTab({ r, load, notify, go }) {
     const edit = () => navigate({ path: "/host/apply", query: { id: s.id } });
     const n = s.data.name || "이름 없는 공간";
     if (s.status === "fix") todo.push([n, "보완 요청이 왔어요", "보완하기", edit, true]);
-    else if (s.status === "draft") todo.push([n, "신청서를 아직 보내지 않았어요", "이어서 쓰기", edit]);
-    else if (s.status === "live" && s.note) todo.push([n, "변경 내용에 대한 안내가 있어요", "확인하기", () => go("spaces"), true]);
+    else if (s.status === "draft") todo.push([n, "아직 등록을 마치지 않았어요", "이어서 쓰기", edit]);
+    else if (s.status === "live" && s.note) todo.push([n, "운영팀 안내가 있어요", "확인하기", () => go("spaces"), true]);
     else if (s.status === "live" && s.photos.length < GOOD_PHOTOS) todo.push([n, `사진이 ${s.photos.length}장이에요. ${GOOD_PHOTOS}장 이상을 권해요`, "사진 추가", edit]);
   });
   r.reviews.filter((x) => !x.reply).slice(0, 1).forEach(() => todo.push(["새 후기", `답글을 기다리는 후기가 ${r.reviews.filter((x) => !x.reply).length}개 있어요`, "답글 쓰기", () => go("reviews")]));
@@ -148,7 +148,7 @@ function HomeTab({ r, load, notify, go }) {
         {review.length > 0 && (
           <Card title="확인 중인 공간">
             {review.map((s) => <div key={s.id} className="flex items-center justify-between gap-3" style={{ padding: "8px 0" }}><span style={{ fontWeight: 800, fontSize: 14.5, color: C.ink }}>{s.data.name}</span><SpaceBadge s={s.status} /></div>)}
-            <div style={{ fontSize: 13, color: C.sub, lineHeight: 1.6, marginTop: 4 }}>영업일 기준 2~3일 안에 알려드려요. 그동안에도 내용을 고칠 수 있어요.</div>
+            <div style={{ fontSize: 13, color: C.sub, lineHeight: 1.6, marginTop: 4 }}>이미 프빗에 있던 공간이라 본인 공간이 맞는지 확인하고 있어요. 영업일 기준 1~2일 안에 알려드려요.</div>
           </Card>
         )}
         <Card title="다가오는 예약">
@@ -203,7 +203,17 @@ function SpacesTab({ r, load, notify }) {
             {s.note && (s.status === "fix" || s.status === "rejected" || live || s.status === "paused") && (
               <div style={{ margin: "0 16px 14px", background: "#FFF4F6", borderRadius: 12, padding: "11px 13px", fontSize: 13.5, color: C.text, lineHeight: 1.6 }}><b style={{ color: C.coral }}>{s.status === "fix" ? "보완 요청" : "안내"}</b><div style={{ whiteSpace: "pre-wrap" }}>{s.note}</div></div>
             )}
-            {s.recheck && <div style={{ margin: "0 16px 14px", background: "#FFF8E8", borderRadius: 12, padding: "10px 13px", fontSize: 13, color: "#8A6100", lineHeight: 1.55 }}>{KEY_LABEL} 변경을 확인하고 있어요. 그동안 기존 내용이 보여요.</div>}
+            {live && (
+              <div style={{ margin: "0 16px 12px", fontSize: 13, color: C.sub, lineHeight: 1.55 }}>
+                <b style={{ color: C.text }}>문의 받는 방법</b>{" "}{channelsOf(d).map((c) => c.name + (c.id === d.main ? " (맨 위)" : "")).join(" · ") || "없음"}
+              </div>
+            )}
+            {live && s.open && (
+              <details style={{ margin: "0 16px 14px", border: `1px solid ${C.line}`, borderRadius: 12, padding: "0 13px" }}>
+                <summary style={{ cursor: "pointer", fontSize: 13.5, fontWeight: 800, color: C.violet, padding: "11px 0" }}>우리 공간이 보이는 곳 · 주소 복사</summary>
+                <ExposureLinks pid={s.publicId} d={d} notify={notify} />
+              </details>
+            )}
             <div className="flex flex-wrap items-center gap-2" style={{ padding: "0 16px 16px" }}>
               {s.status !== "rejected" && <button className={`pv-btn ${["fix", "draft"].includes(s.status) ? "pv-primary" : "pv-ghost"}`} style={btn} onClick={() => navigate({ path: "/host/apply", query: { id: s.id } })}><Pencil size={14} /> {s.status === "fix" ? "보완하기" : s.status === "draft" ? "이어서 쓰기" : "수정하기"}</button>}
               {live && s.open && <Link to={`/space/${s.publicId}`} className="pv-btn pv-ghost" style={btn}><ExternalLink size={14} /> 사이트에서 보기</Link>}
@@ -334,7 +344,7 @@ function DealsTab({ r, load, notify }) {
     notify("핫딜을 신청했어요. 확인 후 핫딜 페이지에 올라가요");
     setF({ ...blank, space: f.space }); load();
   };
-  if (!live.length) return <Card><Blank>공간이 승인돼 노출되면 핫딜을 올릴 수 있어요. 비는 평일 낮이나 당일 시간을 할인가로 채우는 용도로 쓰시면 좋습니다.</Blank></Card>;
+  if (!live.length) return <Card><Blank>공간을 등록해 노출되면 핫딜을 올릴 수 있어요. 비는 평일 낮이나 당일 시간을 할인가로 채우는 용도로 쓰시면 좋습니다.</Blank></Card>;
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
       <Card title="핫딜 올리기">
@@ -403,7 +413,7 @@ function SettingsTab({ r, member, notify }) {
       </Card>
       <Card title="알림 받는 법">
         <div className="flex items-start gap-2.5" style={{ fontSize: 14, color: C.text, lineHeight: 1.65 }}><Bell size={16} color={C.violet} style={{ flexShrink: 0, marginTop: 3 }} />
-          <span>{r.mail ? <>새 예약 요청과 검수 결과를 <b>{member.email}</b>로 보내드려요. 메일이 안 보이면 스팸함을 확인해 주세요.</> : "새 예약 요청은 호스트 센터 첫 화면에 표시돼요. 하루에 한두 번 들러서 확인해 주세요. 이메일 알림은 준비하고 있어요."}</span>
+          <span>{r.mail ? <>새 예약 요청과 등록 안내를 <b>{member.email}</b>로 보내드려요. 메일이 안 보이면 스팸함을 확인해 주세요. 예약 요청 알림은 '내 공간 → 수정하기 → 사진·문의'에서 공간마다 끄고 켤 수 있어요.</> : "새 예약 요청은 호스트 센터 첫 화면에 표시돼요. 하루에 한두 번 들러서 확인해 주세요. 이메일 알림은 준비하고 있어요."}</span>
         </div>
       </Card>
       <Card title="도움이 필요하신가요?">

@@ -111,33 +111,33 @@ function Detail({ s, data, wish, toggleWish, notify }) {
     ["예약은 어떻게 하나요?", verified ? "아래 '예약 요청' 버튼으로 날짜·시간·인원을 보내면 호스트가 확인 후 안내합니다. 네이버예약·전화 등 기존 채널로도 예약할 수 있어요." : "네이버지도에서 해당 공간을 찾은 뒤 네이버예약·전화·홈페이지 등 공식 채널로 예약하시면 됩니다. '예약 요청' 버튼으로 요청서를 만들어 문의에 활용할 수도 있어요."],
   ];
 
+  /* 문의 버튼: 호스트가 고른 방법(s.main)을 맨 위에, 나머지는 그 아래에 */
+  const big = { padding: "13px", borderRadius: 13, fontSize: 14.5 };
+  const contact = {
+    pvit: !s.noReq && ((cls, st, short) => <button key="pvit" className={cls} style={st} onClick={() => setBooking(true)}><CalendarDays size={16} /> {short ? "예약 요청" : "예약 요청하기"}</button>),
+    reserve: s.reserve && ((cls, st, short) => <a key="reserve" onClick={() => trackClick("reserve", s.id)} href={s.reserve} target="_blank" rel="noopener noreferrer nofollow" className={cls} style={st}><Globe size={16} /> {short ? "예약 페이지" : /naver/.test(s.reserve) ? "네이버예약·예약 페이지" : "예약 페이지에서 바로 예약"}</a>),
+    tel: s.tel && ((cls, st, short) => <a key="tel" onClick={() => trackClick("tel", s.id)} href={telUrl(s.tel)} className={cls} style={st}><Phone size={16} /> {short ? "전화 문의" : `전화 문의 (${s.tel})`}</a>),
+    sms: s.sms && s.tel && ((cls, st) => <a key="sms" onClick={() => trackClick("sms", s.id)} href={`sms:${String(s.tel).replace(/[^0-9+]/g, "")}`} className={cls} style={st}><MessageCircle size={16} /> 문자 문의</a>),
+    kakao: s.kakao && ((cls, st) => <a key="kakao" onClick={() => trackClick("kakao", s.id)} href={s.kakao} target="_blank" rel="noopener noreferrer nofollow" className={cls} style={st}><MessageCircle size={16} /> 카카오톡 문의</a>),
+  };
+  const order = [s.main, "pvit", "reserve", "tel", "sms", "kakao"].filter((k, i, arr) => k && contact[k] && arr.indexOf(k) === i);
+
   const CTA = ({ full }) => (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <button className="pv-btn pv-primary w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }} onClick={() => setBooking(true)}>
-        <CalendarDays size={16} /> 예약 요청하기
-      </button>
-      {s.reserve && (
-        <a onClick={() => trackClick("reserve", s.id)} href={s.reserve} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-ghost w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }}>
-          <Globe size={16} /> {/naver/.test(s.reserve) ? "네이버예약·예약 페이지" : "예약 페이지에서 바로 예약"}
-        </a>
-      )}
+      {order.slice(0, 2).map((k, i) => contact[k](`pv-btn ${i === 0 ? "pv-primary" : "pv-ghost"} w-full`, big))}
       <a onClick={() => trackClick("naver", s.id)} href={s.naver} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-naver w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }}>
         <MapPin size={16} /> 네이버지도에서 보기
       </a>
       <a onClick={() => trackClick("google", s.id)} href={s.google} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-goog w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }}>
         <Navigation size={16} /> 구글지도에서 보기
       </a>
-      {s.tel ? (
-        <a onClick={() => trackClick("tel", s.id)} href={telUrl(s.tel)} className="pv-btn pv-ghost w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }}>
-          <Phone size={16} /> 전화 문의 ({s.tel})
-        </a>
-      ) : (
-        !s.host && <div style={{ fontSize: 12.5, color: C.sub, textAlign: "center", padding: "9px 10px", background: C.bg, borderRadius: 11, lineHeight: 1.5 }}>
+      {order.slice(2).map((k) => contact[k]("pv-btn pv-ghost w-full", big))}
+      {!s.tel && !s.host && (
+        <div style={{ fontSize: 12.5, color: C.sub, textAlign: "center", padding: "9px 10px", background: C.bg, borderRadius: 11, lineHeight: 1.5 }}>
           <Phone size={12} style={{ display: "inline", verticalAlign: "-1px" }} /> 전화번호 확인 중 — 지도에서 연락처를 확인해 주세요
         </div>
       )}
       {s.insta && <a onClick={() => trackClick("insta", s.id)} href={s.insta} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-ghost w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }}><Instagram size={16} /> 인스타그램</a>}
-      {s.kakao && <a onClick={() => trackClick("kakao", s.id)} href={s.kakao} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-ghost w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }}><MessageCircle size={16} /> 카카오톡 문의</a>}
       {s.home && <a onClick={() => trackClick("home", s.id)} href={s.home} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-ghost w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }}><Globe size={16} /> 공식 홈페이지</a>}
       {full && (
         <button className="pv-btn pv-ghost w-full" style={{ padding: "13px", borderRadius: 13, fontSize: 14.5 }} onClick={() => toggleWish(s.id)}>
@@ -199,6 +199,12 @@ function Detail({ s, data, wish, toggleWish, notify }) {
               {s.cap ? <Fact icon={Users} label="인원" value={s.cap} /> : <Fact icon={Sparkles} label="세부 유형" value={k.c3} />}
             </div>
           </div>
+
+          {/* 휴대폰에서는 옆 칸이 없으므로 문의·예약 버튼을 본문 위쪽에 모두 보여준다 */}
+          <section className="lg:hidden" style={{ marginTop: 18 }} aria-label="문의·예약">
+            <h2 style={{ fontSize: 16.5, fontWeight: 900, color: C.ink, marginBottom: 10 }}>문의·예약</h2>
+            <CTA />
+          </section>
 
           <section style={{ marginTop: 26 }}>
             <h2 style={{ fontSize: 19, fontWeight: 900, color: C.ink, marginBottom: 10 }}>공간 소개</h2>
@@ -355,7 +361,7 @@ function Detail({ s, data, wish, toggleWish, notify }) {
           <button onClick={() => toggleWish(s.id)} className="pv-btn pv-ghost" style={{ borderRadius: 12, padding: 0 }} aria-label="찜">
             <Heart size={17} fill={liked ? C.coral : "none"} color={liked ? C.coral : C.text} />
           </button>
-          <button className="pv-btn pv-primary" style={{ padding: "12px 6px", borderRadius: 12, fontSize: 13.5 }} onClick={() => setBooking(true)}><CalendarDays size={15} /> 예약 요청</button>
+          {order[0] ? contact[order[0]]("pv-btn pv-primary", { padding: "12px 6px", borderRadius: 12, fontSize: 13.5 }, true) : <a href={s.google} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-goog" style={{ padding: "12px 6px", borderRadius: 12, fontSize: 13.5 }}><Navigation size={15} /> 구글지도</a>}
           <a onClick={() => trackClick("naver", s.id)} href={s.naver} target="_blank" rel="noopener noreferrer nofollow" className="pv-btn pv-naver" style={{ padding: "12px 6px", borderRadius: 12, fontSize: 13.5 }}><MapPin size={15} /> 네이버지도</a>
         </div>
       </div>

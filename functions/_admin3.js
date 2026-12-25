@@ -89,13 +89,14 @@ export async function hostDecide(env, b, waitUntil) {
     await q.run(env, "UPDATE host_spaces SET status=?, note=?, updated=? WHERE id=?", to, note || (to === "live" ? null : row.note), now, row.id);
     await q.run(env, "UPDATE submissions SET status=? WHERE id=?", to === "fix" ? "checking" : to === "rejected" ? "hold" : "done", row.id);
   }
-  const msg = decisionMessage(b.decision, { name: d.name, manager: d.manager, note, pid });
+  // 이미 노출 중인 공간의 '확인 완료'는 호스트에게 따로 알리지 않는다
+  const msg = b.decision === "approve" && row.status === "live" ? null : decisionMessage(b.decision, { name: d.name, manager: d.manager, note, pid });
   if (msg) waitUntil(sendMail(env, { to: row.email, subject: msg.subject, text: msg.text, button: msg.button }));
   return { ok: true, status: b.decision === "fix" && row.status === "live" ? "live" : to, publicId: pid, mailed: mailOn(env) && !!msg };
 }
 
 function decisionMessage(k, { name, manager, note, pid }) {
-  if (k === "approve") return { subject: `[프빗] ${name} 입점이 승인됐어요`, text: `${manager}님, ${name}이(가) 프빗에 공개됐습니다.\n\n고객이 보낸 예약 요청은 호스트 센터에서 확인하실 수 있어요. 사진과 요금은 언제든 직접 고칠 수 있습니다.`, button: { label: "우리 공간 보기", url: `${SITE}/space/${pid}` } };
+  if (k === "approve") return { subject: `[프빗] ${name} 확인이 끝났어요. 지금부터 직접 관리하실 수 있습니다`, text: `${manager}님, ${name} 페이지가 올려주신 사진과 내용으로 바뀌었습니다.\n\n고객이 보낸 예약 요청은 호스트 센터에서 확인하실 수 있어요. 사진과 요금은 언제든 직접 고칠 수 있습니다.`, button: { label: "우리 공간 보기", url: `${SITE}/space/${pid}` } };
   if (k === "fix") return { subject: `[프빗] ${name} 등록 내용을 조금만 보완해 주세요`, text: `${manager}님, 신청 내용을 확인했습니다. 아래 내용을 보완해 주시면 바로 다시 확인할게요.\n\n${note}`, button: { label: "보완하러 가기", url: `${SITE}/host/center?tab=spaces` } };
   if (k === "reject") return { subject: `[프빗] ${name} 입점 검토 결과`, text: `${manager}님, 신청해 주셔서 감사합니다. 아쉽게도 이번에는 등록이 어렵습니다.\n\n${note}` };
   return null;

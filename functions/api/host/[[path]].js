@@ -2,7 +2,7 @@
    호스트 API — 로그인한 회원만, 자기 공간만
    GET  me                               내 공간·예약 요청·핫딜·후기
    POST save      {id?, data, claim?}    임시 저장 / 수정
-   POST submit    {id}                   입점 신청 (검수 요청)
+   POST submit    {id}                   등록 — 바로 노출 (이미 프빗에 있는 공간을 이어받을 때만 운영자 확인)
    POST open      {id, on}               노출 켜기·끄기
    POST remove    {id}                   공간 삭제
    POST photo?space=ID  (multipart: full, thumb)   사진 올리기
@@ -13,8 +13,8 @@
    POST reply     {review, body}         후기 답글
    ------------------------------------------------------------ */
 import { ensureSchema, q, json, readJson, sameOrigin, currentMember, kst, isDay, randomHex, cleanText } from "../../_db.js";
-import { cleanData, firstProblem, KEY_FIELDS, MAX_PHOTOS } from "../../../src/lib/host-model.js";
-import { photosOf, shape, publicId, removeSpace, SITE } from "../../_host.js";
+import { cleanData, firstProblem, KEY_FIELDS, MAX_PHOTOS, MIN_PHOTOS, exposure } from "../../../src/lib/host-model.js";
+import { photosOf, shape, publicId, removeSpace, pingIndex, SITE } from "../../_host.js";
 import { putPhoto, delPhoto, sniff } from "../../_photo.js";
 import { notifyAdmin } from "../../_lib.js";
 import { sendMail, mailOn } from "../../_mail.js";
@@ -104,16 +104,14 @@ export async function onRequest({ request, env, params, waitUntil }) {
       const p = firstProblem(data, c.n);
       if (p) return bad(p.error, 400, { step: p.step, field: p.field });
     }
-    // 노출 중인 공간: 요금·소개·시설 등은 바로 반영, 이름·유형·주소는 확인 뒤 반영
+    // 노출 중인 공간: 고친 내용은 모두 바로 반영한다. 이름·유형·주소가 바뀌면 운영자가 나중에 한 번 볼 수 있게 표시만 한다
     if (row.pub) {
       const old = JSON.parse(row.pub);
-      const next = { ...data };
-      recheck = 0;
-      for (const k of KEY_FIELDS) if (String(old[k] ?? "") !== String(data[k] ?? "")) { next[k] = old[k]; recheck = 1; }
-      pub = JSON.stringify(next);
+      if (KEY_FIELDS.some((k) => String(old[k] ?? "") !== String(data[k] ?? ""))) recheck = 1;
+      pub = JSON.stringify(data);
     }
     await q.run(env, "UPDATE host_spaces SET data=?, pub=?, recheck=?, note=?, updated=? WHERE id=?", JSON.stringify(data), pub, recheck, row.status === "fix" ? row.note : null, now, row.id);
-    if (recheck && !row.recheck) later(notifyAdmin(env, `[프빗] 등록 정보 변경 확인 요청 — ${data.name}`, `${row.id} · ${me.email}`));
+    if (recheck && !row.recheck) later(notifyAdmin(env, `[프빗] 공간 정보 변경 — ${data.name}`, `이름·유형·주소가 바뀌었고 사이트에는 이미 반영됐어요.\n${SITE}/space/${publicId(row)}\n${me.email}`));
     return json({ ok: true, space: await one(env, await own(env, me, row.id)) });
   }
 
@@ -131,13 +129,29 @@ export async function onRequest({ request, env, params, waitUntil }) {
       const taken = await q.first(env, "SELECT id FROM host_spaces WHERE claim=? AND id<>? AND status='live'", row.claim, row.id);
       if (taken) return bad("이미 다른 호스트가 관리 중인 공간이에요. 본인 공간이 맞다면 문의해 주세요.", 409);
     }
+    const sub = (status) => env.DB.prepare("INSERT OR REPLACE INTO submissions (id, kind, created_at, day, status, title, contact, ref, payload) VALUES (?, 'apply', ?, ?, ?, ?, ?, ?, ?)")
+      .bind(row.id, row.submitted || now, kst(row.submitted || now).day, status, data.name, `${data.manager} · ${data.phone} · ${me.email}`.slice(0, 200), row.claim || "", JSON.stringify({ ...data, email: me.email, photos: c.n }));
+    /* 새 공간은 검수 없이 바로 노출한다. 운영자는 알림을 받고 나중에 확인한다(문제가 있으면 노출 중지).
+       이미 프빗에 있는 공간을 이어받는 경우(claim)만, 남의 공간을 가져가지 못하게 운영자 확인을 거친다. */
+    if (!row.claim) {
+      const day = await q.first(env, "SELECT COUNT(*) n FROM host_spaces WHERE uid=? AND approved>=? AND id<>?", me.id, now - 86400000, row.id);
+      if (day.n >= 10) return bad("하루에 등록할 수 있는 공간 수를 넘었어요. 내일 다시 등록해 주세요.", 429);
+      await env.DB.batch([
+        env.DB.prepare("UPDATE host_spaces SET status='live', is_open=1, pub=data, recheck=1, note=NULL, submitted=?, approved=COALESCE(approved, ?), updated=? WHERE id=?").bind(now, now, now, row.id),
+        sub("new"),
+      ]);
+      const links = exposure(row.id, data);
+      later(pingIndex(`/space/${row.id}`));
+      later(notifyAdmin(env, `[프빗] 새 공간 등록 — ${data.name}`, `검수 없이 바로 노출됐어요. 내용을 한 번 확인해 주세요.\n\n${data.c3} · ${data.addr}\n담당자 ${data.manager} ${data.phone} · ${me.email}\n사진 ${c.n}장\n\n페이지: ${SITE}/space/${row.id}`));
+      later(sendMail(env, { to: me.email, subject: `[프빗] ${data.name} 등록이 끝났어요. 지금 바로 노출됩니다`, text: `${data.manager}님, ${data.name}이(가) 프빗에 등록됐습니다.\n\n우리 공간이 보이는 곳\n${links.map(([n, p]) => `· ${n}: ${SITE}${p}`).join("\n")}\n\n사진·요금·소개는 호스트 센터에서 언제든 고칠 수 있고, 고치면 1분 안에 반영돼요. 손님이 보낸 예약 요청도 호스트 센터에서 확인하고 답할 수 있습니다.`, button: { label: "우리 공간 보기", url: `${SITE}/space/${row.id}` } }));
+      return json({ ok: true, live: true, links, space: await one(env, await own(env, me, row.id)) });
+    }
     await env.DB.batch([
       env.DB.prepare("UPDATE host_spaces SET status='review', note=NULL, submitted=?, updated=? WHERE id=?").bind(now, now, row.id),
-      env.DB.prepare("INSERT OR REPLACE INTO submissions (id, kind, created_at, day, status, title, contact, ref, payload) VALUES (?, 'apply', ?, ?, 'new', ?, ?, ?, ?)")
-        .bind(row.id, row.submitted || now, kst(row.submitted || now).day, data.name, `${data.manager} · ${data.phone} · ${me.email}`.slice(0, 200), row.claim || "", JSON.stringify({ ...data, email: me.email, photos: c.n })),
+      sub("new"),
     ]);
-    later(notifyAdmin(env, `[프빗] ${row.status === "fix" ? "보완 완료" : "새 입점 신청"} — ${data.name}`, `${data.c3} · ${data.addr}\n담당자 ${data.manager} ${data.phone}`));
-    later(sendMail(env, { to: me.email, subject: `[프빗] ${data.name} 입점 신청이 접수됐어요`, text: `${data.manager}님, 신청해 주셔서 감사합니다.\n\n${data.name}의 신청 내용을 확인하고 영업일 기준 2~3일 안에 결과를 알려드릴게요. 진행 상황은 호스트 센터에서 언제든 볼 수 있어요.`, button: { label: "호스트 센터 열기", url: `${SITE}/host/center` } }));
+    later(notifyAdmin(env, `[프빗] ${row.status === "fix" ? "보완 완료" : "기존 공간 관리 요청"} — ${data.name}`, `이미 프빗에 있는 공간(${row.claim})을 직접 관리하겠다는 요청이에요. 본인 공간이 맞는지 확인하고 승인해 주세요.\n\n${data.c3} · ${data.addr}\n담당자 ${data.manager} ${data.phone} · ${me.email}`));
+    later(sendMail(env, { to: me.email, subject: `[프빗] ${data.name} 관리 요청을 받았어요`, text: `${data.manager}님, 요청해 주셔서 감사합니다.\n\n${data.name}은(는) 이미 프빗에 올라와 있는 공간이라, 본인 공간이 맞는지만 확인하고 영업일 기준 1~2일 안에 알려드릴게요. 확인되면 지금 페이지가 올려주신 사진과 내용으로 바뀌고, 그때부터 직접 관리하실 수 있습니다.`, button: { label: "호스트 센터 열기", url: `${SITE}/host/center` } }));
     return json({ ok: true, space: await one(env, await own(env, me, row.id)) });
   }
 
@@ -170,7 +184,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (!p) return bad("사진을 찾지 못했어요", 404);
     if (["live", "review"].includes(p.status)) {
       const c = await q.first(env, "SELECT COUNT(*) n FROM host_photos WHERE space_id=?", p.space_id);
-      if (c.n <= 1) return bad("사진이 한 장은 있어야 해요. 새 사진을 먼저 올린 뒤 지워주세요.");
+      if (c.n <= MIN_PHOTOS) return bad(`노출 중인 공간은 사진이 ${MIN_PHOTOS}장은 있어야 해요. 새 사진을 먼저 올린 뒤 지워주세요.`);
     }
     await q.run(env, "DELETE FROM host_photos WHERE id=?", p.id);
     await delPhoto(env, p.id);

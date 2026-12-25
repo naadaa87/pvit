@@ -3,7 +3,7 @@ import { Camera, Star, Trash2, ChevronLeft, ChevronRight, Loader2, MapPin, Searc
 import { C } from "../styles/tokens.js";
 import { Modal } from "./ui.jsx";
 import { hostApi, photoUrl } from "../lib/host.js";
-import { MAX_PHOTOS, GOOD_PHOTOS, SPACE_STATUS, BOOKING_STATUS, parseAddr, sidoOf } from "../lib/host-model.js";
+import { MAX_PHOTOS, MIN_PHOTOS, GOOD_PHOTOS, SPACE_STATUS, BOOKING_STATUS, parseAddr, sidoOf, exposure } from "../lib/host-model.js";
 
 export function Badge({ map, s }) {
   const [label, cls] = map[s] || [s, "cancel"];
@@ -11,6 +11,35 @@ export function Badge({ map, s }) {
 }
 export const SpaceBadge = ({ s }) => <Badge map={SPACE_STATUS} s={s} />;
 export const BookingBadge = ({ s }) => <Badge map={BOOKING_STATUS} s={s} />;
+
+/* 우리 공간이 사이트 어디에 보이는지: 열어보기 + 주소 복사 */
+export function ExposureLinks({ pid, d, notify }) {
+  const copy = async (u) => {
+    try { await navigator.clipboard.writeText(u); notify?.("주소를 복사했어요"); } catch { notify?.("복사가 안 되는 브라우저예요. 주소를 길게 눌러 복사해 주세요"); }
+  };
+  const sm = { padding: "8px 12px", borderRadius: 10, fontSize: 13, whiteSpace: "nowrap" };
+  return (
+    <div>
+      {exposure(pid, d).map(([name, path, desc], i) => (
+        <div key={path} style={{ padding: "12px 0", borderTop: i ? `1px solid ${C.line}` : "none" }}>
+          <div className="flex items-center justify-between gap-3">
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontWeight: 800, fontSize: 14.5, color: C.ink }}>{name}</div>
+              <div style={{ fontSize: 12.5, color: C.sub, marginTop: 2, lineHeight: 1.5 }}>{desc}</div>
+            </div>
+            <a href={path} target="_blank" rel="noreferrer" className="pv-btn pv-ghost" style={{ ...sm, flexShrink: 0 }}>열어보기</a>
+          </div>
+          {i === 0 && (
+            <div className="flex items-center justify-between gap-2" style={{ background: C.violetSoft, borderRadius: 10, padding: "8px 8px 8px 12px", marginTop: 8 }}>
+              <span data-testid="space-url" style={{ fontSize: 13, color: C.violet, fontWeight: 800, overflowWrap: "anywhere", minWidth: 0 }}>pvit.kr{path}</span>
+              <button type="button" className="pv-btn pv-primary" style={{ ...sm, flexShrink: 0 }} onClick={() => copy(`https://pvit.kr${path}`)}>주소 복사</button>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /* 입력 칸: 라벨 · 도움말 · 오류를 한 묶음으로 */
 export function F({ id, label, required, opt, hint, error, full, children }) {
@@ -161,7 +190,7 @@ export function PhotoPicker({ ensureId, photos, setPhotos, notify, error }) {
       {(n > 0 || busy.length > 0) && (
         <>
           <div className="flex items-center justify-between" style={{ margin: "14px 0 8px", fontSize: 13, color: C.sub }}>
-            <span><b style={{ color: C.ink }}>{n}장</b> 올렸어요{n < GOOD_PHOTOS ? ` · ${GOOD_PHOTOS}장 이상이면 문의가 늘어요` : " · 충분해요"}</span>
+            <span><b style={{ color: C.ink }}>{n}장</b> 올렸어요{n < MIN_PHOTOS ? ` · ${MIN_PHOTOS - n}장만 더 올리면 등록할 수 있어요` : n < GOOD_PHOTOS ? ` · ${GOOD_PHOTOS}장 이상이면 문의가 늘어요` : " · 충분해요"}</span>
             <span>최대 {MAX_PHOTOS}장</span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">

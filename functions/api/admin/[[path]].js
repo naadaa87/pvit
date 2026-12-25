@@ -100,7 +100,7 @@ async function summary(env, from, to) {
     ev[row.type] = (ev[row.type] || 0) + row.n;
     if (row.type === "click") {
       clicksBy[row.label || "other"] = row.n;
-      if (["naver", "google", "tel", "reserve", "home", "insta", "kakao"].includes(row.label)) contactClicks += row.n;
+      if (["naver", "google", "tel", "sms", "reserve", "home", "insta", "kakao"].includes(row.label)) contactClicks += row.n;
     }
   }
   const subs = Object.fromEntries(r[7].map((x) => [x.kind, x.n]));

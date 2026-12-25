@@ -26,7 +26,7 @@ const REJECT = ["프빗은 예약한 팀만 단독으로 쓰는 공간을 소개
 
 /* 호스트에게 보낼 문자 */
 const smsText = (k, s, note) => ({
-  approve: `[프빗] ${s.data.name} 입점이 승인됐습니다. 지금부터 사이트에서 볼 수 있어요.\nhttps://pvit.kr/space/${s.publicId}\n\n예약 요청 확인과 사진·요금 수정은 호스트 센터에서 하실 수 있습니다.\nhttps://pvit.kr/host/center`,
+  approve: `[프빗] ${s.data.name} 확인이 끝났습니다. 지금부터 직접 관리하실 수 있어요.\nhttps://pvit.kr/space/${s.publicId}\n\n예약 요청 확인과 사진·요금 수정은 호스트 센터에서 하실 수 있습니다.\nhttps://pvit.kr/host/center`,
   fix: `[프빗] ${s.data.name} 신청 내용을 확인했습니다. 아래 부분만 보완해 주시면 바로 다시 확인하겠습니다.\n\n${note}\n\nhttps://pvit.kr/host/center`,
   reject: `[프빗] ${s.data.name} 신청해 주셔서 감사합니다.\n\n${note}`,
 }[k]);
@@ -46,18 +46,19 @@ export function HostsTab() {
     const x = await adminApi.post("hosts/decide", { id: act.s.id, decision: act.k, note: act.note });
     setBusy(false);
     if (!x.ok) return notify(x.error);
+    if (act.k === "approve" && act.s.status === "live") { setAct(null); notify("확인 완료로 표시했어요"); reload(); return; }
     if (["pause", "resume"].includes(act.k)) { setAct(null); notify(act.k === "pause" ? "노출을 중지했어요" : "다시 노출해요"); reload(); return; }
     setAct({ ...act, done: true, mailed: x.mailed });
   };
   const close = () => { const d = act?.done; setAct(null); if (d) reload(); };
   const deal = async (d, st) => { const x = await adminApi.post("hosts/deal", { id: d.id, status: st }); notify(x.ok ? "처리했어요" : x.error); reload(); };
   const text = act && smsText(act.k, act.s, act.note);
-  const NAME = { approve: "입점 승인", fix: "보완 요청", reject: "입점 불가 안내", pause: "노출 중지", resume: "다시 노출" };
+  const NAME = { approve: act?.s.status === "live" ? "확인 완료" : "관리 요청 승인", fix: "보완 요청", reject: "입점 불가 안내", pause: "노출 중지", resume: "다시 노출" };
 
   return (
     <>
       <div className="flex flex-wrap items-center gap-1.5" style={{ marginBottom: 14 }}>
-        {[["todo", "확인할 것"], ["live", "노출 중"], ["fix", "보완 요청함"], ["draft", "작성 중"], ["paused", "노출 중지"], ["rejected", "입점 불가"], ["all", "전체"]].map(([k, l]) => (
+        {[["todo", "새 등록·확인할 것"], ["live", "노출 중"], ["fix", "보완 요청함"], ["draft", "작성 중"], ["paused", "노출 중지"], ["rejected", "입점 불가"], ["all", "전체"]].map(([k, l]) => (
           <button key={k} className={`pv-chip ${status === k ? "on" : ""}`} style={{ padding: "7px 13px", fontSize: 13 }} onClick={() => setStatus(k)}>{l} {k !== "all" && <span style={{ opacity: 0.6 }}>{r?.counts?.[k] || 0}</span>}</button>
         ))}
         <span style={{ position: "relative", marginLeft: "auto" }}><Search size={14} color={C.sub} style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)" }} /><input className="pv-input" aria-label="검색" style={{ padding: "8px 10px 8px 30px", fontSize: 13, width: 210 }} placeholder="공간·이메일·연락처" value={term} onChange={(e) => setTerm(e.target.value)} /></span>
@@ -83,7 +84,7 @@ export function HostsTab() {
         {act && !act.done && (
           <>
             <div style={{ fontWeight: 900, fontSize: 16, color: C.ink }}>{act.s.data.name}</div>
-            {act.k === "approve" && <p style={{ fontSize: 14, color: C.sub, lineHeight: 1.6 }}>승인하면 1분 안에 사이트에 노출되고 '호스트 인증' 뱃지가 붙습니다.</p>}
+            {act.k === "approve" && <p style={{ fontSize: 14, color: C.sub, lineHeight: 1.6 }}>{act.s.status === "live" ? "이미 사이트에 노출 중인 공간이에요. 내용에 문제가 없으면 확인 완료로 표시합니다. 호스트에게는 따로 알리지 않아요." : "기존 공간을 이어받는 요청이에요. 승인하면 그 페이지가 이 호스트가 올린 내용으로 바뀌고 '호스트 인증' 뱃지가 붙습니다."}</p>}
             {act.k === "pause" && <p style={{ fontSize: 14, color: C.sub, lineHeight: 1.6 }}>사이트에서 내려갑니다. 사유를 적으면 호스트 센터에 보여요.</p>}
             {act.k === "resume" && <p style={{ fontSize: 14, color: C.sub, lineHeight: 1.6 }}>마지막으로 승인된 내용으로 다시 노출합니다.</p>}
             {["fix", "reject"].includes(act.k) && (
@@ -127,7 +128,7 @@ function HostCard({ s, act }) {
     <section style={box}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div style={{ minWidth: 0 }}>
-          <div className="flex flex-wrap items-center gap-2"><SpaceBadge s={s.status} />{s.recheck && <span className="pv-status req">정보 변경 확인</span>}{s.status === "live" && !s.open && <span className="pv-status cancel">호스트가 숨김</span>}{s.claim && <span className="pv-status done">기존 공간 {s.claim}</span>}</div>
+          <div className="flex flex-wrap items-center gap-2"><SpaceBadge s={s.status} />{s.recheck && <span className="pv-status req">{s.before ? "확인 전" : "확인 전"}</span>}{s.status === "live" && !s.open && <span className="pv-status cancel">호스트가 숨김</span>}{s.claim && <span className="pv-status done">기존 공간 {s.claim}</span>}</div>
           <div style={{ fontWeight: 900, fontSize: 17, color: C.ink, marginTop: 6 }}>{d.name || "(이름 없음)"} <span style={{ fontWeight: 600, fontSize: 13, color: C.sub }}>{s.publicId}</span></div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1" style={{ fontSize: 13, color: C.sub, marginTop: 4 }}>
             <span>{d.manager} · {d.phone ? <a href={`tel:${d.phone.replace(/[^0-9+]/g, "")}`} style={{ color: C.text, fontWeight: 700 }}><Phone size={11} style={{ display: "inline" }} /> {d.phone}</a> : "연락처 없음"} · {s.email}</span>
@@ -136,7 +137,7 @@ function HostCard({ s, act }) {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {(s.status === "review" || s.recheck) && <button className="pv-btn pv-primary" style={btn} onClick={() => act("approve")}><CheckCircle2 size={14} /> {s.recheck ? "변경 승인" : "승인"}</button>}
+          {(s.status === "review" || s.recheck) && <button className="pv-btn pv-primary" style={btn} onClick={() => act("approve")}><CheckCircle2 size={14} /> {s.status === "live" ? "확인 완료" : "승인"}</button>}
           {(s.status === "review" || s.recheck) && <button className="pv-btn pv-ghost" style={btn} onClick={() => act("fix")}><MessageSquareWarning size={14} /> 보완 요청</button>}
           {s.status === "review" && <button className="pv-btn pv-ghost" style={btn} onClick={() => act("reject")}><XCircle size={14} /> 입점 불가</button>}
           {s.status === "live" && <a href={`/space/${s.publicId}`} target="_blank" rel="noreferrer" className="pv-btn pv-ghost" style={btn}><ExternalLink size={14} /> 페이지</a>}

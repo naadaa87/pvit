@@ -6,16 +6,16 @@ import { useApp } from "../lib/app-context.jsx";
 import { CAT1 } from "../lib/data.js";
 import { useSEO, ld } from "../lib/seo.jsx";
 import { Container } from "../components/ui.jsx";
-import { F, Pick, AddressInput, PhotoPicker, SpaceBadge } from "../components/host-ui.jsx";
+import { F, Pick, AddressInput, PhotoPicker, SpaceBadge, ExposureLinks } from "../components/host-ui.jsx";
 import { HostAuth } from "../components/HostAuth.jsx";
 import { hostApi, photoUrl } from "../lib/host.js";
 import { track } from "../lib/track.js";
 import {
   EMPTY, FORMS, PRIVACY_POINTS, PRICE_UNITS, AMENITIES, CANCEL_POLICIES, checkStep, firstProblem, draftIntro,
-  fmtPhone, wonText, priceText, capText, hoursText, cancelText, amenLabels, instaUrl, cleanUrl, KEY_LABEL,
+  fmtPhone, wonText, priceText, capText, hoursText, cancelText, amenLabels, instaUrl, cleanUrl, CHANNELS, channelsOf, MIN_PHOTOS, GOOD_PHOTOS,
 } from "../lib/host-model.js";
 
-const STEPS = ["기본 정보", "소개·요금", "사진·연락처", "확인·신청"];
+const STEPS = ["기본 정보", "소개·요금", "사진·문의", "확인·등록"];
 const TIMES = Array.from({ length: 49 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 const box = { background: "#fff", border: `1px solid ${C.line}`, borderRadius: 22, padding: "clamp(18px, 4vw, 30px)" };
 const comma = (v) => { const n = String(v ?? "").replace(/[^0-9]/g, "").slice(0, 9); return n ? Number(n).toLocaleString("ko-KR") : ""; };
@@ -31,8 +31,8 @@ export function HostApplyPage() {
   const made = useRef(null); // 방금 이 화면에서 만들어진 신청서 번호
 
   useSEO({
-    title: "공간 등록 — 프빗 호스트 입점 신청",
-    description: "프라이빗 공간을 무료로 등록하세요. 기본 정보, 요금, 사진만 넣으면 신청이 끝납니다. 영업일 2~3일 안에 확인하고 알려드립니다.",
+    title: "공간 등록 — 프빗 호스트 입점",
+    description: "프라이빗 공간을 무료로 등록하세요. 기본 정보, 요금, 사진만 넣으면 등록이 끝나고 바로 노출됩니다. 심사를 기다릴 필요가 없습니다.",
     path: "/host/apply",
     noindex: true,
     jsonLd: [ld.breadcrumb([{ name: "홈", path: "/" }, { name: "호스트 입점", path: "/host" }, { name: "공간 등록", path: "/host/apply" }])],
@@ -56,7 +56,13 @@ export function HostApplyPage() {
       if (s && s.status !== "rejected") { setSpace(s); setResumed(s.status === "draft"); return setBoot("ready"); }
       const base = data.byId[query.claim];
       const d = { ...EMPTY };
-      if (base) Object.assign(d, { name: base.n, c1: base.kind.c1, c3: base.kind.c3, form: base.pg === "S" || base.pg === "A" ? base.pg : "", ...(base.a ? { addr: base.a, sido: base.s, sigungu: base.g === "확인중" ? "" : base.g } : {}), tel: base.tel || "" });
+      // 이미 올라와 있는 내용을 채워서 시작한다 (seed = 신청서에 맞춰 미리 정리해 둔 값)
+      if (base) {
+        const cap = String(base.cap || ""), num = (re) => Number((cap.match(re) || [])[1]?.replace(/,/g, "")) || 0;
+        Object.assign(d, { name: base.n, c1: base.kind.c1, c3: base.kind.c3, form: base.pg === "S" || base.pg === "A" ? base.pg : "", ...(base.a ? { addr: base.a, sido: base.s, sigungu: base.g === "확인중" ? "" : base.g } : {}), tel: base.tel || "",
+          intro: base.intro || "", naver: base.naverUrl || "", reserve: base.reserve || "", home: base.home || "", insta: base.insta || "", kakao: base.kakao || "",
+          ...(num(/최대 ([\d,]+)명/) ? { max: num(/최대 ([\d,]+)명/), base: num(/기준 ([\d,]+)명/) || 1 } : {}), ...(base.seed || {}) });
+      }
       setSpace({ id: null, claim: query.claim, status: "draft", data: d, photos: [] }); return setBoot("ready");
     }
     const draft = !query.new && list.find((x) => x.status === "fix" || x.status === "draft");
@@ -199,7 +205,7 @@ function Editor({ init, resumed, setMember, onMade }) {
     const r = await save();
     setBusy(false);
     if (!r.ok) return notify(r.error);
-    notify(r.space.recheck ? `저장했어요. ${KEY_LABEL} 변경은 확인 후 반영돼요` : init.status === "live" ? "저장했어요. 사이트에 1분 안에 반영돼요" : "저장했어요");
+    notify(init.status === "live" ? "저장했어요. 사이트에 1분 안에 반영돼요" : "저장했어요");
     navigate("/host/center?tab=spaces");
   };
   const submit = async () => {
@@ -212,11 +218,11 @@ function Editor({ init, resumed, setMember, onMade }) {
     setBusy(false);
     if (!r.ok) { if (r.step !== undefined) { setStep(r.step); return showErr({ [r.field]: r.error }); } return notify(r.error); }
     track("host_apply");
-    setDone(true);
+    setDone(r);
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  if (done) return <Done d={d} again={init.status === "fix"} />;
+  if (done) return <Done d={d} res={done} again={init.status === "fix"} notify={notify} />;
 
   const kinds = data.kinds.filter((k) => k.c1 === d.c1).map((k) => k.c3);
   const custom = !!d.c1 && d.c3 !== "" && !kinds.includes(d.c3);
@@ -245,7 +251,7 @@ function Editor({ init, resumed, setMember, onMade }) {
             <button className="pv-link" style={{ fontSize: 13 }} onClick={() => navigate("/host/apply?new=1")}>새 공간 등록하기</button>
           </div>
         )}
-        {!auto && init.status === "live" && <div style={{ background: C.violetSoft, borderRadius: 14, padding: "11px 14px", marginBottom: 14, fontSize: 13.5, color: C.violet, lineHeight: 1.55 }}>요금·소개·시설·사진은 바로 반영돼요. {KEY_LABEL}는 확인한 뒤 바뀌고, 그동안 기존 내용이 보입니다.</div>}
+        {!auto && init.status === "live" && <div style={{ background: C.violetSoft, borderRadius: 14, padding: "11px 14px", marginBottom: 14, fontSize: 13.5, color: C.violet, lineHeight: 1.55 }}>고친 내용은 저장하면 1분 안에 사이트에 반영돼요.</div>}
 
         <ol className="grid" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)`, gap: 6, listStyle: "none", padding: 0, margin: "0 0 14px" }}>
           {steps.map((s, i) => {
@@ -277,7 +283,7 @@ function Editor({ init, resumed, setMember, onMade }) {
               {step > 0 && <button className="pv-btn pv-ghost" style={{ padding: "14px 18px", borderRadius: 13, fontSize: 15 }} onClick={() => goto(step - 1)}><ArrowLeft size={16} /> 이전</button>}
               {step < 3
                 ? <button className="pv-btn pv-primary" disabled={busy} style={{ flex: 1, padding: 14, borderRadius: 13, fontSize: 15.5 }} onClick={next}>{busy ? "저장 중…" : "다음"} <ArrowRight size={16} /></button>
-                : <button className="pv-btn pv-primary" disabled={busy} style={{ flex: 1, padding: 14, borderRadius: 13, fontSize: 15.5 }} onClick={submit}>{busy ? "보내는 중…" : init.status === "fix" ? "보완 완료하고 다시 신청" : "입점 신청하기"} <ArrowRight size={16} /></button>}
+                : <button className="pv-btn pv-primary" disabled={busy} style={{ flex: 1, padding: 14, borderRadius: 13, fontSize: 15.5 }} onClick={submit}>{busy ? "등록하는 중…" : init.claim ? (init.status === "fix" ? "보완 완료하고 다시 보내기" : "확인 요청 보내기") : "등록하고 바로 노출하기"} <ArrowRight size={16} /></button>}
             </>
           ) : (
             <>
@@ -466,10 +472,10 @@ function StepDetail({ d, up, set, err }) {
 function StepPhotos({ d, up, set, err, photos, setPhotos, ensureId, notify }) {
   return (
     <>
-      <Title sub="전체가 보이는 사진을 대표로 두고, 화장실과 입구 사진까지 있으면 문의가 줄고 예약이 늘어요.">사진을 올려주세요</Title>
+      <Title sub={`${MIN_PHOTOS}장 이상 올려주세요. 전체가 보이는 사진을 대표로 두고, 화장실과 입구 사진까지 ${GOOD_PHOTOS}장쯤 있으면 문의가 줄고 예약이 늘어요.`}>사진을 올려주세요</Title>
       <PhotoPicker ensureId={ensureId} photos={photos} setPhotos={setPhotos} notify={notify} error={err.photos} />
       <Gap n={32} />
-      <Title sub="손님이 직접 연락하거나 예약할 수 있는 곳을 적어주세요. 비워둬도 프빗 예약 요청은 받을 수 있어요.">손님이 연락할 곳</Title>
+      <Title sub="쓰고 있는 연락처만 적으면 돼요. 적은 곳은 상세 페이지에 버튼으로 나와요.">손님이 연락할 곳</Title>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <F id="tel" label="공개 전화번호" opt error={err.tel} full>
           <div className="flex gap-2">
@@ -483,6 +489,39 @@ function StepPhotos({ d, up, set, err, photos, setPhotos, ensureId, notify }) {
         <F id="kakao" label="카카오톡 채널" opt error={err.kakao}><input id="kakao" className={`pv-input ${err.kakao ? "err" : ""}`} inputMode="url" placeholder="https://pf.kakao.com/…" value={d.kakao} onChange={set("kakao")} onBlur={() => { const u = cleanUrl(d.kakao); if (u && u !== d.kakao) up({ kakao: u }); }} /></F>
         <F id="home" label="홈페이지" opt error={err.home}><input id="home" className={`pv-input ${err.home ? "err" : ""}`} inputMode="url" placeholder="https://" value={d.home} onChange={set("home")} onBlur={() => { const u = cleanUrl(d.home); if (u && u !== d.home) up({ home: u }); }} /></F>
       </div>
+      <Gap n={32} />
+      <Title sub="문의를 어디로 받을지 정해주세요. 나중에 호스트 센터에서 언제든 바꿀 수 있어요.">문의는 이렇게 받을게요</Title>
+      <Channels d={d} up={up} err={err} />
+    </>
+  );
+}
+
+/* 문의 받는 방법: 켜고 끄기 + 상세 페이지 맨 위에 둘 버튼 */
+function Channels({ d, up, err }) {
+  const avail = channelsOf(d);
+  const main = avail.some((c) => c.id === d.main) ? d.main : avail[0]?.id;
+  const Row = ({ on, set, title, desc, disabled, first }) => (
+    <div className="flex items-center justify-between gap-3" style={{ padding: "13px 0", borderTop: first ? "none" : `1px solid ${C.line}` }}>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontWeight: 800, fontSize: 14.5, color: C.ink }}>{title}</div>
+        <div style={{ fontSize: 13, color: C.sub, marginTop: 2, lineHeight: 1.5 }}>{desc}</div>
+      </div>
+      <button type="button" className={`pv-switch ${on ? "on" : ""}`} role="switch" aria-checked={on} aria-label={title} disabled={disabled} style={disabled ? { opacity: 0.5, cursor: "default" } : undefined} onClick={() => set(!on)} />
+    </div>
+  );
+  return (
+    <>
+      <div style={{ border: `1px solid ${C.line}`, borderRadius: 16, padding: "2px 16px", marginBottom: 18 }}>
+        <Row first on={d.req !== false} set={(v) => up({ req: v })} title="프빗 예약 요청 받기" desc="손님이 날짜·시간·인원을 적어 보내면 호스트 센터에 모여요. 확정이나 거절을 누르면 손님에게 답이 가요." />
+        {d.req !== false && <Row on={d.notify !== false} set={(v) => up({ notify: v })} title="새 요청을 이메일로 알림" desc="요청이 들어오면 가입한 이메일로 바로 알려드려요." />}
+        <Row on={!!d.sms} set={(v) => up({ sms: v })} disabled={!d.tel && !d.sms} title="문자 문의 받기" desc={d.tel ? `상세 페이지에 ${d.tel} 번호로 문자를 보내는 버튼이 생겨요.` : "위에 공개 전화번호를 적으면 켤 수 있어요."} />
+      </div>
+      <F id="main" label="상세 페이지 맨 위에 둘 버튼" error={err.main} hint="손님이 가장 먼저 누르게 되는 버튼이에요. 평소 가장 빨리 답할 수 있는 방법을 고르세요. 전화·카카오톡·예약 페이지는 위에 적어야 고를 수 있어요.">
+        <div className="flex flex-wrap gap-2">
+          {avail.map((c) => <button key={c.id} type="button" className={`pv-chip ${main === c.id ? "on" : ""}`} aria-pressed={main === c.id} style={{ padding: "10px 16px", fontSize: 14 }} onClick={() => up({ main: c.id })}>{c.name}</button>)}
+          {!avail.length && <span style={{ fontSize: 13.5, color: C.sub }}>고를 수 있는 방법이 없어요</span>}
+        </div>
+      </F>
     </>
   );
 }
@@ -492,7 +531,8 @@ function StepReview({ d, photos, goto, agree, setAgree, err }) {
   const rows = [
     [0, "공간", `${d.name} · ${d.c3}`], [0, "이용 형태", FORMS.find((x) => x.id === d.form)?.name], [0, "주소", [d.addr, d.addrDetail].filter(Boolean).join(", ")], [0, "담당자", `${d.manager} · ${d.phone} (비공개)`],
     [1, "인원", capText(d)], [1, "요금", [priceText(d), d.unit === "hour" && d.minHours > 0 && `최소 ${d.minHours}시간`].filter(Boolean).join(" · ")], [1, "운영 시간", hoursText(d)], [1, "시설", amenLabels(d).join(", ") || "선택 안 함"], [1, "취소·환불", cancelText(d)],
-    [2, "사진", `${photos.length}장`], [2, "연락·예약", [d.tel && `전화 ${d.tel}`, d.naver && "네이버지도", d.reserve && "예약 페이지", instaUrl(d.insta) && "인스타그램", d.kakao && "카카오톡 채널", d.home && "홈페이지"].filter(Boolean).join(", ") || "프빗 예약 요청만 받기"],
+    [2, "사진", `${photos.length}장`], [2, "연락·예약", [d.tel && `전화 ${d.tel}`, d.naver && "네이버지도", d.reserve && "예약 페이지", instaUrl(d.insta) && "인스타그램", d.kakao && "카카오톡 채널", d.home && "홈페이지"].filter(Boolean).join(", ") || "적지 않음"],
+    [2, "문의 받기", channelsOf(d).map((c) => c.name + (c.id === (channelsOf(d).some((x) => x.id === d.main) ? d.main : channelsOf(d)[0]?.id) ? " (맨 위)" : "")).join(", ") || "없음"],
   ];
   return (
     <>
@@ -518,7 +558,7 @@ function StepReview({ d, photos, goto, agree, setAgree, err }) {
       <div id="f-agree" style={{ marginTop: 16 }}>
         <label className="flex items-start gap-3" style={{ cursor: "pointer", background: agree ? C.violetSoft : C.bg, border: `1.5px solid ${err.agree ? C.coral : agree ? C.violet : C.line}`, borderRadius: 15, padding: "15px 16px" }}>
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} style={{ width: 22, height: 22, accentColor: C.violet, flexShrink: 0, marginTop: 1 }} />
-          <span style={{ fontSize: 14, color: C.text, lineHeight: 1.65 }}><b style={{ color: C.ink }}>아래 내용을 확인했고 동의합니다</b><br />직접 운영하거나 등록 권한이 있는 공간이고, 적은 내용과 사진은 사실이에요. 확인을 위해 전화·문자·이메일 연락을 받는 데 동의해요.</span>
+          <span style={{ fontSize: 14, color: C.text, lineHeight: 1.65 }}><b style={{ color: C.ink }}>아래 내용을 확인했고 동의합니다</b><br />직접 운영하거나 등록 권한이 있는 공간이고, 적은 내용과 사진은 사실이에요. 예약한 팀만 쓰는 공간이 아니거나 내용이 사실과 다르면 노출이 중지될 수 있어요. 운영 안내를 위한 전화·문자·이메일 연락을 받는 데 동의해요.</span>
         </label>
         {err.agree && <div role="alert" style={{ fontSize: 13, color: C.coral, fontWeight: 700, marginTop: 6 }}>{err.agree}</div>}
       </div>
@@ -526,19 +566,30 @@ function StepReview({ d, photos, goto, agree, setAgree, err }) {
   );
 }
 
-function Done({ d, again }) {
+function Done({ d, res, again, notify }) {
+  const live = res?.live;
+  const pid = res?.space?.publicId;
+  const steps = live
+    ? [["지금", "사이트에 올라갔어요. 1분 안에 목록과 검색에도 보여요"], ["문의", "손님 문의는 고르신 방법으로 오고, 예약 요청은 호스트 센터에 모여요"], ["수정", "사진·요금·소개는 호스트 센터에서 언제든 고칠 수 있어요"]]
+    : [["지금", "이미 프빗에 있는 공간이라, 본인 공간이 맞는지만 확인해요"], ["확인 후", "영업일 1~2일 안에 지금 페이지가 올려주신 내용으로 바뀌어요"], ["그다음", "호스트 센터에서 직접 고치고 예약 요청을 받을 수 있어요"]];
   return (
-    <Container className="py-14">
-      <div style={{ ...box, maxWidth: 520, margin: "0 auto", padding: "38px 24px" }} className="pv-up">
+    <Container className="py-10">
+      <div style={{ ...box, maxWidth: 560, margin: "0 auto", padding: "34px 22px" }} className="pv-up">
         <span style={{ width: 64, height: 64, borderRadius: 999, display: "grid", placeItems: "center", background: "rgba(18,183,106,.12)", margin: "0 auto 16px" }}><CheckCircle2 size={32} color={C.green} /></span>
-        <h1 style={{ fontSize: 23, fontWeight: 900, color: C.ink, margin: 0, textAlign: "center" }}>{again ? "보완 내용을 보냈어요" : "신청이 끝났어요"}</h1>
-        <p style={{ fontSize: 15, color: C.sub, lineHeight: 1.7, textAlign: "center", margin: "10px 0 22px" }}><b style={{ color: C.ink }}>{d.name}</b> 내용을 확인하고<br />영업일 기준 2~3일 안에 알려드릴게요.</p>
+        <h1 style={{ fontSize: 23, fontWeight: 900, color: C.ink, margin: 0, textAlign: "center" }}>{live ? "등록이 끝났어요" : again ? "보완 내용을 보냈어요" : "요청을 보냈어요"}</h1>
+        <p style={{ fontSize: 15, color: C.sub, lineHeight: 1.7, textAlign: "center", margin: "10px 0 20px" }}>{live ? <><b style={{ color: C.ink }}>{d.name}</b>{" "}페이지가 지금 바로 열렸어요.<br />아래에서 어디에 보이는지 확인해 보세요.</> : <><b style={{ color: C.ink }}>{d.name}</b> 내용을 확인하고<br />영업일 기준 1~2일 안에 알려드릴게요.</>}</p>
+        {live && pid && (
+          <div style={{ border: `1px solid ${C.line}`, borderRadius: 16, padding: "4px 16px", marginBottom: 14 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 800, color: C.sub, padding: "12px 0 0" }}>우리 공간이 보이는 곳</div>
+            <ExposureLinks pid={pid} d={d} notify={notify} />
+          </div>
+        )}
         <div style={{ background: C.bg, borderRadius: 16, padding: "6px 16px", fontSize: 14 }}>
-          {[["지금", "신청 내용은 확인하는 동안에도 고칠 수 있어요"], ["확인 후", "승인되면 바로 사이트에 노출돼요"], ["노출 후", "예약 요청이 오면 호스트 센터에서 확정하세요"]].map(([a, b], i) => (
+          {steps.map(([a, b], i) => (
             <div key={a} className="flex gap-3" style={{ padding: "11px 0", borderTop: i ? `1px solid ${C.line}` : "none", lineHeight: 1.5 }}><b style={{ color: C.violet, width: 54, flexShrink: 0 }}>{a}</b><span style={{ color: C.text }}>{b}</span></div>
           ))}
         </div>
-        <div className="flex items-start gap-2" style={{ fontSize: 13, color: C.sub, marginTop: 14, lineHeight: 1.55 }}><Info size={14} style={{ flexShrink: 0, marginTop: 2 }} /> 진행 상황은 호스트 센터에서 볼 수 있어요. 가입한 이메일로 로그인하면 됩니다.</div>
+        <div className="flex items-start gap-2" style={{ fontSize: 13, color: C.sub, marginTop: 14, lineHeight: 1.55 }}><Info size={14} style={{ flexShrink: 0, marginTop: 2 }} /> 호스트 센터는 가입한 이메일로 로그인하면 언제든 들어갈 수 있어요. 같은 안내를 이메일로도 보내드렸어요.</div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" style={{ marginTop: 20 }}>
           <Link to="/host/center" className="pv-btn pv-primary" style={{ padding: 14, borderRadius: 13, fontSize: 15 }}>호스트 센터 가기 <ArrowRight size={15} /></Link>
           <Link to="/host/apply" query={{ new: 1 }} className="pv-btn pv-ghost" style={{ padding: 14, borderRadius: 13, fontSize: 15 }}>다른 공간도 등록</Link>

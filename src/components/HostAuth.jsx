@@ -48,7 +48,7 @@ export function HostAuth({ first = "signup", onDone }) {
         ))}
       </div>
       <form onSubmit={submit} noValidate style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <F id="h-email" label="이메일" error={err.email} hint={isNew ? "로그인할 때 쓰고, 검수 결과를 안내받는 주소예요" : ""}>
+        <F id="h-email" label="이메일" error={err.email} hint={isNew ? "로그인할 때 쓰고, 등록 안내와 예약 요청 알림을 받는 주소예요" : ""}>
           <input id="h-email" className={`pv-input ${err.email ? "err" : ""}`} type="email" inputMode="email" autoComplete="email" placeholder="host@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
         </F>
         <F id="h-pw" label="비밀번호" error={err.password} hint={isNew ? "영문과 숫자를 섞어 8자 이상" : ""}>

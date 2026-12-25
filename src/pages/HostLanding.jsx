@@ -18,7 +18,7 @@ export function HostLandingPage() {
 
   useSEO({
     title: "호스트 입점 안내 — 프라이빗 공간 무료 등록, 호스트 인증, 호스트 센터",
-    description: "파티룸·사우나·시네마룸·키친·키즈룸·포커스룸을 운영하신다면 프빗에 무료로 입점하세요. 입점 절차(신청→검수→인증→운영), 요금 구조, 호스트 센터 기능, 광고·제휴 문의를 안내합니다.",
+    description: "파티룸·사우나·시네마룸·키친·키즈룸·포커스룸을 운영하신다면 프빗에 무료로 입점하세요. 입점 절차(등록→문의 방법 선택→바로 노출→운영), 요금 구조, 호스트 센터 기능, 광고·제휴 문의를 안내합니다.",
     path: "/host",
     jsonLd: [
       ld.breadcrumb([{ name: "홈", path: "/" }, { name: "호스트 입점", path: "/host" }]),
@@ -52,7 +52,7 @@ export function HostLandingPage() {
                 <span style={{ color: C.violet }}>'우리끼리'를 찾는 고객</span>에게 보여주세요.
               </h1>
               <p style={{ fontSize: 16, color: C.sub, lineHeight: 1.7, marginTop: 16, maxWidth: 560 }}>
-                프빗 방문자는 처음부터 '남들과 섞이지 않는 공간'을 찾는 사람들입니다. 공간의 구조적 장점이 그대로 선택 이유가 됩니다. 등록은 5분이면 끝나고, 영업일 2~3일 안에 확인해 드립니다.
+                프빗 방문자는 처음부터 '남들과 섞이지 않는 공간'을 찾는 사람들입니다. 공간의 구조적 장점이 그대로 선택 이유가 됩니다. 등록은 5분이면 끝나고, 등록하는 즉시 사이트에 노출됩니다.
               </p>
               <div className="flex flex-wrap gap-3" style={{ marginTop: 24 }}>
                 <Link to="/host/apply" className="pv-btn pv-primary" style={{ padding: "14px 26px", borderRadius: 13, fontSize: 15.5 }}>무료로 공간 등록하기 <ArrowRight size={16} /></Link>
@@ -89,7 +89,7 @@ export function HostLandingPage() {
 
       <div style={{ background: "#fff", borderTop: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}` }}>
         <Container className="py-14">
-          <SectionHead eyebrow="PROCESS" title="입점 절차 — 신청부터 운영까지" sub="신청 5분 · 확인 영업일 2~3일" />
+          <SectionHead eyebrow="PROCESS" title="입점 절차 — 등록부터 운영까지" sub="등록 5분 · 심사 없이 바로 노출" />
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             {HOST_PROCESS.map(([t, d], i) => (
               <div key={t} style={{ background: C.bg, border: `1px solid ${C.line}`, borderRadius: 18, padding: 20, position: "relative" }}>

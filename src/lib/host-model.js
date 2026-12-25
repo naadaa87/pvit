@@ -3,12 +3,14 @@
    - EMPTY       : 새 신청서 기본값
    - checkStep   : 단계별 필수 항목 검사 (화면 안내와 서버 검사가 항상 같다)
    - cleanData   : 서버 저장 전 정리 (길이 제한, 링크 형식, 숫자)
-   - toPublic    : 승인된 공간 → 사이트 공개 형식 (spaces.json 과 같은 필드)
+   - toPublic    : 등록된 공간 → 사이트 공개 형식 (spaces.json 과 같은 필드)
+   - exposure    : 등록된 공간이 사이트 어디에 보이는지 (호스트 안내용 링크)
    React·브라우저 기능을 쓰지 않는다.
    ------------------------------------------------------------ */
+import { CAT_SLUGS, KIND_SLUGS, REGION_SLUGS } from "../content/taxonomy.js";
 
 export const MAX_PHOTOS = 15;
-export const MIN_PHOTOS = 1;
+export const MIN_PHOTOS = 3; // 검수 없이 바로 노출되므로, 공간이 실제로 보이는 사진을 3장은 받는다
 export const GOOD_PHOTOS = 5;
 
 export const FORMS = [
@@ -46,6 +48,17 @@ export const CANCEL_POLICIES = [
   { id: "custom", name: "직접 입력", desc: "우리 공간 규정을 그대로 적을게요" },
 ];
 
+/* 손님 문의를 받는 방법 — 호스트가 고르고, 그중 하나(main)를 상세 페이지 맨 위 버튼으로 둔다 */
+export const CHANNELS = [
+  { id: "pvit", name: "프빗 예약 요청", cta: "예약 요청하기", desc: "날짜·인원이 적힌 요청서가 호스트 센터와 이메일로 와요" },
+  { id: "tel", name: "전화", cta: "전화 문의", desc: "손님이 공개 전화번호로 바로 전화해요", need: "tel" },
+  { id: "sms", name: "문자", cta: "문자 문의", desc: "손님이 공개 전화번호로 문자를 보내요", need: "tel" },
+  { id: "kakao", name: "카카오톡", cta: "카카오톡 문의", desc: "카카오톡 채널이나 오픈채팅으로 받아요", need: "kakao" },
+  { id: "reserve", name: "예약 페이지", cta: "예약 페이지에서 예약", desc: "네이버예약처럼 쓰고 있는 예약 페이지로 보내요", need: "reserve" },
+];
+/* 지금 입력한 내용으로 쓸 수 있는 문의 방법 */
+export const channelsOf = (d) => CHANNELS.filter((c) => (c.id === "pvit" ? d.req !== false : c.id === "sms" ? d.sms && d.tel : !!d[c.need]));
+
 export const EMPTY = {
   name: "", c1: "", c3: "", form: "", privacyOk: false,
   addr: "", addrDetail: "", sido: "", sigungu: "",
@@ -56,6 +69,7 @@ export const EMPTY = {
   intro: "", route: "", parking: "",
   cancel: "std", cancelCustom: "",
   tel: "", naver: "", reserve: "", home: "", insta: "", kakao: "",
+  main: "pvit", req: true, sms: false, notify: true,
 };
 
 /* 승인 뒤 바꾸면 다시 확인이 필요한 항목 */
@@ -87,12 +101,19 @@ export function checkStep(step, d, photoCount = 0) {
     if (d.cancel === "custom" && !String(d.cancelCustom || "").trim()) e.cancelCustom = "취소·환불 규정을 적어주세요";
   }
   if (step === 2) {
-    if (photoCount < MIN_PHOTOS) e.photos = "사진을 1장 이상 올려주세요";
+    if (photoCount < MIN_PHOTOS) e.photos = `사진을 ${MIN_PHOTOS}장 이상 올려주세요 (지금 ${photoCount}장)`;
     if (d.tel && !phoneOk(d.tel) && !/^1\d{7}$/.test(String(d.tel).replace(/[^0-9]/g, ""))) e.tel = "전화번호를 확인해 주세요";
     for (const [k, label] of [["naver", "네이버지도"], ["reserve", "예약 페이지"], ["home", "홈페이지"], ["kakao", "카카오톡 채널"]]) {
       if (d[k] && !cleanUrl(d[k])) e[k] = `${label} 주소를 확인해 주세요`;
     }
     if (d.insta && !instaUrl(d.insta)) e.insta = "인스타그램 아이디를 확인해 주세요";
+    // 문의 받는 방법: 고른 방법에 필요한 연락처가 있어야 한다
+    const main = d.main || "pvit";
+    if ((d.sms || main === "tel" || main === "sms") && !d.tel && !e.tel) e.tel = "전화·문자로 받으려면 공개 전화번호를 적어주세요";
+    if (main === "kakao" && !d.kakao && !e.kakao) e.kakao = "카카오톡으로 받으려면 채널·오픈채팅 주소를 적어주세요";
+    if (main === "reserve" && !d.reserve && !e.reserve) e.reserve = "예약 페이지 주소를 적어주세요";
+    if (!channelsOf(d).length) e.main = "손님이 연락할 방법이 하나는 있어야 해요";
+    else if (main === "pvit" && d.req === false) e.main = "프빗 예약 요청을 꺼 두셨어요. 맨 위에 보여줄 다른 방법을 골라주세요";
   }
   return e;
 }
@@ -163,7 +184,7 @@ export function cleanData(raw) {
   const pick = (k, list, d) => (list.includes(r[k]) ? r[k] : d);
   const addr = t("addr", 200);
   const pa = parseAddr(addr);
-  return {
+  const out = {
     name: t("name", 60), c1: t("c1", 20), c3: t("c3", 20), form: pick("form", ["S", "A"], ""), privacyOk: r.privacyOk === true,
     addr, addrDetail: t("addrDetail", 100), sido: pa.sido || sidoOf(r.sido), sigungu: pa.sigungu || t("sigungu", 20),
     manager: t("manager", 30), phone: fmtPhone(r.phone), bizNo: t("bizNo", 14),
@@ -177,7 +198,10 @@ export function cleanData(raw) {
     cancel: pick("cancel", CANCEL_POLICIES.map((p) => p.id), "std"), cancelCustom: t("cancelCustom", 500),
     tel: fmtPhone(r.tel), naver: cleanUrl(r.naver) || t("naver", 500), reserve: cleanUrl(r.reserve) || t("reserve", 500), home: cleanUrl(r.home) || t("home", 500),
     insta: t("insta", 200), kakao: cleanUrl(r.kakao) || t("kakao", 500),
+    main: pick("main", CHANNELS.map((c) => c.id), "pvit"), req: r.req !== false, sms: r.sms === true, notify: r.notify !== false,
   };
+  if (!channelsOf(out).some((c) => c.id === out.main)) out.main = channelsOf(out)[0]?.id || "pvit";
+  return out;
 }
 
 /* ---------- 표시용 ---------- */
@@ -248,12 +272,25 @@ export function toPublic(id, d, photoIds = []) {
     intro: d.intro, cap: capText(d), price: priceText(d), amen: amenLabels(d), info,
     tel: d.tel || undefined, naverUrl: cleanUrl(d.naver) || undefined, reserve: cleanUrl(d.reserve) || undefined,
     home: cleanUrl(d.home) || undefined, insta: instaUrl(d.insta) || undefined, kakao: cleanUrl(d.kakao) || undefined,
+    // 문의 받는 방법: main = 맨 위 버튼, noReq = 프빗 예약 요청을 받지 않음, sms = 문자 문의 버튼
+    main: d.main && d.main !== "pvit" && channelsOf(d).some((c) => c.id === d.main) ? d.main : undefined,
+    noReq: d.req === false ? 1 : undefined, sms: d.sms && d.tel ? 1 : undefined,
   };
   for (const k of Object.keys(out)) if (out[k] === undefined || out[k] === "") delete out[k];
   return out;
 }
 
+/* 등록된 공간이 사이트 어디에 보이는지: [이름, 경로, 설명] */
+export function exposure(pid, d) {
+  const out = [["우리 공간 페이지", `/space/${pid}`, "사진·요금·문의 버튼이 있는 페이지예요. 이 주소를 손님에게 보내거나 인스타그램 프로필에 걸어두세요."]];
+  const kind = KIND_SLUGS[d.c3] || CAT_SLUGS[d.c1];
+  if (kind) out.push([`${KIND_SLUGS[d.c3] ? d.c3 : d.c1} 목록`, `/category/${kind}`, "같은 종류의 공간을 찾는 손님에게 보여요."]);
+  if (REGION_SLUGS[d.sido]) out.push([`${d.sido} 지역 목록`, `/region/${REGION_SLUGS[d.sido]}`, "지역으로 찾는 손님에게 보여요."]);
+  out.push(["검색 결과", `/search?q=${encodeURIComponent(d.name || "")}`, "이름·동네·종류로 검색하면 나와요."]);
+  return out;
+}
+
 export const SPACE_STATUS = {
-  draft: ["작성 중", "cancel"], review: ["검수 중", "req"], fix: ["보완 요청", "hot"], live: ["노출 중", "ok"], paused: ["노출 중지", "cancel"], rejected: ["입점 불가", "cancel"],
+  draft: ["작성 중", "cancel"], review: ["확인 중", "req"], fix: ["보완 요청", "hot"], live: ["노출 중", "ok"], paused: ["노출 중지", "cancel"], rejected: ["입점 불가", "cancel"],
 };
 export const BOOKING_STATUS = { req: ["확인 필요", "req"], ok: ["확정", "ok"], done: ["이용 완료", "done"], cancel: ["거절·취소", "cancel"] };

@@ -40,6 +40,7 @@ export const KIND_SLUGS = {
   "스몰웨딩홀": "small-wedding",
   "컨벤션·행사장": "convention",
   "프라이빗 글램핑": "glamping",
+  "독채 단체펜션": "group-pension",
   "종합 연습실": "practice-room",
 };
 
@@ -92,6 +93,7 @@ export const KIND_I18N = {
   "스몰웨딩홀": { en: "Small wedding venue", zh: "小型婚礼场地", ja: "スモールウェディング会場" },
   "컨벤션·행사장": { en: "Convention & event hall", zh: "会展·活动场馆", ja: "コンベンション・イベントホール" },
   "프라이빗 글램핑": { en: "Private glamping", zh: "私人豪华露营", ja: "プライベートグランピング" },
+  "독채 단체펜션": { en: "Private group pension", zh: "独栋团体民宿", ja: "一棟貸しグループペンション" },
   "종합 연습실": { en: "Practice studio", zh: "综合练习室", ja: "練習スタジオ" },
 };
 
@@ -136,6 +138,7 @@ export const FORM_I18N = {
   "단독 대관(하루/타임 한 팀)": { en: "Exclusive hire (one party per slot)", zh: "包场(每时段一组)", ja: "貸切(1枠1組)" },
   "홀·회의실 단위 대관": { en: "Hire by hall or room", zh: "按场馆·会议室租用", ja: "ホール・会議室単位で貸切" },
   "독채·독립동 단독 이용": { en: "Detached unit, exclusive use", zh: "独栋独立使用", ja: "一棟・独立棟を貸切" },
+  "독채 단위 단독 이용": { en: "Whole house, exclusive use", zh: "整栋独立使用", ja: "一棟貸切" },
 };
 
 /* "시간당 2-6만원" → 대략 원화 금액을 그대로 두고 단위만 번역 */
