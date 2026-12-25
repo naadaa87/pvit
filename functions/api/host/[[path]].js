@@ -136,7 +136,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
       env.DB.prepare("INSERT OR REPLACE INTO submissions (id, kind, created_at, day, status, title, contact, ref, payload) VALUES (?, 'apply', ?, ?, 'new', ?, ?, ?, ?)")
         .bind(row.id, row.submitted || now, kst(row.submitted || now).day, data.name, `${data.manager} · ${data.phone} · ${me.email}`.slice(0, 200), row.claim || "", JSON.stringify({ ...data, email: me.email, photos: c.n })),
     ]);
-    later(notifyAdmin(env, `[프빗] ${row.status === "fix" ? "보완 완료" : "새 입점 신청"} — ${data.name}`, `${data.c3} · ${data.addr}\n담당자 ${data.manager} ${data.phone}\n확인: ${SITE}/admin?tab=hosts`));
+    later(notifyAdmin(env, `[프빗] ${row.status === "fix" ? "보완 완료" : "새 입점 신청"} — ${data.name}`, `${data.c3} · ${data.addr}\n담당자 ${data.manager} ${data.phone}`));
     later(sendMail(env, { to: me.email, subject: `[프빗] ${data.name} 입점 신청이 접수됐어요`, text: `${data.manager}님, 신청해 주셔서 감사합니다.\n\n${data.name}의 신청 내용을 확인하고 영업일 기준 2~3일 안에 결과를 알려드릴게요. 진행 상황은 호스트 센터에서 언제든 볼 수 있어요.`, button: { label: "호스트 센터 열기", url: `${SITE}/host/center` } }));
     return json({ ok: true, space: await one(env, await own(env, me, row.id)) });
   }
@@ -204,7 +204,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (sale < 1000 || original <= sale) return bad("할인가는 정상가보다 낮아야 해요");
     await q.run(env, "INSERT INTO host_deals (uid, space_id, title, date_from, date_to, cond, original, sale, created) VALUES (?,?,?,?,?,?,?,?,?)",
       me.id, row.id, cleanText(b.title, 40) || "특가", b.from, b.to, cleanText(b.cond, 120), original, sale, now);
-    later(notifyAdmin(env, `[프빗] 핫딜 신청 — ${JSON.parse(row.pub || row.data).name}`, `${original}원 → ${sale}원 · ${b.from}~${b.to}\n${SITE}/admin?tab=hosts`));
+    later(notifyAdmin(env, `[프빗] 핫딜 신청 — ${JSON.parse(row.pub || row.data).name}`, `${original}원 → ${sale}원 · ${b.from}~${b.to}`));
     return json({ ok: true });
   }
   if (action === "deal/end") {

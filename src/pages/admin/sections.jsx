@@ -481,11 +481,22 @@ export function SubmissionsTab() {
     notify(`상태를 '${STATUS[st]}'(으)로 바꿨어요`);
     reload();
   };
+  const [testing, setTesting] = useState(false);
+  const testAlert = async () => {
+    setTesting(true);
+    const x = await adminApi.post("alert/test", {});
+    setTesting(false);
+    if (!x.ok) return notify(x.error);
+    notify(x.sent === x.total ? `운영자 메일 ${x.total}곳에 모두 보냈어요` : `운영자 메일 ${x.total}곳 중 ${x.sent}곳에만 보냈어요. 나머지는 주소 확인이 필요해요`);
+  };
   const dt = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 16).replace("T", " ");
   const flat = (obj, pre = "") => Object.entries(obj || {}).flatMap(([k, v]) => (v && typeof v === "object" && !Array.isArray(v) ? flat(v, pre + k + ".") : [[pre + k, Array.isArray(v) ? v.join(", ") : String(v)]]));
   return (
     <>
-      <div style={{ fontSize: 12.5, color: C.sub, marginBottom: 10 }}>입점 신청의 승인·보완은 '입점·호스트 관리'에서 처리하면 이 목록의 상태도 함께 바뀝니다.</div>
+      <div className="flex flex-wrap items-center justify-between gap-2" style={{ marginBottom: 10 }}>
+        <div style={{ fontSize: 12.5, color: C.sub }}>입점 신청의 승인·보완은 '입점·호스트 관리'에서 처리하면 이 목록의 상태도 함께 바뀝니다.</div>
+        <button className="pv-btn pv-ghost" style={{ padding: "7px 13px", borderRadius: 10, fontSize: 12.5 }} disabled={testing} onClick={testAlert}>{testing ? "보내는 중…" : "알림 메일 테스트"}</button>
+      </div>
       <div className="flex flex-wrap gap-1.5" style={{ marginBottom: 8 }}>
         {[["", "전체"], ...Object.entries(KIND)].map(([k, label]) => (
           <button key={k} className={`pv-chip ${kind === k ? "on" : ""}`} style={{ padding: "6px 12px", fontSize: 13 }} onClick={() => { setKind(k); setPage(1); }}>{label} <span style={{ opacity: 0.6 }}>{r ? count(k, "") : ""}</span></button>

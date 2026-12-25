@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     m = await currentMember(env, request).catch(() => null);
     host = await q.first(env, "SELECT s.uid, s.pub, u.email FROM host_spaces s JOIN members u ON u.id=s.uid WHERE COALESCE(s.claim, s.id)=? AND s.status='live' ORDER BY s.approved DESC LIMIT 1", spaceId);
   }
-  const { stored } = await persist(env, "booking", id, sanitize(m ? { ...body, memberId: m.id } : body));
+  const { stored } = await persist(env, "booking", id, sanitize(m ? { ...body, memberId: m.id } : body), waitUntil);
   let game = null;
   if (env.DB && stored) {
     const now = Date.now();

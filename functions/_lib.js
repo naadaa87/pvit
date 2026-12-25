@@ -4,7 +4,7 @@
    - 둘 다 없으면 stored:false 로 응답 (프론트는 로컬 저장으로 이어감)
    - NOTIFY_WEBHOOK 환경변수가 있으면 접수 내용을 웹훅(Slack·Discord·Make 등)으로 전송 */
 import { ensureSchema, q, kst } from "./_db.js";
-import { sendMail } from "./_mail.js";
+import { sendMail, sendAlert } from "./_mail.js";
 
 export const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
@@ -31,7 +31,18 @@ function summarize(prefix, p) {
   return { title: [typeName, p.space || p.spaceId || p.product || p.kind || p.field].filter(Boolean).join(" · "), contact: [p.name, p.contact, p.email].filter(Boolean).join(" · "), ref: p.spaceId || "" };
 }
 
-export async function persist(env, prefix, id, payload) {
+/* 운영자가 메일만 보고 바로 연락할 수 있게, 접수 내용을 우리말 항목으로 정리 */
+const FIELD = { spaceName: "공간", space: "공간", spaceId: "공간번호", region: "지역", date: "날짜", start: "시작", hours: "이용 시간", people: "인원", purpose: "목적", name: "이름", company: "회사", phone: "연락처", contact: "연락처", email: "이메일", kind: "종류", field: "분야", product: "상품", budget: "예산", memo: "내용", message: "내용" };
+const HIDE = new Set(["ref", "agree", "type", "verified", "createdAt", "memberId"]);
+export function alertText(prefix, id, p) {
+  const sm = summarize(prefix, p);
+  const head = prefix === "booking" ? "새 예약 요청" : prefix === "contact" ? "새 접수" : "새 신청";
+  const lines = Object.entries(p).filter(([k, v]) => !HIDE.has(k) && v !== "" && v != null && typeof v !== "boolean")
+    .map(([k, v]) => `${FIELD[k] || k}: ${typeof v === "object" ? JSON.stringify(v) : v}${k === "hours" ? "시간" : k === "people" ? "명" : ""}`);
+  return { title: `[프빗] ${head} — ${sm.title || id}`, detail: `${lines.join("\n")}\n\n접수번호: ${id}`.slice(0, 3500) };
+}
+
+export async function persist(env, prefix, id, payload, waitUntil) {
   const record = { id, receivedAt: new Date().toISOString(), ...payload };
   let stored = false;
   if (env.DB) {
@@ -55,18 +66,22 @@ export async function persist(env, prefix, id, payload) {
       stored = true;
     } catch (e) { console.error("KV 저장 실패", e); }
   }
-  await notifyAdmin(env, `[PVIT ${prefix}] ${id}`, JSON.stringify(record, null, 1).slice(0, 3500));
+  const { title, detail } = alertText(prefix, id, payload);
+  const job = notifyAdmin(env, title, detail, "submissions");
+  if (waitUntil) waitUntil(job); else await job;
   return { stored };
 }
 
-/* 운영자 알림: 웹훅(Slack·Discord·Make) + ADMIN_EMAIL 이 있으면 메일도 */
-export async function notifyAdmin(env, title, detail = "") {
+/* 운영자 알림: 메일(pvit-mail) + 웹훅(Slack·Discord·Make, 선택). pvit-mail 이 없고 ADMIN_EMAIL 이 있으면 Resend 로 */
+export async function notifyAdmin(env, title, detail = "", tab = "hosts") {
   if (env.NOTIFY_WEBHOOK) {
     try {
       await fetch(env.NOTIFY_WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: `${title}\n${detail}`, content: `${title}\n${detail}`.slice(0, 1900) }) });
     } catch (e) { console.error("웹훅 전송 실패", e); }
   }
-  if (env.ADMIN_EMAIL) await sendMail(env, { to: env.ADMIN_EMAIL, subject: title, text: `${detail}\n\n관리자 화면: https://pvit.kr/admin` });
+  const button = { label: "관리자 화면에서 보기", url: `https://pvit.kr/admin?tab=${tab}` };
+  if (env.MAILER) await sendAlert(env, { subject: title, text: detail, button });
+  else if (env.ADMIN_EMAIL) await sendMail(env, { to: env.ADMIN_EMAIL, subject: title, text: detail, button });
 }
 
 export function rateLimitKey(request) {

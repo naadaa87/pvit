@@ -25,6 +25,7 @@
    POST points {uid,pts,memo}      포인트 지급·차감
    POST ban {uid,on}               활동 제한
    ------------------------------------------------------------ */
+import { sendAlert } from "../../_mail.js";
 import {
   ensureSchema, q, json, readJson, sameOrigin, kst, isDay, sha256, safeEqual,
   signToken, verifyToken, getCookie, setCookie, tooManyFails, recordFail, clientKey,
@@ -390,6 +391,10 @@ export async function onRequest({ request, env, params, waitUntil }) {
         if (!["new", "checking", "done", "hold"].includes(b.status)) return json({ ok: false, error: "상태값 오류" }, 400);
         await q.run(env, "UPDATE submissions SET status=? WHERE id=?", b.status, String(b.id || ""));
         return json({ ok: true });
+      }
+      if (action === "alert/test") {
+        const r = await sendAlert(env, { subject: "[프빗] 알림 테스트", text: "이 메일이 보이면 알림이 정상입니다.\n\n예약 요청, 입점 신청, 문의가 들어오면 이 주소로 알려드려요.", button: { label: "관리자 화면 열기", url: "https://pvit.kr/admin" } });
+        return json(r ? { ok: r.sent > 0, ...r, error: r.sent ? undefined : "알림을 보내지 못했어요" } : { ok: false, error: "알림 메일이 아직 연결되지 않았어요" });
       }
       if (action === "hosts/decide") return json(await hostDecide(env, b, waitUntil));
       if (action === "hosts/deal") return json(await hostDeal(env, b));
