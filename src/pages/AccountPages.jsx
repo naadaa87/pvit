@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { CalendarDays, Building2, ChevronRight, UserRound, LogIn, UserPlus, Heart, LogOut, Check, Info, Save } from "lucide-react";
+import { CalendarDays, Building2, ChevronRight, Heart, LogOut, Check, Info, Save } from "lucide-react";
 import { C } from "../styles/tokens.js";
 import { Link, useRoute } from "../lib/router.jsx";
 import { useApp } from "../lib/app-context.jsx";
@@ -11,8 +11,6 @@ import { SpaceCard } from "../components/SpaceCard.jsx";
 import { MyGame } from "../components/MyGame.jsx";
 import { emitReward } from "../lib/game.js";
 import { BookingBadge } from "../components/host-ui.jsx";
-
-const card = { background: "#fff", border: `1px solid ${C.line}`, borderRadius: 22, padding: "clamp(22px, 4vw, 32px)" };
 
 function sessionSource() {
   try { return JSON.parse(window.localStorage.getItem("pvit:ses") || "{}").src || ""; } catch { return ""; }
@@ -44,18 +42,20 @@ export function LoginPage() {
   };
 
   return (
-    <Container className="py-14">
-      <form onSubmit={submit} style={{ ...card, maxWidth: 440, margin: "0 auto" }}>
-        <div style={{ textAlign: "center", marginBottom: 20 }}>
-          <span style={{ width: 52, height: 52, borderRadius: 16, display: "grid", placeItems: "center", background: C.violetSoft, margin: "0 auto 12px" }}><LogIn size={24} color={C.violet} /></span>
-          <h1 style={{ fontSize: 24, fontWeight: 900, color: C.ink, margin: 0 }}>로그인</h1>
-          <p style={{ fontSize: 14, color: C.sub, marginTop: 6 }}>찜한 공간과 관심 지역 소식을 이어서 받아보세요</p>
+    <Container className="pv-member-frame pv-member-login">
+      <div className="pv-member-visual" aria-hidden="true">
+        <img src="/pvit/hero0.webp" alt="" />
+      </div>
+      <form onSubmit={submit} className="pv-member-form">
+        <div className="pv-member-intro">
+          <h1>로그인</h1>
+          <p>찜한 공간과 관심 지역 소식을 이어서 받아보세요</p>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <Field label="이메일"><input className="pv-input" type="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required /></Field>
-          <Field label="비밀번호"><input className="pv-input" type="password" autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required /></Field>
-          {err && <div role="alert" style={{ fontSize: 13, color: C.coral, fontWeight: 700 }}>{err}</div>}
-          <button className="pv-btn pv-primary" disabled={busy} style={{ padding: 14, borderRadius: 12, fontSize: 15 }}>{busy ? "확인 중…" : "로그인"}</button>
+        <div className="pv-member-fields">
+          <Field label="이메일"><input className="pv-input" type="email" autoComplete="email" aria-label="이메일" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required /></Field>
+          <Field label="비밀번호"><input className="pv-input" type="password" autoComplete="current-password" aria-label="비밀번호" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required /></Field>
+          {err && <div role="alert" style={{ fontSize: 13, color: C.coral, fontWeight: 560 }}>{err}</div>}
+          <button className="pv-btn pv-primary" disabled={busy} style={{ padding: 14, borderRadius: 8, fontSize: 15 }}>{busy ? "확인 중…" : "로그인"}</button>
         </div>
         <div style={{ textAlign: "center", fontSize: 13.5, color: C.sub, marginTop: 18 }}>
           아직 회원이 아니신가요? <Link to="/signup" query={query.next ? { next: query.next } : undefined} className="pv-link">회원가입</Link>
@@ -102,28 +102,30 @@ export function SignupPage() {
   };
 
   return (
-    <Container className="py-12">
-      <form onSubmit={submit} style={{ ...card, maxWidth: 560, margin: "0 auto" }} noValidate>
-        <div style={{ textAlign: "center", marginBottom: 22 }}>
-          <span style={{ width: 52, height: 52, borderRadius: 16, display: "grid", placeItems: "center", background: C.violetSoft, margin: "0 auto 12px" }}><UserPlus size={24} color={C.violet} /></span>
-          <h1 style={{ fontSize: 24, fontWeight: 900, color: C.ink, margin: 0 }}>회원가입</h1>
-          <p style={{ fontSize: 14, color: C.sub, marginTop: 6, lineHeight: 1.6 }}>가입하면 관심 지역의 새 공간과 핫딜 소식을 먼저 받아볼 수 있어요.</p>
+    <Container className="pv-member-frame pv-member-signup">
+      <div className="pv-member-visual" aria-hidden="true">
+        <img src="/pvit/hero1.webp" alt="" />
+      </div>
+      <form onSubmit={submit} className="pv-member-form" noValidate>
+        <div className="pv-member-intro">
+          <h1>회원가입</h1>
+          <p>가입하면 관심 지역의 새 공간과 핫딜 소식을 먼저 받아볼 수 있어요.</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field label="이메일" required error={err.email} full><input className={`pv-input ${err.email ? "err" : ""}`} type="email" autoComplete="email" value={f.email} onChange={set("email")} /></Field>
-          <Field label="비밀번호" required hint="영문+숫자 8자 이상" error={err.password}><input className={`pv-input ${err.password ? "err" : ""}`} type="password" autoComplete="new-password" value={f.password} onChange={set("password")} /></Field>
-          <Field label="비밀번호 확인" required error={err.password2}><input className={`pv-input ${err.password2 ? "err" : ""}`} type="password" autoComplete="new-password" value={f.password2} onChange={set("password2")} /></Field>
-          <Field label="닉네임" required error={err.nickname}><input className={`pv-input ${err.nickname ? "err" : ""}`} maxLength={20} value={f.nickname} onChange={set("nickname")} placeholder="커뮤니티에 보일 이름" /></Field>
+          <Field label="이메일" required error={err.email} full><input className={`pv-input ${err.email ? "err" : ""}`} type="email" autoComplete="email" aria-label="이메일" value={f.email} onChange={set("email")} /></Field>
+          <Field label="비밀번호" required hint="영문+숫자 8자 이상" error={err.password}><input className={`pv-input ${err.password ? "err" : ""}`} type="password" autoComplete="new-password" aria-label="비밀번호" value={f.password} onChange={set("password")} /></Field>
+          <Field label="비밀번호 확인" required error={err.password2}><input className={`pv-input ${err.password2 ? "err" : ""}`} type="password" autoComplete="new-password" aria-label="비밀번호 확인" value={f.password2} onChange={set("password2")} /></Field>
+          <Field label="닉네임" required error={err.nickname}><input className={`pv-input ${err.nickname ? "err" : ""}`} maxLength={20} aria-label="닉네임" value={f.nickname} onChange={set("nickname")} placeholder="커뮤니티에 보일 이름" /></Field>
           <Field label="관심 지역" hint="선택">
-            <select className="pv-select" value={f.region} onChange={set("region")}>
+            <select className="pv-select" aria-label="관심 지역" value={f.region} onChange={set("region")}>
               <option value="">선택 안 함</option>
               {regions.map((r) => <option key={r}>{r}</option>)}
             </select>
           </Field>
           <Field label="관심 있는 공간" hint="선택 · 여러 개" full>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="pv-member-interests">
               {data.cat1List.map((c) => (
-                <button key={c} type="button" className={`pv-chip ${f.interests.includes(c) ? "on" : ""}`} onClick={() => toggleInterest(c)}>{c}</button>
+                <button key={c} type="button" aria-pressed={f.interests.includes(c)} className={`pv-chip ${f.interests.includes(c) ? "on" : ""}`} onClick={() => toggleInterest(c)}>{c}</button>
               ))}
             </div>
           </Field>
@@ -132,10 +134,10 @@ export function SignupPage() {
           <CheckRow on={f.agree} onChange={(v) => setF({ ...f, agree: v })} required label="이용약관과 개인정보 수집·이용에 동의합니다" desc="이메일·닉네임·비밀번호(암호화 저장)·선택 항목을 회원 관리 목적으로 탈퇴 시까지 보관합니다." />
           <CheckRow on={f.marketing} onChange={(v) => setF({ ...f, marketing: v })} label="핫딜·새 공간 소식 받기 (선택)" desc="관심 지역의 할인·이벤트 소식을 이메일로 보내드려요. 언제든 마이페이지에서 끌 수 있어요." />
           <div style={{ fontSize: 12, color: C.sub }}><Link to="/terms" className="pv-link" style={{ fontSize: 12 }}>이용약관</Link> · <Link to="/privacy" className="pv-link" style={{ fontSize: 12 }}>개인정보처리방침</Link></div>
-          {err.agree && <div style={{ fontSize: 13, color: C.coral, fontWeight: 700 }}>{err.agree}</div>}
+          {err.agree && <div style={{ fontSize: 13, color: C.coral, fontWeight: 560 }}>{err.agree}</div>}
         </div>
-        {err.form && <div role="alert" style={{ fontSize: 13.5, color: C.coral, fontWeight: 700, marginTop: 14 }}>{err.form}</div>}
-        <button className="pv-btn pv-primary w-full" disabled={busy} style={{ padding: 15, borderRadius: 13, fontSize: 15.5, marginTop: 20 }}>{busy ? "가입 처리 중…" : "가입하기"}</button>
+        {err.form && <div role="alert" style={{ fontSize: 13.5, color: C.coral, fontWeight: 560, marginTop: 14 }}>{err.form}</div>}
+        <button className="pv-btn pv-primary w-full" disabled={busy} style={{ padding: 15, borderRadius: 8, fontSize: 15.5, marginTop: 20 }}>{busy ? "가입 처리 중…" : "가입하기"}</button>
         <div style={{ textAlign: "center", fontSize: 13.5, color: C.sub, marginTop: 16 }}>
           이미 회원이신가요? <Link to="/login" query={query.next ? { next: query.next } : undefined} className="pv-link">로그인</Link>
         </div>
@@ -151,18 +153,18 @@ function MyBookings() {
   useEffect(() => { memberApi.bookings().then((r) => r.ok && setList(r.list)); }, []);
   if (!list.length) return null;
   return (
-    <section style={{ ...card, marginBottom: 16 }}>
-      <h2 style={{ fontSize: 17, fontWeight: 900, color: C.ink, margin: "0 0 6px" }} className="flex items-center gap-2"><CalendarDays size={17} color={C.violet} /> 예약 요청 {list.length}건</h2>
-      {list.map((b, i) => (
-        <div key={b.id} style={{ padding: "12px 0", borderTop: i ? `1px solid ${C.line}` : "none" }}>
+    <section className="pv-account-block pv-account-bookings">
+      <h2><CalendarDays size={21} strokeWidth={1.6} /> 예약 요청 <span>{list.length}건</span></h2>
+      {list.map((b) => (
+        <div key={b.id} className="pv-account-reservation">
           <div className="flex items-start justify-between gap-3">
             <div style={{ minWidth: 0 }}>
-              <Link to={`/space/${b.space_id}`} style={{ fontWeight: 800, fontSize: 15, color: C.ink, textDecoration: "none" }}>{b.space_name}</Link>
-              <div style={{ fontSize: 13.5, color: C.sub, marginTop: 2 }}>{b.date} {b.start} · {b.hours}시간 · {b.people}명</div>
+              <Link to={`/space/${b.space_id}`}>{b.space_name}<ChevronRight size={16} /></Link>
+              <div>{b.date} {b.start} · {b.hours}시간 · {b.people}명</div>
             </div>
             {b.status === "req" ? <span className="pv-status req">답변 대기</span> : <BookingBadge s={b.status} />}
           </div>
-          {b.reply && <div style={{ background: C.bg, borderRadius: 11, padding: "9px 12px", fontSize: 13.5, color: C.text, marginTop: 8, lineHeight: 1.6, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}><b>호스트 안내</b>{"\n"}{b.reply}</div>}
+          {b.reply && <div className="pv-account-reply"><b>호스트 안내</b>{"\n"}{b.reply}</div>}
         </div>
       ))}
     </section>
@@ -199,72 +201,74 @@ export function MyPage() {
   };
 
   return (
-    <Container className="py-10">
-      <div style={{ maxWidth: 980, margin: "0 auto" }}>
-        <div className="flex items-center justify-between flex-wrap gap-3" style={{ marginBottom: 18 }}>
-          <div className="flex items-center gap-3">
-            <span style={{ width: 52, height: 52, borderRadius: 999, display: "grid", placeItems: "center", background: C.violetSoft }}><UserRound size={24} color={C.violet} /></span>
-            <div>
-              <h1 style={{ fontSize: 22, fontWeight: 900, color: C.ink, margin: 0 }}>{member.nickname}님</h1>
-              <div style={{ fontSize: 13, color: C.sub, marginTop: 2 }}>{member.email} · {joined} 가입</div>
-            </div>
+    <Container className="pv-account-wrap">
+      <div className="pv-account-body">
+        <div className="pv-account-ident">
+          <div>
+            <h1>{member.nickname}님</h1>
+            <p>{member.email} · {joined} 가입</p>
           </div>
-          <button className="pv-btn pv-ghost" style={{ padding: "10px 16px", borderRadius: 11, fontSize: 13.5 }} onClick={logout}><LogOut size={14} /> 로그아웃</button>
+          <button className="pv-btn pv-ghost" onClick={logout}><LogOut size={15} /> 로그아웃</button>
         </div>
 
         {member.host && (
-          <Link to="/host/center" className="flex items-center justify-between gap-3" style={{ ...card, padding: "16px 20px", marginBottom: 16, textDecoration: "none" }}>
-            <span className="flex items-center gap-3" style={{ fontWeight: 900, fontSize: 15.5, color: C.ink }}><Building2 size={19} color={C.violet} /> 호스트 센터 <span style={{ fontWeight: 500, fontSize: 13.5, color: C.sub }}>내 공간과 예약 요청 관리</span></span>
-            <ChevronRight size={18} color={C.sub} />
+          <Link to="/host/center" className="pv-account-link">
+            <Building2 size={19} strokeWidth={1.65} />
+            <span>호스트 센터 <small>내 공간과 예약 요청 관리</small></span>
+            <ChevronRight size={18} />
           </Link>
         )}
         <MyBookings />
-        <MyGame />
+        <div className="pv-account-activity"><MyGame /></div>
 
-        <section style={{ ...card, marginBottom: 16 }}>
-          <h2 style={{ fontSize: 17, fontWeight: 900, color: C.ink, margin: "0 0 14px" }} className="flex items-center gap-2"><Heart size={17} color={C.coral} /> 찜한 공간 {liked.length}곳</h2>
+        <section className="pv-account-block pv-account-saved">
+          <h2><Heart size={21} strokeWidth={1.6} /> 찜한 공간 <span>{liked.length}곳</span></h2>
           {liked.length ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{liked.map((s) => <SpaceCard key={s.id} space={s} compact />)}</div>
+            <div className="pv-saved-grid">{liked.map((s) => <SpaceCard key={s.id} space={s} compact />)}</div>
           ) : <Empty icon={Heart} title="아직 찜한 공간이 없어요" desc="마음에 드는 공간의 하트를 눌러 모아두세요." action="공간 둘러보기" to="/search" />}
-          <div style={{ fontSize: 12, color: C.sub, marginTop: 10, display: "flex", gap: 6 }}><Info size={13} style={{ flexShrink: 0, marginTop: 1 }} /> 찜 목록은 지금 쓰는 기기에 저장돼요.</div>
+          <div className="pv-account-note"><Info size={13} style={{ flexShrink: 0, marginTop: 1 }} /> 찜 목록은 지금 쓰는 기기에 저장돼요.</div>
         </section>
 
-        <section style={{ ...card, marginBottom: 16 }}>
-          <h2 style={{ fontSize: 17, fontWeight: 900, color: C.ink, margin: "0 0 14px" }}>내 정보</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="닉네임"><input className="pv-input" maxLength={20} value={f.nickname} onChange={(e) => setF({ ...f, nickname: e.target.value })} /></Field>
-            <Field label="관심 지역">
-              <select className="pv-select" value={f.region} onChange={(e) => setF({ ...f, region: e.target.value })}>
-                <option value="">선택 안 함</option>
-                {regions.map((r) => <option key={r}>{r}</option>)}
-              </select>
-            </Field>
-            <Field label="관심 있는 공간" full>
-              <div className="flex flex-wrap gap-1.5">
-                {data.cat1List.map((c) => (
-                  <button key={c} type="button" className={`pv-chip ${f.interests.includes(c) ? "on" : ""}`} onClick={() => setF({ ...f, interests: f.interests.includes(c) ? f.interests.filter((x) => x !== c) : [...f.interests, c] })}>{c}</button>
-                ))}
-              </div>
-            </Field>
-          </div>
-          <div style={{ marginTop: 14 }}>
-            <CheckRow on={!!f.marketing} onChange={(v) => setF({ ...f, marketing: v })} label="핫딜·새 공간 소식 받기" desc="관심 지역의 할인·이벤트 소식을 이메일로 받아요." />
-          </div>
-          <button className="pv-btn pv-primary" style={{ padding: "12px 22px", borderRadius: 12, fontSize: 14.5, marginTop: 16 }} onClick={save}><Save size={15} /> 저장</button>
-        </section>
-
-        <section style={{ ...card }}>
-          <h2 style={{ fontSize: 15, fontWeight: 900, color: C.ink, margin: "0 0 8px" }}>회원 탈퇴</h2>
-          <p style={{ fontSize: 13.5, color: C.sub, lineHeight: 1.6, margin: 0 }}>탈퇴하면 회원 정보가 바로 삭제되고, 방문 기록에서도 회원 번호가 지워집니다.{member.host && " 등록한 공간과 사진도 함께 삭제되고 사이트에서 내려갑니다."}</p>
-          {del.open ? (
-            <div className="flex flex-wrap items-end gap-2" style={{ marginTop: 12 }}>
-              <Field label="비밀번호 확인" error={del.err}><input className="pv-input" type="password" autoComplete="current-password" value={del.password} onChange={(e) => setDel({ ...del, password: e.target.value, err: "" })} style={{ width: 240 }} /></Field>
-              <button className="pv-btn pv-ghost" style={{ padding: "12px 16px", borderRadius: 11, fontSize: 13.5, color: C.coral }} onClick={remove}><Check size={14} /> 탈퇴 확정</button>
-              <button className="pv-btn" style={{ padding: "12px 12px", borderRadius: 11, fontSize: 13.5, background: "transparent", color: C.sub }} onClick={() => setDel({ open: false, password: "", err: "" })}>취소</button>
+        <section className="pv-account-block pv-account-form">
+          <h2>내 정보</h2>
+          <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Field label="닉네임"><input className="pv-input" maxLength={20} aria-label="닉네임" value={f.nickname} onChange={(e) => setF({ ...f, nickname: e.target.value })} /></Field>
+              <Field label="관심 지역">
+                <select className="pv-select" aria-label="관심 지역" value={f.region} onChange={(e) => setF({ ...f, region: e.target.value })}>
+                  <option value="">선택 안 함</option>
+                  {regions.map((r) => <option key={r}>{r}</option>)}
+                </select>
+              </Field>
+              <Field label="관심 있는 공간" full>
+                <div className="pv-member-interests">
+                  {data.cat1List.map((c) => (
+                    <button key={c} type="button" aria-pressed={f.interests.includes(c)} className={`pv-chip ${f.interests.includes(c) ? "on" : ""}`} onClick={() => setF({ ...f, interests: f.interests.includes(c) ? f.interests.filter((x) => x !== c) : [...f.interests, c] })}>{c}</button>
+                  ))}
+                </div>
+              </Field>
             </div>
-          ) : (
-            <button className="pv-link" style={{ fontSize: 13, color: C.sub, marginTop: 10 }} onClick={() => setDel({ ...del, open: true })}>탈퇴하기</button>
-          )}
+            <div style={{ marginTop: 14 }}>
+              <CheckRow on={!!f.marketing} onChange={(v) => setF({ ...f, marketing: v })} label="핫딜·새 공간 소식 받기" desc="관심 지역의 할인·이벤트 소식을 이메일로 받아요." />
+            </div>
+            <button className="pv-btn pv-primary" style={{ padding: "12px 22px", borderRadius: 8, fontSize: 14.5, marginTop: 16 }} onClick={save}><Save size={15} /> 저장</button>
+          </div>
+        </section>
+
+        <section className="pv-account-block pv-account-form pv-account-leave">
+          <h2>회원 탈퇴</h2>
+          <div>
+            <p style={{ fontSize: 13.5, color: C.sub, lineHeight: 1.6, margin: 0 }}>탈퇴하면 회원 정보가 바로 삭제되고, 방문 기록에서도 회원 번호가 지워집니다.{member.host && " 등록한 공간과 사진도 함께 삭제되고 사이트에서 내려갑니다."}</p>
+            {del.open ? (
+              <div className="flex flex-wrap items-end gap-2" style={{ marginTop: 12 }}>
+                <Field label="비밀번호 확인" error={del.err}><input className="pv-input" type="password" autoComplete="current-password" aria-label="비밀번호 확인" value={del.password} onChange={(e) => setDel({ ...del, password: e.target.value, err: "" })} style={{ width: "min(240px, 100%)" }} /></Field>
+                <button className="pv-btn pv-ghost" style={{ padding: "12px 16px", borderRadius: 8, fontSize: 13.5, color: C.coral }} onClick={remove}><Check size={14} /> 탈퇴 확정</button>
+                <button className="pv-btn" style={{ padding: "12px 12px", borderRadius: 8, fontSize: 13.5, background: "transparent", color: C.sub }} onClick={() => setDel({ open: false, password: "", err: "" })}>취소</button>
+              </div>
+            ) : (
+              <button className="pv-link" style={{ fontSize: 13, color: C.sub, marginTop: 10 }} onClick={() => setDel({ ...del, open: true })}>탈퇴하기</button>
+            )}
+          </div>
         </section>
       </div>
     </Container>

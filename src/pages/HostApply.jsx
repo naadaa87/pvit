@@ -17,7 +17,7 @@ import {
 
 const STEPS = ["기본 정보", "소개·요금", "사진·문의", "확인·등록"];
 const TIMES = Array.from({ length: 49 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
-const box = { background: "#fff", border: `1px solid ${C.line}`, borderRadius: 22, padding: "clamp(18px, 4vw, 30px)" };
+const box = { background: "#fff", border: `1px solid ${C.line}`, borderRadius: 10, padding: "clamp(18px, 4vw, 30px)" };
 const comma = (v) => { const n = String(v ?? "").replace(/[^0-9]/g, "").slice(0, 9); return n ? Number(n).toLocaleString("ko-KR") : ""; };
 
 export function HostApplyPage() {
@@ -90,9 +90,9 @@ export function HostApplyPage() {
   if (boot === "error") return (
     <Container className="py-16"><div style={{ ...box, maxWidth: 480, margin: "0 auto", textAlign: "center" }}>
       <CloudOff size={30} color={C.sub} style={{ margin: "0 auto 10px" }} />
-      <h1 style={{ fontSize: 19, fontWeight: 900, color: C.ink, margin: 0 }}>지금은 신청서를 열 수 없어요</h1>
+      <h1 style={{ fontSize: 19, fontWeight: 630, color: C.ink, margin: 0 }}>지금은 신청서를 열 수 없어요</h1>
       <p style={{ fontSize: 14, color: C.sub, lineHeight: 1.6 }}>{bootErr}</p>
-      <button className="pv-btn pv-primary" style={{ padding: "12px 22px", borderRadius: 12 }} onClick={start}>다시 시도</button>
+      <button className="pv-btn pv-primary" style={{ padding: "12px 22px", borderRadius: 8 }} onClick={start}>다시 시도</button>
     </div></Container>
   );
   if (boot === "auth") return <AuthScreen />;
@@ -102,22 +102,24 @@ export function HostApplyPage() {
 /* ---------- 시작 화면 (가입·로그인) ---------- */
 function AuthScreen() {
   return (
-    <Container className="py-10">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start" style={{ maxWidth: 940, margin: "0 auto" }}>
-        <div>
-          <h1 style={{ fontSize: "clamp(25px, 5vw, 34px)", fontWeight: 900, color: C.ink, letterSpacing: "-0.03em", lineHeight: 1.28, margin: 0 }}>공간 등록,<br />5분이면 충분해요</h1>
-          <p style={{ fontSize: 15, color: C.sub, lineHeight: 1.7, margin: "12px 0 18px" }}>등록과 기본 노출은 무료입니다. 쓰다가 멈춰도 자동으로 저장돼서, 다른 기기에서도 이어서 쓸 수 있어요.</p>
-          <div className="hidden lg:block">
-            <div style={{ fontWeight: 900, fontSize: 14, color: C.ink, marginBottom: 8 }}>미리 준비하면 빨라요</div>
-            {[[Camera, "공간 사진", "휴대폰 사진도 괜찮아요. 5장 정도를 권해요"], [Wallet, "평일·주말 요금", "시간당, 1회, 1인, 1박 중 편한 기준으로"], [Phone, "담당자 연락처", "확인 안내용이라 고객에게 공개되지 않아요"]].map(([I, t, d]) => (
-              <div key={t} className="flex items-start gap-3" style={{ padding: "11px 0", borderTop: `1px solid ${C.line}` }}>
-                <I size={18} color={C.violet} style={{ flexShrink: 0, marginTop: 2 }} />
-                <div><div style={{ fontWeight: 800, fontSize: 14.5, color: C.ink }}>{t}</div><div style={{ fontSize: 13, color: C.sub, marginTop: 1 }}>{d}</div></div>
-              </div>
+    <Container className="pv-host-workspace">
+      <div className="pv-host-entrance">
+        <div className="pv-host-intro">
+          <div className="pv-host-kicker">SPACE REGISTRATION</div>
+          <h1>공간 등록</h1>
+          <p>등록과 기본 노출은 무료입니다. 작성 중인 내용은 자동으로 저장되어 다른 기기에서도 이어 쓸 수 있습니다.</p>
+          <img src="/pvit/editorial2.webp" alt="" />
+          <h2>등록 전 준비할 것</h2>
+          <ul>
+            {[[Camera, "공간 사진", `최소 ${MIN_PHOTOS}장 · 권장 ${GOOD_PHOTOS}장 이상`], [Wallet, "평일·주말 요금", "시간당, 1회, 1인, 1박 중 선택"], [Phone, "담당자 연락처", "등록 확인용으로만 사용하며 고객에게는 비공개"]].map(([I, t, d]) => (
+              <li key={t}>
+                <I size={18} strokeWidth={1.6} />
+                <div><strong>{t}</strong><span>{d}</span></div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
-        <div style={box}><HostAuth /></div>
+        <div className="pv-host-auth-panel"><HostAuth /></div>
       </div>
     </Container>
   );
@@ -229,45 +231,46 @@ function Editor({ init, resumed, setMember, onMade }) {
   const props = { d, up, set, err, kinds, custom };
 
   return (
-    <Container className="py-6">
-      <div style={{ maxWidth: 720, margin: "0 auto", paddingBottom: 90 }}>
-        <div className="flex items-start justify-between gap-3" style={{ marginBottom: 14 }}>
+    <Container className="pv-host-workspace pv-host-application">
+      <div style={{ maxWidth: 760, margin: "0 auto", paddingBottom: 90 }}>
+        <div className="pv-host-kicker">PVIT FOR HOSTS</div>
+        <div className="flex items-start justify-between gap-3" style={{ margin: "12px 0 24px" }}>
           <div style={{ minWidth: 0 }}>
-            <h1 style={{ fontSize: "clamp(21px, 4vw, 27px)", fontWeight: 900, color: C.ink, margin: 0, letterSpacing: "-0.02em" }}>{auto ? "공간 등록" : `${init.data.name} 수정`}</h1>
+            <h1 style={{ fontSize: "clamp(24px, 4vw, 32px)", fontWeight: 630, color: C.ink, margin: 0, letterSpacing: "-0.02em" }}>{auto ? "공간 등록" : `${init.data.name} 수정`}</h1>
             {!auto && <div style={{ marginTop: 6 }}><SpaceBadge s={init.status} /></div>}
           </div>
           <SaveState state={auto ? state : "off"} error={saveErr} retry={save} />
         </div>
 
         {init.status === "fix" && init.note && (
-          <div style={{ background: "#FFF4F6", border: "1px solid rgba(255,77,109,.35)", borderRadius: 16, padding: "14px 16px", marginBottom: 14, display: "flex", gap: 10 }}>
+          <div style={{ background: "#FFF4F6", border: "1px solid rgba(255,77,109,.35)", borderRadius: 10, padding: "14px 16px", marginBottom: 14, display: "flex", gap: 10 }}>
             <MessageSquareWarning size={18} color={C.coral} style={{ flexShrink: 0, marginTop: 2 }} />
             <div style={{ fontSize: 14, color: C.text, lineHeight: 1.6 }}><b>이 부분만 보완해 주세요</b><div style={{ whiteSpace: "pre-wrap", marginTop: 3 }}>{init.note}</div></div>
           </div>
         )}
         {resumed && (
-          <div className="flex items-center justify-between gap-3 flex-wrap" style={{ background: C.violetSoft, borderRadius: 14, padding: "11px 14px", marginBottom: 14, fontSize: 13.5, color: C.violet }}>
+          <div className="flex items-center justify-between gap-3 flex-wrap" style={{ background: C.violetSoft, borderRadius: 8, padding: "11px 14px", marginBottom: 14, fontSize: 13.5, color: C.violet }}>
             <span><b>{init.data.name || "작성하던 신청서"}</b> 이어서 쓰는 중이에요</span>
             <button className="pv-link" style={{ fontSize: 13 }} onClick={() => navigate("/host/apply?new=1")}>새 공간 등록하기</button>
           </div>
         )}
-        {!auto && init.status === "live" && <div style={{ background: C.violetSoft, borderRadius: 14, padding: "11px 14px", marginBottom: 14, fontSize: 13.5, color: C.violet, lineHeight: 1.55 }}>고친 내용은 저장하면 1분 안에 사이트에 반영돼요.</div>}
+        {!auto && init.status === "live" && <div style={{ background: C.violetSoft, borderRadius: 8, padding: "11px 14px", marginBottom: 14, fontSize: 13.5, color: C.violet, lineHeight: 1.55 }}>고친 내용은 저장하면 1분 안에 사이트에 반영돼요.</div>}
 
-        <ol className="grid" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)`, gap: 6, listStyle: "none", padding: 0, margin: "0 0 14px" }}>
+        <ol className="pv-host-steps" aria-label="등록 단계">
           {steps.map((s, i) => {
             const can = !auto || i < step;
             return (
               <li key={s}>
                 <button type="button" disabled={!can && i !== step} onClick={() => can && goto(i)} aria-current={i === step ? "step" : undefined} style={{ width: "100%", background: "none", border: "none", padding: 0, textAlign: "left", cursor: can ? "pointer" : "default" }}>
-                  <span style={{ display: "block", height: 5, borderRadius: 9, background: i <= step || !auto ? (i === step ? C.violet : "#B9AEFF") : C.line }} />
-                  <span style={{ display: "block", fontSize: 12.5, fontWeight: i === step ? 900 : 700, color: i === step ? C.violet : C.sub, marginTop: 6 }}>{s}</span>
+                  <span style={{ display: "block", height: 3, borderRadius: 1, background: i <= step || !auto ? (i === step ? C.violet : "#B9AEFF") : C.line }} />
+                  <span style={{ display: "block", fontSize: 13, fontWeight: i === step ? 620 : 500, color: i === step ? "#5542dc" : C.sub, marginTop: 9 }}><span aria-hidden="true">0{i + 1}　</span>{s}</span>
                 </button>
               </li>
             );
           })}
         </ol>
 
-        <div style={box}>
+        <div className="pv-host-step-card">
           {step === 0 && <StepBasic {...props} />}
           {step === 1 && <StepDetail {...props} />}
           {step === 2 && <StepPhotos {...props} photos={photos} setPhotos={(p) => { setPhotos(p); setErr((e) => { const { photos: _, ...n } = e; return n; }); }} ensureId={ensureId} notify={notify} />}
@@ -276,19 +279,19 @@ function Editor({ init, resumed, setMember, onMade }) {
       </div>
 
       {/* 아래에 고정된 이동 버튼 */}
-      <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 90, background: "rgba(255,255,255,.94)", backdropFilter: "blur(10px)", borderTop: `1px solid ${C.line}`, paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <div className="flex gap-2" style={{ maxWidth: 720, margin: "0 auto", padding: "10px 16px" }}>
+      <div className="pv-host-bottom" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 90, background: "rgba(255,255,255,.94)", backdropFilter: "blur(10px)", borderTop: `1px solid ${C.line}`, paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <div className="flex gap-2" style={{ maxWidth: 760, margin: "0 auto", padding: "10px 16px" }}>
           {auto ? (
             <>
-              {step > 0 && <button className="pv-btn pv-ghost" style={{ padding: "14px 18px", borderRadius: 13, fontSize: 15 }} onClick={() => goto(step - 1)}><ArrowLeft size={16} /> 이전</button>}
+              {step > 0 && <button className="pv-btn pv-ghost" style={{ padding: "14px 18px", borderRadius: 8, fontSize: 15 }} onClick={() => goto(step - 1)}><ArrowLeft size={16} /> 이전</button>}
               {step < 3
-                ? <button className="pv-btn pv-primary" disabled={busy} style={{ flex: 1, padding: 14, borderRadius: 13, fontSize: 15.5 }} onClick={next}>{busy ? "저장 중…" : "다음"} <ArrowRight size={16} /></button>
-                : <button className="pv-btn pv-primary" disabled={busy} style={{ flex: 1, padding: 14, borderRadius: 13, fontSize: 15.5 }} onClick={submit}>{busy ? "등록하는 중…" : init.claim ? (init.status === "fix" ? "보완 완료하고 다시 보내기" : "확인 요청 보내기") : "등록하고 바로 노출하기"} <ArrowRight size={16} /></button>}
+                ? <button className="pv-btn pv-primary" disabled={busy} style={{ flex: 1, padding: 14, borderRadius: 8, fontSize: 15.5 }} onClick={next}>{busy ? "저장 중…" : "다음"} <ArrowRight size={16} /></button>
+                : <button className="pv-btn pv-primary" disabled={busy} style={{ flex: 1, padding: 14, borderRadius: 8, fontSize: 15.5 }} onClick={submit}>{busy ? "등록하는 중…" : init.claim ? (init.status === "fix" ? "보완 완료하고 다시 보내기" : "확인 요청 보내기") : "등록하고 바로 노출하기"} <ArrowRight size={16} /></button>}
             </>
           ) : (
             <>
-              <button className="pv-btn pv-ghost" style={{ padding: "14px 18px", borderRadius: 13, fontSize: 15 }} onClick={() => navigate("/host/center?tab=spaces")}>돌아가기</button>
-              <button className="pv-btn pv-primary" disabled={busy} style={{ flex: 1, padding: 14, borderRadius: 13, fontSize: 15.5 }} onClick={saveEdit}>{busy ? "저장 중…" : "변경 내용 저장"}</button>
+              <button className="pv-btn pv-ghost" style={{ padding: "14px 18px", borderRadius: 8, fontSize: 15 }} onClick={() => navigate("/host/center?tab=spaces")}>돌아가기</button>
+              <button className="pv-btn pv-primary" disabled={busy} style={{ flex: 1, padding: 14, borderRadius: 8, fontSize: 15.5 }} onClick={saveEdit}>{busy ? "저장 중…" : "변경 내용 저장"}</button>
             </>
           )}
         </div>
@@ -299,7 +302,7 @@ function Editor({ init, resumed, setMember, onMade }) {
 
 function SaveState({ state, error, retry }) {
   if (state === "off" || state === "idle") return null;
-  const s = { fontSize: 12.5, fontWeight: 700, flexShrink: 0, marginTop: 6 };
+  const s = { fontSize: 12.5, fontWeight: 555, flexShrink: 0, marginTop: 6 };
   if (state === "saving") return <span className="flex items-center gap-1" style={{ ...s, color: C.sub }}><Loader2 size={13} className="pv-spin" /> 저장 중</span>;
   if (state === "saved") return <span className="flex items-center gap-1" style={{ ...s, color: "#0E9A5A" }}><Cloud size={14} /> 자동 저장됨</span>;
   return <button onClick={retry} className="flex items-center gap-1" style={{ ...s, color: C.coral, background: "none", border: "none", cursor: "pointer" }} title={error}><CloudOff size={14} /> 저장 안 됨 · 다시 시도</button>;
@@ -307,7 +310,7 @@ function SaveState({ state, error, retry }) {
 
 const Title = ({ children, sub }) => (
   <div style={{ marginBottom: 18 }}>
-    <h2 style={{ fontSize: 19.5, fontWeight: 900, color: C.ink, margin: 0, letterSpacing: "-0.01em" }}>{children}</h2>
+    <h2 style={{ fontSize: 19.5, fontWeight: 630, color: C.ink, margin: 0, letterSpacing: "-0.01em" }}>{children}</h2>
     {sub && <p style={{ fontSize: 14, color: C.sub, margin: "6px 0 0", lineHeight: 1.6 }}>{sub}</p>}
   </div>
 );
@@ -316,9 +319,9 @@ const Gap = ({ n = 24 }) => <div style={{ height: n }} />;
 function More({ title, sub, filled, children }) {
   const [open, setOpen] = useState(filled);
   return (
-    <div style={{ border: `1px solid ${C.line}`, borderRadius: 16, marginTop: 24, overflow: "hidden" }}>
+    <div style={{ border: `1px solid ${C.line}`, borderRadius: 10, marginTop: 24, overflow: "hidden" }}>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="w-full flex items-center justify-between gap-3" style={{ background: C.bg, border: "none", cursor: "pointer", padding: "14px 16px", textAlign: "left" }}>
-        <span><span style={{ fontWeight: 900, fontSize: 14.5, color: C.ink }}>{title}</span> <span style={{ fontSize: 12.5, color: C.sub, fontWeight: 600 }}>선택</span><span style={{ display: "block", fontSize: 12.5, color: C.sub, marginTop: 2 }}>{sub}</span></span>
+        <span><span style={{ fontWeight: 630, fontSize: 14.5, color: C.ink }}>{title}</span> <span style={{ fontSize: 12.5, color: C.sub, fontWeight: 600 }}>선택</span><span style={{ display: "block", fontSize: 12.5, color: C.sub, marginTop: 2 }}>{sub}</span></span>
         {open ? <ChevronUp size={18} color={C.sub} /> : <ChevronDown size={18} color={C.sub} />}
       </button>
       {open && <div style={{ padding: 16 }}>{children}</div>}
@@ -337,8 +340,8 @@ function StepBasic({ d, up, set, err, kinds, custom }) {
       </F>
       <Gap />
       <F id="c1" label="공간 종류" required error={err.c1}>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {Object.entries(CAT1).map(([name, m]) => <Pick key={name} compact icon={m.Icon} color={m.color} title={name} on={d.c1 === name} onClick={() => { setOther(false); up({ c1: name, c3: d.c1 === name ? d.c3 : "" }); }} />)}
+        <div className="pv-host-categories">
+          {Object.keys(CAT1).map((name) => <Pick key={name} compact category={name} title={name} on={d.c1 === name} onClick={() => { setOther(false); up({ c1: name, c3: d.c1 === name ? d.c3 : "" }); }} />)}
         </div>
       </F>
       {d.c1 && (
@@ -361,8 +364,8 @@ function StepBasic({ d, up, set, err, kinds, custom }) {
       </F>
       <Gap n={14} />
       <F id="privacyOk" error={err.privacyOk}>
-        <button type="button" role="checkbox" aria-checked={d.privacyOk} onClick={() => up({ privacyOk: !d.privacyOk })} style={{ width: "100%", textAlign: "left", cursor: "pointer", borderRadius: 16, padding: "15px 16px", background: d.privacyOk ? C.violetSoft : "#fff", border: `1.5px solid ${err.privacyOk ? C.coral : d.privacyOk ? C.violet : C.line}` }}>
-          <span className="flex items-center gap-2.5" style={{ fontWeight: 900, fontSize: 14.5, color: C.ink }}>
+        <button type="button" role="checkbox" aria-checked={d.privacyOk} onClick={() => up({ privacyOk: !d.privacyOk })} style={{ width: "100%", textAlign: "left", cursor: "pointer", borderRadius: 10, padding: "15px 16px", background: d.privacyOk ? C.violetSoft : "#fff", border: `1.5px solid ${err.privacyOk ? C.coral : d.privacyOk ? C.violet : C.line}` }}>
+          <span className="flex items-center gap-2.5" style={{ fontWeight: 630, fontSize: 14.5, color: C.ink }}>
             <span style={{ width: 24, height: 24, borderRadius: 8, border: `2px solid ${d.privacyOk ? C.violet : "#C9CEDD"}`, background: d.privacyOk ? C.violet : "#fff", display: "grid", placeItems: "center", flexShrink: 0 }}>{d.privacyOk && <Check size={15} color="#fff" strokeWidth={3} />}</span>
             네 가지 모두 해당해요 <span style={{ color: C.coral }}>*</span>
           </span>
@@ -395,10 +398,10 @@ function StepDetail({ d, up, set, err }) {
   );
   const count = (k, label) => (
     <div style={{ flex: 1, minWidth: 0 }}>
-      <div style={{ fontSize: 12.5, color: C.sub, fontWeight: 700, marginBottom: 5 }}>{label}</div>
-      <div className="flex items-center" style={{ border: `1.5px solid ${err.people ? C.coral : C.line}`, borderRadius: 12, overflow: "hidden" }}>
+      <div style={{ fontSize: 12.5, color: C.sub, fontWeight: 555, marginBottom: 5 }}>{label}</div>
+      <div className="flex items-center" style={{ border: `1.5px solid ${err.people ? C.coral : C.line}`, borderRadius: 8, overflow: "hidden" }}>
         <button type="button" aria-label={`${label} 줄이기`} style={{ width: 44, height: 46, flexShrink: 0, border: "none", background: C.bg, fontSize: 19, cursor: "pointer", color: C.ink }} onClick={() => up({ [k]: Math.max(1, (Number(d[k]) || 1) - 1), people: undefined })}>−</button>
-        <input aria-label={label} inputMode="numeric" value={d[k]} onChange={(e) => up({ [k]: e.target.value.replace(/[^0-9]/g, "").slice(0, 4), people: undefined })} style={{ flex: 1, width: 0, minWidth: 0, padding: 0, textAlign: "center", border: "none", outline: "none", fontSize: 16, fontWeight: 800, color: C.ink, background: "#fff" }} />
+        <input aria-label={label} inputMode="numeric" value={d[k]} onChange={(e) => up({ [k]: e.target.value.replace(/[^0-9]/g, "").slice(0, 4), people: undefined })} style={{ flex: 1, width: 0, minWidth: 0, padding: 0, textAlign: "center", border: "none", outline: "none", fontSize: 16, fontWeight: 600, color: C.ink, background: "#fff" }} />
         <button type="button" aria-label={`${label} 늘리기`} style={{ width: 44, height: 46, flexShrink: 0, border: "none", background: C.bg, fontSize: 19, cursor: "pointer", color: C.ink }} onClick={() => up({ [k]: (Number(d[k]) || 0) + 1, people: undefined })}>+</button>
       </div>
     </div>
@@ -441,7 +444,7 @@ function StepDetail({ d, up, set, err }) {
       </F>
       <Gap />
       <F id="intro" label="공간 소개" required error={err.intro} hint={`${String(d.intro).trim().length}자 · 20자 이상`}>
-        <div style={{ background: C.violetSoft, borderRadius: 13, padding: "10px 12px", marginBottom: 8 }} className="flex items-center justify-between gap-3 flex-wrap">
+        <div style={{ background: C.violetSoft, borderRadius: 8, padding: "10px 12px", marginBottom: 8 }} className="flex items-center justify-between gap-3 flex-wrap">
           <span style={{ fontSize: 13, color: C.violet, lineHeight: 1.5 }}>쓰기 어렵다면 입력한 내용으로 초안을 만들어 드려요</span>
           <button type="button" className="pv-btn" style={{ background: C.violet, color: "#fff", padding: "9px 14px", borderRadius: 10, fontSize: 13 }} onClick={() => { if (!d.intro.trim() || window.confirm("지금 적은 소개를 초안으로 바꿀까요?")) up({ intro: draftIntro(d) }); }}><Sparkles size={14} /> 초안 만들기</button>
         </div>
@@ -480,7 +483,7 @@ function StepPhotos({ d, up, set, err, photos, setPhotos, ensureId, notify }) {
         <F id="tel" label="공개 전화번호" opt error={err.tel} full>
           <div className="flex gap-2">
             <input id="tel" className={`pv-input ${err.tel ? "err" : ""}`} inputMode="tel" placeholder="상세 페이지에 표시할 번호" value={d.tel} onChange={(e) => up({ tel: fmtPhone(e.target.value) })} />
-            {d.phone && d.tel !== d.phone && <button type="button" className="pv-btn pv-ghost" style={{ padding: "0 14px", borderRadius: 12, fontSize: 13, flexShrink: 0 }} onClick={() => up({ tel: d.phone })}>담당자 번호 쓰기</button>}
+            {d.phone && d.tel !== d.phone && <button type="button" className="pv-btn pv-ghost" style={{ padding: "0 14px", borderRadius: 8, fontSize: 13, flexShrink: 0 }} onClick={() => up({ tel: d.phone })}>담당자 번호 쓰기</button>}
           </div>
         </F>
         <F id="naver" label="네이버지도" opt error={err.naver} hint="네이버지도 앱에서 우리 공간 → 공유 → 복사한 내용을 그대로 붙여넣으세요. 있으면 확인이 빨라요." full><input id="naver" className={`pv-input ${err.naver ? "err" : ""}`} placeholder="https://naver.me/…" value={d.naver} onChange={set("naver")} onBlur={() => { const u = cleanUrl(d.naver); if (u && u !== d.naver) up({ naver: u }); }} /></F>
@@ -503,7 +506,7 @@ function Channels({ d, up, err }) {
   const Row = ({ on, set, title, desc, disabled, first }) => (
     <div className="flex items-center justify-between gap-3" style={{ padding: "13px 0", borderTop: first ? "none" : `1px solid ${C.line}` }}>
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontWeight: 800, fontSize: 14.5, color: C.ink }}>{title}</div>
+        <div style={{ fontWeight: 600, fontSize: 14.5, color: C.ink }}>{title}</div>
         <div style={{ fontSize: 13, color: C.sub, marginTop: 2, lineHeight: 1.5 }}>{desc}</div>
       </div>
       <button type="button" className={`pv-switch ${on ? "on" : ""}`} role="switch" aria-checked={on} aria-label={title} disabled={disabled} style={disabled ? { opacity: 0.5, cursor: "default" } : undefined} onClick={() => set(!on)} />
@@ -511,7 +514,7 @@ function Channels({ d, up, err }) {
   );
   return (
     <>
-      <div style={{ border: `1px solid ${C.line}`, borderRadius: 16, padding: "2px 16px", marginBottom: 18 }}>
+      <div style={{ border: `1px solid ${C.line}`, borderRadius: 10, padding: "2px 16px", marginBottom: 18 }}>
         <Row first on={d.req !== false} set={(v) => up({ req: v })} title="프빗 예약 요청 받기" desc="손님이 날짜·시간·인원을 적어 보내면 호스트 센터에 모여요. 확정이나 거절을 누르면 손님에게 답이 가요." />
         {d.req !== false && <Row on={d.notify !== false} set={(v) => up({ notify: v })} title="새 요청을 이메일로 알림" desc="요청이 들어오면 가입한 이메일로 바로 알려드려요." />}
         <Row on={!!d.sms} set={(v) => up({ sms: v })} disabled={!d.tel && !d.sms} title="문자 문의 받기" desc={d.tel ? `상세 페이지에 ${d.tel} 번호로 문자를 보내는 버튼이 생겨요.` : "위에 공개 전화번호를 적으면 켤 수 있어요."} />
@@ -537,30 +540,30 @@ function StepReview({ d, photos, goto, agree, setAgree, err }) {
   return (
     <>
       <Title sub="손님에게는 이렇게 보여요. 틀린 곳이 있으면 오른쪽 '수정'을 눌러주세요.">마지막으로 확인해 주세요</Title>
-      <div style={{ border: `1px solid ${C.line}`, borderRadius: 18, overflow: "hidden", marginBottom: 18 }}>
+      <div style={{ border: `1px solid ${C.line}`, borderRadius: 10, overflow: "hidden", marginBottom: 18 }}>
         {photos[0] && <img src={photoUrl(photos[0])} alt="대표 사진" style={{ width: "100%", height: "clamp(180px, 40vw, 280px)", objectFit: "cover", display: "block" }} />}
         <div style={{ padding: "14px 16px 16px" }}>
-          <div style={{ fontSize: 12.5, fontWeight: 800, color: C.violet }}>{d.c3} · {d.sido} {d.sigungu}</div>
-          <div style={{ fontSize: 19, fontWeight: 900, color: C.ink, marginTop: 3 }}>{d.name}</div>
-          <div style={{ fontSize: 15, fontWeight: 900, color: C.ink, marginTop: 4 }}>{priceText(d)} <span style={{ fontSize: 13, fontWeight: 600, color: C.sub }}>· {capText(d)}</span></div>
+          <div style={{ fontSize: 12.5, fontWeight: 600, color: C.violet }}>{d.c3} · {d.sido} {d.sigungu}</div>
+          <div style={{ fontSize: 19, fontWeight: 630, color: C.ink, marginTop: 3 }}>{d.name}</div>
+          <div style={{ fontSize: 15, fontWeight: 630, color: C.ink, marginTop: 4 }}>{priceText(d)} <span style={{ fontSize: 13, fontWeight: 600, color: C.sub }}>· {capText(d)}</span></div>
           <p style={{ fontSize: 14, color: C.text, lineHeight: 1.7, margin: "10px 0 0", whiteSpace: "pre-wrap" }}>{d.intro}</p>
         </div>
       </div>
       <dl style={{ margin: 0 }}>
         {rows.map(([s, k, v]) => (
           <div key={k} className="flex items-start gap-3" style={{ padding: "11px 0", borderTop: `1px solid ${C.line}`, fontSize: 14 }}>
-            <dt style={{ width: 74, flexShrink: 0, color: C.sub, fontWeight: 700 }}>{k}</dt>
+            <dt style={{ width: 74, flexShrink: 0, color: C.sub, fontWeight: 555 }}>{k}</dt>
             <dd style={{ flex: 1, minWidth: 0, margin: 0, color: C.ink, lineHeight: 1.55, overflowWrap: "anywhere" }}>{v}</dd>
             <button type="button" className="pv-link flex items-center gap-1" style={{ fontSize: 12.5, flexShrink: 0 }} onClick={() => goto(s)} aria-label={`${k} 수정`}><Pencil size={12} /> 수정</button>
           </div>
         ))}
       </dl>
       <div id="f-agree" style={{ marginTop: 16 }}>
-        <label className="flex items-start gap-3" style={{ cursor: "pointer", background: agree ? C.violetSoft : C.bg, border: `1.5px solid ${err.agree ? C.coral : agree ? C.violet : C.line}`, borderRadius: 15, padding: "15px 16px" }}>
+        <label className="flex items-start gap-3" style={{ cursor: "pointer", background: agree ? C.violetSoft : C.bg, border: `1.5px solid ${err.agree ? C.coral : agree ? C.violet : C.line}`, borderRadius: 10, padding: "15px 16px" }}>
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} style={{ width: 22, height: 22, accentColor: C.violet, flexShrink: 0, marginTop: 1 }} />
           <span style={{ fontSize: 14, color: C.text, lineHeight: 1.65 }}><b style={{ color: C.ink }}>아래 내용을 확인했고 동의합니다</b><br />직접 운영하거나 등록 권한이 있는 공간이고, 적은 내용과 사진은 사실이에요. 예약한 팀만 쓰는 공간이 아니거나 내용이 사실과 다르면 노출이 중지될 수 있어요. 운영 안내를 위한 전화·문자·이메일 연락을 받는 데 동의해요.</span>
         </label>
-        {err.agree && <div role="alert" style={{ fontSize: 13, color: C.coral, fontWeight: 700, marginTop: 6 }}>{err.agree}</div>}
+        {err.agree && <div role="alert" style={{ fontSize: 13, color: C.coral, fontWeight: 555, marginTop: 6 }}>{err.agree}</div>}
       </div>
     </>
   );
@@ -573,26 +576,26 @@ function Done({ d, res, again, notify }) {
     ? [["지금", "사이트에 올라갔어요. 1분 안에 목록과 검색에도 보여요"], ["문의", "손님 문의는 고르신 방법으로 오고, 예약 요청은 호스트 센터에 모여요"], ["수정", "사진·요금·소개는 호스트 센터에서 언제든 고칠 수 있어요"]]
     : [["지금", "이미 프빗에 있는 공간이라, 본인 공간이 맞는지만 확인해요"], ["확인 후", "영업일 1~2일 안에 지금 페이지가 올려주신 내용으로 바뀌어요"], ["그다음", "호스트 센터에서 직접 고치고 예약 요청을 받을 수 있어요"]];
   return (
-    <Container className="py-10">
+    <Container className="pv-host-workspace">
       <div style={{ ...box, maxWidth: 560, margin: "0 auto", padding: "34px 22px" }} className="pv-up">
         <span style={{ width: 64, height: 64, borderRadius: 999, display: "grid", placeItems: "center", background: "rgba(18,183,106,.12)", margin: "0 auto 16px" }}><CheckCircle2 size={32} color={C.green} /></span>
-        <h1 style={{ fontSize: 23, fontWeight: 900, color: C.ink, margin: 0, textAlign: "center" }}>{live ? "등록이 끝났어요" : again ? "보완 내용을 보냈어요" : "요청을 보냈어요"}</h1>
+        <h1 style={{ fontSize: 23, fontWeight: 630, color: C.ink, margin: 0, textAlign: "center" }}>{live ? "등록이 끝났어요" : again ? "보완 내용을 보냈어요" : "요청을 보냈어요"}</h1>
         <p style={{ fontSize: 15, color: C.sub, lineHeight: 1.7, textAlign: "center", margin: "10px 0 20px" }}>{live ? <><b style={{ color: C.ink }}>{d.name}</b>{" "}페이지가 지금 바로 열렸어요.<br />아래에서 어디에 보이는지 확인해 보세요.</> : <><b style={{ color: C.ink }}>{d.name}</b> 내용을 확인하고<br />영업일 기준 1~2일 안에 알려드릴게요.</>}</p>
         {live && pid && (
-          <div style={{ border: `1px solid ${C.line}`, borderRadius: 16, padding: "4px 16px", marginBottom: 14 }}>
-            <div style={{ fontSize: 12.5, fontWeight: 800, color: C.sub, padding: "12px 0 0" }}>우리 공간이 보이는 곳</div>
+          <div style={{ border: `1px solid ${C.line}`, borderRadius: 10, padding: "4px 16px", marginBottom: 14 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 600, color: C.sub, padding: "12px 0 0" }}>우리 공간이 보이는 곳</div>
             <ExposureLinks pid={pid} d={d} notify={notify} />
           </div>
         )}
-        <div style={{ background: C.bg, borderRadius: 16, padding: "6px 16px", fontSize: 14 }}>
+        <div style={{ background: C.bg, borderRadius: 10, padding: "6px 16px", fontSize: 14 }}>
           {steps.map(([a, b], i) => (
             <div key={a} className="flex gap-3" style={{ padding: "11px 0", borderTop: i ? `1px solid ${C.line}` : "none", lineHeight: 1.5 }}><b style={{ color: C.violet, width: 54, flexShrink: 0 }}>{a}</b><span style={{ color: C.text }}>{b}</span></div>
           ))}
         </div>
         <div className="flex items-start gap-2" style={{ fontSize: 13, color: C.sub, marginTop: 14, lineHeight: 1.55 }}><Info size={14} style={{ flexShrink: 0, marginTop: 2 }} /> 호스트 센터는 가입한 이메일로 로그인하면 언제든 들어갈 수 있어요. 같은 안내를 이메일로도 보내드렸어요.</div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" style={{ marginTop: 20 }}>
-          <Link to="/host/center" className="pv-btn pv-primary" style={{ padding: 14, borderRadius: 13, fontSize: 15 }}>호스트 센터 가기 <ArrowRight size={15} /></Link>
-          <Link to="/host/apply" query={{ new: 1 }} className="pv-btn pv-ghost" style={{ padding: 14, borderRadius: 13, fontSize: 15 }}>다른 공간도 등록</Link>
+          <Link to="/host/center" className="pv-btn pv-primary" style={{ padding: 14, borderRadius: 8, fontSize: 15 }}>호스트 센터 가기 <ArrowRight size={15} /></Link>
+          <Link to="/host/apply" query={{ new: 1 }} className="pv-btn pv-ghost" style={{ padding: 14, borderRadius: 8, fontSize: 15 }}>다른 공간도 등록</Link>
         </div>
       </div>
     </Container>

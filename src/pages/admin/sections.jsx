@@ -11,11 +11,11 @@ import { pageName, landingName, guideTitle, SOURCE, DEVICE, CLICK, KIND, STATUS,
 /* ---------- 공용 조각 ---------- */
 function Card({ title, sub, action, children, style }) {
   return (
-    <section style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18, padding: "16px 18px", minWidth: 0, ...style }}>
+    <section style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 10, padding: "16px 18px", minWidth: 0, ...style }}>
       {(title || action) && (
         <div className="flex items-start justify-between gap-3" style={{ marginBottom: 12 }}>
           <div>
-            {title && <h2 style={{ fontSize: 15.5, fontWeight: 900, color: C.ink, margin: 0 }}>{title}</h2>}
+            {title && <h2 style={{ fontSize: 15.5, fontWeight: 650, color: C.ink, margin: 0 }}>{title}</h2>}
             {sub && <div style={{ fontSize: 12, color: C.sub, marginTop: 3 }}>{sub}</div>}
           </div>
           {action}
@@ -27,19 +27,19 @@ function Card({ title, sub, action, children, style }) {
 }
 const Group = ({ label, children, cols = "grid-cols-2 md:grid-cols-3 xl:grid-cols-6" }) => (
   <div style={{ marginBottom: 16 }}>
-    <div style={{ fontSize: 12.5, fontWeight: 800, color: C.sub, margin: "0 0 8px 2px" }}>{label}</div>
+    <div style={{ fontSize: 12.5, fontWeight: 595, color: C.sub, margin: "0 0 8px 2px" }}>{label}</div>
     <div className={`grid ${cols} gap-3`}>{children}</div>
   </div>
 );
 function State({ loading, error, data, children }) {
-  if (error && !data) return <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 16, padding: 20, color: C.coral, fontWeight: 700 }}>{error}</div>;
+  if (error && !data) return <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 10, padding: 20, color: C.coral, fontWeight: 540 }}>{error}</div>;
   if (!data) return <div className="grid grid-cols-2 md:grid-cols-4 gap-3">{[...Array(8)].map((_, i) => <div key={i} className="pv-skel" style={{ height: 96 }} />)}</div>;
   return <div style={{ opacity: loading ? 0.55 : 1, transition: "opacity .2s" }}>{error && <div style={{ color: C.coral, fontSize: 13, marginBottom: 8 }}>{error}</div>}{children}</div>;
 }
 function NoData({ show }) {
   if (!show) return null;
   return (
-    <div style={{ display: "flex", gap: 10, background: C.violetSoft, borderRadius: 14, padding: "12px 16px", marginBottom: 16, fontSize: 13.5, color: "#4B3CC8", lineHeight: 1.6 }}>
+    <div style={{ display: "flex", gap: 10, background: C.violetSoft, borderRadius: 10, padding: "12px 16px", marginBottom: 16, fontSize: 13.5, color: "#4B3CC8", lineHeight: 1.6 }}>
       <Info size={17} style={{ flexShrink: 0, marginTop: 2 }} />
       <span>이 기간에는 아직 수집된 방문 기록이 없어요. 수집은 배포와 함께 시작됐고, 방문이 생기면 몇 초 안에 반영됩니다. 관리자로 로그인한 이 브라우저의 방문은 통계에서 빠집니다.</span>
     </div>
@@ -258,7 +258,7 @@ export function TrafficTab({ from, to, data }) {
               action={<DlBtn onClick={() => downloadCsv(`pvit-pages-${from}_${to}.csv`, ["페이지", "주소", "페이지뷰", "방문자", "평균 체류(초)", "평균 스크롤(%)"], r.pages.map((x) => [pageName(x.path, x.ptype, x.ref, data), x.path, x.pv, x.uv, Math.round(x.dwell / 1000), x.scroll]))} />}
               style={{ marginBottom: 12 }}>
               <Table rows={r.pages.map((x) => ({ ...x, _key: x.path }))} initialSort={{ key: "pv", dir: -1 }} columns={[
-                { key: "name", label: "페이지", sortValue: (x) => pageName(x.path, x.ptype, x.ref, data), max: 340, render: (x) => <a href={x.path} target="_blank" rel="noreferrer" style={{ color: C.text, textDecoration: "none", fontWeight: 700 }}>{pageName(x.path, x.ptype, x.ref, data)}</a> },
+                { key: "name", label: "페이지", sortValue: (x) => pageName(x.path, x.ptype, x.ref, data), max: 340, render: (x) => <a href={x.path} target="_blank" rel="noreferrer" style={{ color: C.text, textDecoration: "none", fontWeight: 540 }}>{pageName(x.path, x.ptype, x.ref, data)}</a> },
                 { key: "pv", label: "페이지뷰", align: "right", render: (x) => fmt.n(x.pv) },
                 { key: "uv", label: "방문자", align: "right", render: (x) => fmt.n(x.uv) },
                 { key: "dwell", label: "평균 체류", align: "right", render: (x) => fmt.dur(x.dwell) },
@@ -267,7 +267,7 @@ export function TrafficTab({ from, to, data }) {
             </Card>
             <Card title="첫 페이지(진입) 별 이탈률" sub="방문이 시작된 페이지와, 그 페이지만 보고 나간 비율">
               <Table rows={r.entries.map((x) => ({ ...x, rate: x.entries ? x.bounces / x.entries : 0, _key: x.path }))} initialSort={{ key: "entries", dir: -1 }} columns={[
-                { key: "path", label: "진입 페이지", max: 380, render: (x) => <span style={{ fontWeight: 700 }}>{pageName(x.path, guessType(x.path), x.path.split("/")[2], data)}</span> },
+                { key: "path", label: "진입 페이지", max: 380, render: (x) => <span style={{ fontWeight: 540 }}>{pageName(x.path, guessType(x.path), x.path.split("/")[2], data)}</span> },
                 { key: "entries", label: "진입 수", align: "right", render: (x) => fmt.n(x.entries) },
                 { key: "rate", label: "이탈률", align: "right", render: (x) => fmt.pct(x.rate) },
               ]} />
@@ -338,7 +338,7 @@ export function SpacesTab({ from, to, data }) {
             </div>
             <Table rows={rows} initialSort={{ key: "views", dir: -1 }} columns={[
               { key: "rank", label: "#", sort: false, render: (_, i) => <span style={{ color: C.sub }}>{i + 1}</span> },
-              { key: "name", label: "공간", max: 260, render: (x) => <a href={`/space/${x.ref}`} target="_blank" rel="noreferrer" style={{ color: C.text, fontWeight: 800, textDecoration: "none" }}>{x.name}</a> },
+              { key: "name", label: "공간", max: 260, render: (x) => <a href={`/space/${x.ref}`} target="_blank" rel="noreferrer" style={{ color: C.text, fontWeight: 595, textDecoration: "none" }}>{x.name}</a> },
               { key: "c3", label: "유형" },
               { key: "where", label: "지역" },
               { key: "views", label: "조회", align: "right", render: (x) => fmt.n(x.views) },
@@ -370,7 +370,7 @@ export function ContentTab({ from, to }) {
         <>
           <Card title="가이드별 성과" sub="완독률 = 글의 90% 이상까지 스크롤한 방문 비율" style={{ marginBottom: 12 }}>
             <Table rows={r.guides.map((g) => ({ ...g, _key: g.ref, title: guideTitle(g.ref) }))} initialSort={{ key: "pv", dir: -1 }} columns={[
-              { key: "title", label: "가이드", max: 420, render: (g) => <a href={`/guide/${g.ref}`} target="_blank" rel="noreferrer" style={{ color: C.text, fontWeight: 700, textDecoration: "none" }}>{g.title}</a> },
+              { key: "title", label: "가이드", max: 420, render: (g) => <a href={`/guide/${g.ref}`} target="_blank" rel="noreferrer" style={{ color: C.text, fontWeight: 540, textDecoration: "none" }}>{g.title}</a> },
               { key: "pv", label: "조회", align: "right", render: (g) => fmt.n(g.pv) },
               { key: "uv", label: "방문자", align: "right", render: (g) => fmt.n(g.uv) },
               { key: "dwell", label: "평균 체류", align: "right", render: (g) => fmt.dur(g.dwell) },
@@ -520,7 +520,7 @@ export function SubmissionsTab() {
                         <tr>
                           <td style={{ whiteSpace: "nowrap" }}>{dt(x.created_at)}</td>
                           <td style={{ whiteSpace: "nowrap" }}>{KIND[x.kind] || x.kind}</td>
-                          <td style={{ fontWeight: 700, minWidth: 220 }}>{x.title || x.id}{x.ref && <a href={`/space/${x.ref}`} target="_blank" rel="noreferrer" style={{ marginLeft: 6, color: C.sub }}><ExternalLink size={12} style={{ display: "inline" }} /></a>}</td>
+                          <td style={{ fontWeight: 540, minWidth: 220 }}>{x.title || x.id}{x.ref && <a href={`/space/${x.ref}`} target="_blank" rel="noreferrer" style={{ marginLeft: 6, color: C.sub }}><ExternalLink size={12} style={{ display: "inline" }} /></a>}</td>
                           <td style={{ minWidth: 160 }}>{x.contact || "-"}</td>
                           <td>
                             <select className="pv-select" style={{ padding: "5px 8px", fontSize: 12.5, width: 110 }} value={x.status} onChange={(e) => change(x.id, e.target.value)} aria-label="처리 상태">
@@ -578,7 +578,7 @@ export function KpiTab() {
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
           {TARGET_FIELDS.map(([k, label, unit]) => (
             <label key={k} style={{ display: "block" }}>
-              <span style={{ display: "block", fontSize: 12.5, fontWeight: 800, color: C.ink, marginBottom: 6 }}>{label}</span>
+              <span style={{ display: "block", fontSize: 12.5, fontWeight: 595, color: C.ink, marginBottom: 6 }}>{label}</span>
               <span className="flex items-center gap-1">
                 <input className="pv-input" type="number" min={0} step={k === "conversionRate" ? 0.1 : 1} style={{ padding: "8px 10px" }} value={f[k] ?? ""} onChange={(e) => setF({ ...f, [k]: e.target.value === "" ? undefined : Number(e.target.value) })} />
                 <span style={{ fontSize: 12.5, color: C.sub }}>{unit}</span>
@@ -586,13 +586,13 @@ export function KpiTab() {
             </label>
           ))}
         </div>
-        <button className="pv-btn pv-primary" style={{ padding: "10px 18px", borderRadius: 11, fontSize: 14, marginTop: 14 }} onClick={save}><Save size={14} /> 목표 저장</button>
+        <button className="pv-btn pv-primary" style={{ padding: "10px 18px", borderRadius: 7, fontSize: 14, marginTop: 14 }} onClick={save}><Save size={14} /> 목표 저장</button>
       </Card>
       <Card title="KPI 정의" sub="숫자가 무엇을 세는지, 왜 보는지" style={{ marginBottom: 12 }}>
         <div style={{ overflowX: "auto" }}>
           <table className="pv-table">
             <thead><tr><th>지표</th><th>정의</th><th>계산 방법</th><th>왜 보나</th></tr></thead>
-            <tbody>{KPI_DEFS.map(([a, b, c, d]) => <tr key={a}><td style={{ fontWeight: 800, whiteSpace: "nowrap" }}>{a}</td><td style={{ minWidth: 220 }}>{b}</td><td style={{ minWidth: 200, color: C.sub }}>{c}</td><td style={{ minWidth: 180 }}>{d}</td></tr>)}</tbody>
+            <tbody>{KPI_DEFS.map(([a, b, c, d]) => <tr key={a}><td style={{ fontWeight: 595, whiteSpace: "nowrap" }}>{a}</td><td style={{ minWidth: 220 }}>{b}</td><td style={{ minWidth: 200, color: C.sub }}>{c}</td><td style={{ minWidth: 180 }}>{d}</td></tr>)}</tbody>
           </table>
         </div>
       </Card>

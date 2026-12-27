@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Camera, Star, Trash2, ChevronLeft, ChevronRight, Loader2, MapPin, Search, AlertCircle } from "lucide-react";
 import { C } from "../styles/tokens.js";
-import { Modal } from "./ui.jsx";
+import { Modal, CategoryIcon } from "./ui.jsx";
 import { hostApi, photoUrl } from "../lib/host.js";
 import { MAX_PHOTOS, MIN_PHOTOS, GOOD_PHOTOS, SPACE_STATUS, BOOKING_STATUS, parseAddr, sidoOf, exposure } from "../lib/host-model.js";
 
@@ -24,14 +24,14 @@ export function ExposureLinks({ pid, d, notify }) {
         <div key={path} style={{ padding: "12px 0", borderTop: i ? `1px solid ${C.line}` : "none" }}>
           <div className="flex items-center justify-between gap-3">
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontWeight: 800, fontSize: 14.5, color: C.ink }}>{name}</div>
+              <div style={{ fontWeight: 600, fontSize: 14.5, color: C.ink }}>{name}</div>
               <div style={{ fontSize: 12.5, color: C.sub, marginTop: 2, lineHeight: 1.5 }}>{desc}</div>
             </div>
             <a href={path} target="_blank" rel="noreferrer" className="pv-btn pv-ghost" style={{ ...sm, flexShrink: 0 }}>열어보기</a>
           </div>
           {i === 0 && (
             <div className="flex items-center justify-between gap-2" style={{ background: C.violetSoft, borderRadius: 10, padding: "8px 8px 8px 12px", marginTop: 8 }}>
-              <span data-testid="space-url" style={{ fontSize: 13, color: C.violet, fontWeight: 800, overflowWrap: "anywhere", minWidth: 0 }}>pvit.kr{path}</span>
+              <span data-testid="space-url" style={{ fontSize: 13, color: C.violet, fontWeight: 600, overflowWrap: "anywhere", minWidth: 0 }}>pvit.kr{path}</span>
               <button type="button" className="pv-btn pv-primary" style={{ ...sm, flexShrink: 0 }} onClick={() => copy(`https://pvit.kr${path}`)}>주소 복사</button>
             </div>
           )}
@@ -46,26 +46,26 @@ export function F({ id, label, required, opt, hint, error, full, children }) {
   return (
     <div id={id ? `f-${id}` : undefined} className={full ? "col-span-full" : ""} style={{ scrollMarginTop: 90, minWidth: 0 }}>
       {label && (
-        <label htmlFor={id} style={{ display: "block", fontWeight: 800, fontSize: 14, color: C.ink, marginBottom: 7 }}>
+        <label htmlFor={id} style={{ display: "block", fontWeight: 600, fontSize: 14, color: C.ink, marginBottom: 7 }}>
           {label}{required && <span style={{ color: C.coral }}> *</span>}
           {opt && <span style={{ fontWeight: 600, color: C.sub, fontSize: 12.5, marginLeft: 6 }}>선택</span>}
         </label>
       )}
       {children}
-      {error ? <div role="alert" className="flex items-center gap-1" style={{ fontSize: 13, color: C.coral, marginTop: 6, fontWeight: 700 }}><AlertCircle size={13} style={{ flexShrink: 0 }} /> {error}</div>
+      {error ? <div role="alert" className="flex items-center gap-1" style={{ fontSize: 13, color: C.coral, marginTop: 6, fontWeight: 555 }}><AlertCircle size={13} style={{ flexShrink: 0 }} /> {error}</div>
         : hint ? <div style={{ fontSize: 12.5, color: C.sub, marginTop: 6, lineHeight: 1.5 }}>{hint}</div> : null}
     </div>
   );
 }
 
 /* 큼직한 선택 버튼 */
-export function Pick({ on, onClick, title, desc, icon: Icon, color, compact }) {
+export function Pick({ on, onClick, title, desc, category, compact }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={on} style={{ display: "flex", alignItems: "center", gap: 10, textAlign: "left", width: "100%", minHeight: compact ? 46 : 56, padding: compact ? "10px 12px" : "12px 14px", borderRadius: 13, cursor: "pointer", background: on ? C.violetSoft : "#fff", border: `1.5px solid ${on ? C.violet : C.line}` }}>
-      {Icon && <Icon size={18} color={on ? C.violet : color || C.sub} style={{ flexShrink: 0 }} />}
-      <span style={{ minWidth: 0 }}>
-        <span style={{ display: "block", fontWeight: 800, fontSize: 14, color: on ? C.violet : C.ink }}>{title}</span>
-        {desc && <span style={{ display: "block", fontSize: 12.5, color: C.sub, marginTop: 2, lineHeight: 1.45 }}>{desc}</span>}
+    <button type="button" className={`pv-host-pick${compact ? " compact" : ""}`} onClick={onClick} aria-pressed={on}>
+      {category && <CategoryIcon name={category} size={24} />}
+      <span>
+        <span>{title}</span>
+        {desc && <small>{desc}</small>}
       </span>
     </button>
   );
@@ -117,15 +117,15 @@ export function AddressInput({ id = "addr", value, onPick, error }) {
     <>
       <button id={id} type="button" onClick={() => setOpen(true)} className={`pv-input ${error ? "err" : ""}`} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, textAlign: "left", cursor: "pointer", minHeight: 48 }}>
         <span className="flex items-center gap-2" style={{ minWidth: 0, color: value ? C.ink : "#9AA0B4", fontWeight: value ? 700 : 500 }}><MapPin size={16} color={value ? C.violet : "#9AA0B4"} style={{ flexShrink: 0 }} /><span style={{ overflowWrap: "anywhere" }}>{value || "눌러서 주소 찾기"}</span></span>
-        <span className="flex items-center gap-1" style={{ color: C.violet, fontWeight: 800, fontSize: 13, flexShrink: 0 }}><Search size={14} /> {value ? "다시 찾기" : "검색"}</span>
+        <span className="flex items-center gap-1" style={{ color: C.violet, fontWeight: 600, fontSize: 13, flexShrink: 0 }}><Search size={14} /> {value ? "다시 찾기" : "검색"}</span>
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title="주소 찾기" width={520}>
-        {!fail && <div ref={box} style={{ height: "min(440px, 58vh)", border: `1px solid ${C.line}`, borderRadius: 12, overflow: "hidden", display: "grid", placeItems: "center", color: C.sub, fontSize: 13.5 }}>주소 검색을 불러오는 중…</div>}
-        {fail && <div style={{ background: C.bg, borderRadius: 12, padding: 14, fontSize: 13.5, color: C.sub, lineHeight: 1.6 }}>주소 검색을 열지 못했어요. 아래에 직접 적어주세요.</div>}
-        <div style={{ fontWeight: 800, fontSize: 13, color: C.ink, margin: "14px 0 6px" }}>검색이 안 되면 직접 입력</div>
+        {!fail && <div ref={box} style={{ height: "min(440px, 58vh)", border: `1px solid ${C.line}`, borderRadius: 8, overflow: "hidden", display: "grid", placeItems: "center", color: C.sub, fontSize: 13.5 }}>주소 검색을 불러오는 중…</div>}
+        {fail && <div style={{ background: C.bg, borderRadius: 8, padding: 14, fontSize: 13.5, color: C.sub, lineHeight: 1.6 }}>주소 검색을 열지 못했어요. 아래에 직접 적어주세요.</div>}
+        <div style={{ fontWeight: 600, fontSize: 13, color: C.ink, margin: "14px 0 6px" }}>검색이 안 되면 직접 입력</div>
         <div className="flex gap-2">
           <input className="pv-input" aria-label="주소 직접 입력" value={manual} onChange={(e) => setManual(e.target.value)} onKeyDown={(e) => e.key === "Enter" && useManual()} placeholder="예: 서울 마포구 양화로 100" />
-          <button type="button" className="pv-btn pv-primary" style={{ padding: "0 18px", borderRadius: 12, flexShrink: 0 }} onClick={useManual}>입력</button>
+          <button type="button" className="pv-btn pv-primary" style={{ padding: "0 18px", borderRadius: 8, flexShrink: 0 }} onClick={useManual}>입력</button>
         </div>
       </Modal>
     </>
@@ -180,34 +180,34 @@ export function PhotoPicker({ ensureId, photos, setPhotos, notify, error }) {
     <div id="f-photos" style={{ scrollMarginTop: 90 }}>
       <input ref={input} type="file" accept="image/*" multiple style={{ display: "none" }} data-testid="photo-input" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
       <button type="button" onClick={() => input.current?.click()} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}
-        style={{ width: "100%", border: `2px dashed ${error ? C.coral : over ? C.violet : "#CFC8FF"}`, borderRadius: 16, padding: n ? "16px" : "30px 18px", textAlign: "center", cursor: "pointer", background: over ? C.violetSoft : "#FAF9FF" }}>
+        style={{ width: "100%", border: `1px dashed ${error ? C.coral : over ? C.violet : "#a9a8b6"}`, borderRadius: 10, padding: n ? "20px" : "40px 18px", textAlign: "center", cursor: "pointer", background: over ? C.violetSoft : "#f8f8fa" }}>
         <Camera size={26} color={C.violet} style={{ margin: "0 auto 6px" }} />
-        <span style={{ display: "block", fontWeight: 900, fontSize: 15.5, color: C.violet }}>{n ? "사진 더 올리기" : "사진 올리기"}</span>
+        <span style={{ display: "block", fontWeight: 630, fontSize: 15.5, color: C.violet }}>{n ? "사진 더 올리기" : "사진 올리기"}</span>
         <span style={{ display: "block", fontSize: 13, color: C.sub, marginTop: 3 }}>여러 장을 한 번에 고를 수 있어요. 큰 사진은 알아서 줄여드려요.</span>
       </button>
-      {error && <div role="alert" style={{ fontSize: 13, color: C.coral, fontWeight: 700, marginTop: 8 }}>{error}</div>}
-      {fails.map((f) => <div key={f.key} role="alert" style={{ fontSize: 13, color: C.coral, fontWeight: 700, marginTop: 8 }}>{f.error}</div>)}
+      {error && <div role="alert" style={{ fontSize: 13, color: C.coral, fontWeight: 555, marginTop: 8 }}>{error}</div>}
+      {fails.map((f) => <div key={f.key} role="alert" style={{ fontSize: 13, color: C.coral, fontWeight: 555, marginTop: 8 }}>{f.error}</div>)}
       {(n > 0 || busy.length > 0) && (
         <>
           <div className="flex items-center justify-between" style={{ margin: "14px 0 8px", fontSize: 13, color: C.sub }}>
             <span><b style={{ color: C.ink }}>{n}장</b> 올렸어요{n < MIN_PHOTOS ? ` · ${MIN_PHOTOS - n}장만 더 올리면 등록할 수 있어요` : n < GOOD_PHOTOS ? ` · ${GOOD_PHOTOS}장 이상이면 문의가 늘어요` : " · 충분해요"}</span>
             <span>최대 {MAX_PHOTOS}장</span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="pv-host-photo-grid">
             {photos.map((id, i) => (
-              <div key={id} style={{ position: "relative", borderRadius: 12, overflow: "hidden", background: C.line, aspectRatio: "4 / 3", outline: i === 0 ? `3px solid ${C.violet}` : "none" }}>
+              <div key={id} style={{ position: "relative", borderRadius: 8, overflow: "hidden", background: C.line, aspectRatio: "4 / 3", outline: i === 0 ? `3px solid ${C.violet}` : "none" }}>
                 <img src={photoUrl(id, true)} alt={`사진 ${i + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                {i === 0 && <span style={{ position: "absolute", top: 7, left: 7, fontSize: 11.5, fontWeight: 900, background: C.violet, color: "#fff", padding: "3px 9px", borderRadius: 999 }}>대표 사진</span>}
+                {i === 0 && <span style={{ position: "absolute", top: 7, left: 7, fontSize: 11.5, fontWeight: 630, background: C.violet, color: "#fff", padding: "3px 9px", borderRadius: 999 }}>대표 사진</span>}
                 <button type="button" aria-label={`사진 ${i + 1} 삭제`} onClick={() => del(id)} style={{ ...btn, position: "absolute", top: 6, right: 6 }}><Trash2 size={14} /></button>
-                <div className="flex gap-1" style={{ position: "absolute", bottom: 6, right: 6 }}>
+                <div className="pv-host-photo-arrows">
                   {i > 0 && <button type="button" aria-label={`사진 ${i + 1} 앞으로`} style={btn} onClick={() => move(i, -1)}><ChevronLeft size={16} /></button>}
                   {i < n - 1 && <button type="button" aria-label={`사진 ${i + 1} 뒤로`} style={btn} onClick={() => move(i, 1)}><ChevronRight size={16} /></button>}
                 </div>
-                {i > 0 && <button type="button" onClick={() => cover(i)} style={{ ...btn, width: "auto", padding: "0 9px", position: "absolute", bottom: 6, left: 6, fontSize: 11.5, fontWeight: 800, display: "flex", alignItems: "center", gap: 3 }}><Star size={12} /> 대표로</button>}
+                {i > 0 && <button type="button" onClick={() => cover(i)} style={{ ...btn, width: "auto", padding: "0 9px", position: "absolute", bottom: 6, left: 6, fontSize: 11.5, fontWeight: 600, display: "flex", alignItems: "center", gap: 3 }}><Star size={12} /> 대표로</button>}
               </div>
             ))}
             {busy.map((b) => (
-              <div key={b.key} style={{ position: "relative", borderRadius: 12, overflow: "hidden", background: C.line, aspectRatio: "4 / 3" }}>
+              <div key={b.key} style={{ position: "relative", borderRadius: 8, overflow: "hidden", background: C.line, aspectRatio: "4 / 3" }}>
                 <img src={b.url} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.45 }} />
                 <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}><Loader2 size={24} className="pv-spin" color={C.violet} /></span>
               </div>

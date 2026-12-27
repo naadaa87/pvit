@@ -15,7 +15,7 @@ const TABS = [["home", "홈", Home], ["spaces", "내 공간", Building2], ["book
 const DAY = ["일", "월", "화", "수", "목", "금", "토"];
 const dayText = (d) => { const [, m, x] = d.split("-").map(Number); return `${m}월 ${x}일(${DAY[new Date(d + "T00:00:00").getDay()]})`; };
 const ago = (ms) => { const m = Math.floor((Date.now() - ms) / 60000); return m < 1 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
-const btn = { padding: "10px 15px", borderRadius: 11, fontSize: 13.5 };
+const btn = { padding: "10px 15px", borderRadius: 8, fontSize: 13.5 };
 
 export function HostCenterPage() {
   const { member, memberReady, notify, setMember } = useApp();
@@ -43,16 +43,22 @@ export function HostCenterPage() {
 
   if (!memberReady) return <Container className="py-20"><Loader2 size={22} className="pv-spin" color={C.sub} style={{ margin: "0 auto" }} /></Container>;
   if (!member) return (
-    <Container className="py-12">
-      <div style={{ maxWidth: 440, margin: "0 auto", background: "#fff", border: `1px solid ${C.line}`, borderRadius: 22, padding: "28px 24px" }}>
-        <h1 style={{ fontSize: 23, fontWeight: 900, color: C.ink, margin: "0 0 6px" }}>호스트 센터</h1>
-        <p style={{ fontSize: 14, color: C.sub, lineHeight: 1.6, margin: "0 0 18px" }}>공간을 등록할 때 쓴 이메일로 로그인해 주세요.</p>
-        <HostAuth first="login" />
+    <Container className="pv-host-workspace">
+      <div className="pv-host-entrance pv-host-signin">
+        <div className="pv-host-intro">
+          <div className="pv-host-kicker">HOST CENTER</div>
+          <h1>호스트 센터</h1>
+          <p>공간을 등록할 때 사용한 이메일로 로그인하세요. 예약 요청과 후기, 공간 정보를 한곳에서 관리할 수 있습니다.</p>
+          <img src="/pvit/editorial6.webp" alt="" />
+        </div>
+        <div className="pv-host-auth-panel">
+          <HostAuth first="login" />
+        </div>
       </div>
     </Container>
   );
   if (error && !r) return (
-    <Container className="py-16"><div style={{ textAlign: "center" }}><CloudOff size={28} color={C.sub} style={{ margin: "0 auto 10px" }} /><div style={{ fontWeight: 800, color: C.ink }}>{error}</div><button className="pv-btn pv-primary" style={{ ...btn, marginTop: 14 }} onClick={load}>다시 시도</button></div></Container>
+    <Container className="py-16"><div style={{ textAlign: "center" }}><CloudOff size={28} color={C.sub} style={{ margin: "0 auto 10px" }} /><div style={{ fontWeight: 600, color: C.ink }}>{error}</div><button className="pv-btn pv-primary" style={{ ...btn, marginTop: 14 }} onClick={load}>다시 시도</button></div></Container>
   );
   if (!r) return <Container className="py-10"><div className="pv-skel" style={{ height: 40, width: 220 }} /><div className="pv-skel" style={{ height: 220, marginTop: 16 }} /></Container>;
 
@@ -62,24 +68,39 @@ export function HostCenterPage() {
   const None = r.spaces.length === 0;
 
   return (
-    <Container className="py-6">
-      <div className="flex items-center justify-between gap-3" style={{ marginBottom: 14 }}>
-        <h1 style={{ fontSize: 23, fontWeight: 900, color: C.ink, margin: 0, letterSpacing: "-0.02em" }}>호스트 센터</h1>
+    <Container className="pv-host-workspace pv-host-center">
+      <div className="pv-host-kicker">PVIT FOR HOSTS</div>
+      <div className="flex items-center justify-between gap-3 flex-wrap" style={{ margin: "12px 0 22px" }}>
+        <h1 style={{ fontSize: "clamp(24px, 4vw, 32px)", fontWeight: 620, color: C.ink, margin: 0, letterSpacing: "-0.02em" }}>호스트 센터</h1>
         <div className="flex gap-2">
-          <button className="pv-btn pv-ghost" style={{ padding: "9px 12px", borderRadius: 11, fontSize: 13 }} onClick={load} aria-label="새로고침"><RefreshCw size={15} className={loading ? "pv-spin" : ""} /></button>
-          <Link to="/host/apply" query={{ new: 1 }} className="pv-btn pv-primary" style={{ padding: "9px 15px", borderRadius: 11, fontSize: 13.5 }}><Plus size={15} /> 공간 등록</Link>
+          <button className="pv-btn pv-ghost" style={{ padding: "9px 12px", borderRadius: 8, fontSize: 13 }} onClick={load} aria-label="새로고침"><RefreshCw size={15} className={loading ? "pv-spin" : ""} /></button>
+          <Link to="/host/apply" query={{ new: 1 }} className="pv-btn pv-primary" style={{ padding: "9px 15px", borderRadius: 8, fontSize: 13.5 }}><Plus size={15} /> 공간 등록</Link>
         </div>
       </div>
 
-      <nav aria-label="호스트 센터 메뉴" className="flex gap-1" style={{ overflowX: "auto", borderBottom: `1px solid ${C.line}`, marginBottom: 18 }}>
+      <nav aria-label="호스트 센터 메뉴" className="pv-host-tabs">
         {TABS.map(([id, label, I]) => (
-          <button key={id} onClick={() => go(id)} aria-current={tab === id ? "page" : undefined} className="flex items-center gap-1.5" style={{ flexShrink: 0, background: "none", border: "none", cursor: "pointer", padding: "12px clamp(9px, 2.6vw, 14px)", fontSize: 14.5, fontWeight: tab === id ? 900 : 700, color: tab === id ? C.violet : C.sub, borderBottom: `3px solid ${tab === id ? C.violet : "transparent"}`, marginBottom: -1 }}>
+          <button key={id} onClick={() => go(id)} aria-current={tab === id ? "page" : undefined}>
             <I size={16} className="hidden sm:block" /> {label}
-            {id === "bookings" && waiting > 0 && <span style={{ background: C.coral, color: "#fff", fontSize: 11, fontWeight: 900, padding: "1px 7px", borderRadius: 999 }}>{waiting}</span>}
+            {id === "bookings" && waiting > 0 && <span style={{ background: C.coral, color: "#fff", fontSize: 11, fontWeight: 630, padding: "1px 7px", borderRadius: 999 }}>{waiting}</span>}
           </button>
         ))}
       </nav>
 
+      {!None && tab === "home" && (
+        <div className="pv-host-overview">
+          {[
+            ["bookings", "대기 중인 예약", waiting],
+            ["spaces", "노출 중인 공간", r.spaces.filter((s) => s.status === "live" && s.open).length],
+            ["reviews", "답글 없는 후기", r.reviews.filter((x) => !x.reply).length],
+          ].map(([id, label, count]) => (
+            <button type="button" key={id} onClick={() => go(id)}>
+              <span>{label}</span>
+              <strong>{count}<ArrowRight size={16} /></strong>
+            </button>
+          ))}
+        </div>
+      )}
       {None && tab !== "settings" ? <FirstTime /> : (
         <>
           {tab === "home" && <HomeTab {...props} />}
@@ -95,8 +116,8 @@ export function HostCenterPage() {
 }
 
 const Card = ({ title, action, children, style }) => (
-  <section style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18, padding: "18px 18px", minWidth: 0, ...style }}>
-    {title && <div className="flex items-center justify-between gap-3" style={{ marginBottom: 10 }}><h2 style={{ fontSize: 16.5, fontWeight: 900, color: C.ink, margin: 0 }}>{title}</h2>{action}</div>}
+  <section className="pv-host-dashboard-card" style={style}>
+    {title && <div className="flex items-center justify-between gap-3" style={{ marginBottom: 10 }}><h2 style={{ fontSize: 16.5, fontWeight: 630, color: C.ink, margin: 0 }}>{title}</h2>{action}</div>}
     {children}
   </section>
 );
@@ -106,9 +127,9 @@ function FirstTime() {
   return (
     <Card style={{ textAlign: "center", padding: "44px 20px" }}>
       <Building2 size={32} color={C.violet} style={{ margin: "0 auto 12px" }} />
-      <h2 style={{ fontSize: 19, fontWeight: 900, color: C.ink, margin: 0 }}>첫 공간을 등록해 보세요</h2>
+      <h2 style={{ fontSize: 19, fontWeight: 630, color: C.ink, margin: 0 }}>첫 공간을 등록해 보세요</h2>
       <p style={{ fontSize: 14.5, color: C.sub, lineHeight: 1.7, margin: "8px 0 18px" }}>기본 정보, 요금, 사진만 넣으면 바로 사이트에 올라가요.<br />등록과 기본 노출은 무료이고, 심사를 기다리지 않아도 됩니다.</p>
-      <Link to="/host/apply" className="pv-btn pv-primary" style={{ padding: "14px 26px", borderRadius: 13, fontSize: 15.5 }}>공간 등록 시작하기 <ArrowRight size={16} /></Link>
+      <Link to="/host/apply" className="pv-btn pv-primary" style={{ padding: "14px 26px", borderRadius: 8, fontSize: 15.5 }}>공간 등록 시작하기 <ArrowRight size={16} /></Link>
     </Card>
   );
 }
@@ -139,7 +160,7 @@ function HomeTab({ r, load, notify, go }) {
           <Card title="할 일">
             {todo.slice(0, 6).map(([name, text, cta, on, hot], i) => (
               <div key={i} className="flex items-center justify-between gap-3" style={{ padding: "11px 0", borderTop: i ? `1px solid ${C.line}` : "none" }}>
-                <div style={{ minWidth: 0 }}><div className="pv-clamp1" style={{ fontWeight: 800, fontSize: 14.5, color: C.ink }}>{name}</div><div style={{ fontSize: 13, color: hot ? C.coral : C.sub, fontWeight: hot ? 700 : 500, marginTop: 2 }}>{text}</div></div>
+                <div style={{ minWidth: 0 }}><div className="pv-clamp1" style={{ fontWeight: 600, fontSize: 14.5, color: C.ink }}>{name}</div><div style={{ fontSize: 13, color: hot ? C.coral : C.sub, fontWeight: hot ? 700 : 500, marginTop: 2 }}>{text}</div></div>
                 <button className={`pv-btn ${hot ? "pv-primary" : "pv-ghost"}`} style={{ ...btn, flexShrink: 0 }} onClick={on}>{cta}</button>
               </div>
             ))}
@@ -147,7 +168,7 @@ function HomeTab({ r, load, notify, go }) {
         )}
         {review.length > 0 && (
           <Card title="확인 중인 공간">
-            {review.map((s) => <div key={s.id} className="flex items-center justify-between gap-3" style={{ padding: "8px 0" }}><span style={{ fontWeight: 800, fontSize: 14.5, color: C.ink }}>{s.data.name}</span><SpaceBadge s={s.status} /></div>)}
+            {review.map((s) => <div key={s.id} className="flex items-center justify-between gap-3" style={{ padding: "8px 0" }}><span style={{ fontWeight: 600, fontSize: 14.5, color: C.ink }}>{s.data.name}</span><SpaceBadge s={s.status} /></div>)}
             <div style={{ fontSize: 13, color: C.sub, lineHeight: 1.6, marginTop: 4 }}>이미 프빗에 있던 공간이라 본인 공간이 맞는지 확인하고 있어요. 영업일 기준 1~2일 안에 알려드려요.</div>
           </Card>
         )}
@@ -190,18 +211,18 @@ function SpacesTab({ r, load, notify }) {
         return (
           <Card key={s.id} style={{ padding: 0, overflow: "hidden" }}>
             <div className="flex gap-3" style={{ padding: 16 }}>
-              <div style={{ width: 104, height: 84, borderRadius: 12, overflow: "hidden", background: C.bg, flexShrink: 0, display: "grid", placeItems: "center" }}>
+              <div style={{ width: 104, height: 84, borderRadius: 8, overflow: "hidden", background: C.bg, flexShrink: 0, display: "grid", placeItems: "center" }}>
                 {s.photos[0] ? <img src={photoUrl(s.photos[0], true)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <ImageIcon size={22} color="#B8BDCE" />}
               </div>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <SpaceBadge s={live && !s.open ? "paused" : s.status} />
-                <div className="pv-clamp1" style={{ fontWeight: 900, fontSize: 16.5, color: C.ink, marginTop: 5 }}>{d.name || "이름 없는 공간"}</div>
+                <div className="pv-clamp1" style={{ fontWeight: 630, fontSize: 16.5, color: C.ink, marginTop: 5 }}>{d.name || "이름 없는 공간"}</div>
                 <div className="pv-clamp1" style={{ fontSize: 13, color: C.sub, marginTop: 2 }}>{[d.c3, [d.sido, d.sigungu].filter(Boolean).join(" ")].filter(Boolean).join(" · ") || "작성 중인 신청서"}</div>
-                {d.weekday && <div className="pv-clamp1" style={{ fontSize: 13, color: C.text, fontWeight: 700, marginTop: 2 }}>{priceText(d)} · {capText(d)}</div>}
+                {d.weekday && <div className="pv-clamp1" style={{ fontSize: 13, color: C.text, fontWeight: 555, marginTop: 2 }}>{priceText(d)} · {capText(d)}</div>}
               </div>
             </div>
             {s.note && (s.status === "fix" || s.status === "rejected" || live || s.status === "paused") && (
-              <div style={{ margin: "0 16px 14px", background: "#FFF4F6", borderRadius: 12, padding: "11px 13px", fontSize: 13.5, color: C.text, lineHeight: 1.6 }}><b style={{ color: C.coral }}>{s.status === "fix" ? "보완 요청" : "안내"}</b><div style={{ whiteSpace: "pre-wrap" }}>{s.note}</div></div>
+              <div style={{ margin: "0 16px 14px", background: "#FFF4F6", borderRadius: 8, padding: "11px 13px", fontSize: 13.5, color: C.text, lineHeight: 1.6 }}><b style={{ color: C.coral }}>{s.status === "fix" ? "보완 요청" : "안내"}</b><div style={{ whiteSpace: "pre-wrap" }}>{s.note}</div></div>
             )}
             {live && (
               <div style={{ margin: "0 16px 12px", fontSize: 13, color: C.sub, lineHeight: 1.55 }}>
@@ -209,8 +230,8 @@ function SpacesTab({ r, load, notify }) {
               </div>
             )}
             {live && s.open && (
-              <details style={{ margin: "0 16px 14px", border: `1px solid ${C.line}`, borderRadius: 12, padding: "0 13px" }}>
-                <summary style={{ cursor: "pointer", fontSize: 13.5, fontWeight: 800, color: C.violet, padding: "11px 0" }}>우리 공간이 보이는 곳 · 주소 복사</summary>
+              <details style={{ margin: "0 16px 14px", border: `1px solid ${C.line}`, borderRadius: 8, padding: "0 13px" }}>
+                <summary style={{ cursor: "pointer", fontSize: 13.5, fontWeight: 600, color: C.violet, padding: "11px 0" }}>우리 공간이 보이는 곳 · 주소 복사</summary>
                 <ExposureLinks pid={s.publicId} d={d} notify={notify} />
               </details>
             )}
@@ -228,7 +249,7 @@ function SpacesTab({ r, load, notify }) {
           </Card>
         );
       })}
-      <Link to="/host/apply" query={{ new: 1 }} className="pv-btn pv-ghost" style={{ padding: 18, borderRadius: 18, fontSize: 14.5, borderStyle: "dashed" }}><Plus size={16} /> 다른 지점·공간 등록</Link>
+      <Link to="/host/apply" query={{ new: 1 }} className="pv-btn pv-ghost" style={{ padding: 18, borderRadius: 10, fontSize: 14.5, borderStyle: "dashed" }}><Plus size={16} /> 다른 지점·공간 등록</Link>
     </div>
   );
 }
@@ -244,12 +265,12 @@ function BookingRow({ b, load, notify, r }) {
     <div style={{ padding: "14px 0", borderTop: `1px solid ${C.line}` }}>
       <div className="flex items-start justify-between gap-3">
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontWeight: 900, fontSize: 15.5, color: C.ink }}>{dayText(b.date)} {b.start} <span style={{ fontWeight: 700, color: C.text }}>· {b.hours}시간 · {b.people}명</span></div>
+          <div style={{ fontWeight: 630, fontSize: 15.5, color: C.ink }}>{dayText(b.date)} {b.start} <span style={{ fontWeight: 555, color: C.text }}>· {b.hours}시간 · {b.people}명</span></div>
           <div style={{ fontSize: 13.5, color: C.sub, marginTop: 3, lineHeight: 1.55 }}>{b.name} · {b.phone}{b.purpose ? ` · ${b.purpose}` : ""}<br />{b.space_name} · {ago(b.created)}</div>
         </div>
         <BookingBadge s={b.status} />
       </div>
-      {b.memo && <div style={{ background: C.bg, borderRadius: 11, padding: "9px 12px", fontSize: 13.5, color: C.text, marginTop: 9, lineHeight: 1.55, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{b.memo}</div>}
+      {b.memo && <div style={{ background: C.bg, borderRadius: 8, padding: "9px 12px", fontSize: 13.5, color: C.text, marginTop: 9, lineHeight: 1.55, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{b.memo}</div>}
       <div className="flex flex-wrap gap-2" style={{ marginTop: 11 }}>
         {b.status === "req" && <><button className="pv-btn pv-primary" style={btn} onClick={() => setAct("ok")}><CheckCircle2 size={14} /> 확정하기</button><button className="pv-btn pv-ghost" style={btn} onClick={() => setAct("cancel")}><XCircle size={14} /> 거절</button></>}
         {b.status === "ok" && b.date <= r.today && <button className="pv-btn pv-primary" style={btn} onClick={async () => { const x = await hostApi.booking(b.id, "done"); notify(x.ok ? "이용 완료로 바꿨어요" : x.error); load(); }}><CheckCircle2 size={14} /> 이용 완료</button>}
@@ -282,20 +303,20 @@ function Answer({ b, ok, close, load, notify }) {
     <Modal open onClose={end} title={done ? "고객에게 알려주세요" : ok ? "예약 확정" : "예약 거절"} width={480}>
       {!done ? (
         <>
-          <div style={{ background: C.bg, borderRadius: 12, padding: "11px 14px", fontSize: 14, color: C.text, lineHeight: 1.6, marginBottom: 14 }}><b>{dayText(b.date)} {b.start}</b> · {b.hours}시간 · {b.people}명<br />{b.name} · {b.phone}</div>
+          <div style={{ background: C.bg, borderRadius: 8, padding: "11px 14px", fontSize: 14, color: C.text, lineHeight: 1.6, marginBottom: 14 }}><b>{dayText(b.date)} {b.start}</b> · {b.hours}시간 · {b.people}명<br />{b.name} · {b.phone}</div>
           <F id="ans" label={ok ? "고객에게 전할 말" : "거절 이유"} opt hint={ok ? "입금 계좌, 금액, 입장 방법을 적어두면 다음 예약에도 그대로 불러와요" : "예: 이미 예약된 시간이에요. 다른 시간은 가능합니다."}>
             <textarea id="ans" className="pv-textarea" rows={4} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
           </F>
-          <button className="pv-btn pv-primary w-full" disabled={busy} style={{ padding: 14, borderRadius: 13, fontSize: 15, marginTop: 14 }} onClick={save}>{busy ? "처리 중…" : ok ? "확정하기" : "거절하기"}</button>
+          <button className="pv-btn pv-primary w-full" disabled={busy} style={{ padding: 14, borderRadius: 8, fontSize: 15, marginTop: 14 }} onClick={save}>{busy ? "처리 중…" : ok ? "확정하기" : "거절하기"}</button>
         </>
       ) : (
         <>
           <p style={{ fontSize: 14, color: C.sub, lineHeight: 1.6, margin: "0 0 10px" }}>{ok ? "예약이 확정됐어요." : "거절 처리했어요."} 아래 문자를 고객에게 보내면 끝나요.</p>
-          <div style={{ background: C.bg, borderRadius: 13, padding: 14, fontSize: 14, lineHeight: 1.65, color: C.text, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{text}</div>
+          <div style={{ background: C.bg, borderRadius: 8, padding: 14, fontSize: 14, lineHeight: 1.65, color: C.text, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{text}</div>
           <div className="grid grid-cols-2 gap-2" style={{ marginTop: 12 }}>
-            {isPhoneDevice() && <a href={smsUrl(b.phone, text)} className="pv-btn pv-primary col-span-2" style={{ padding: 14, borderRadius: 13, fontSize: 15 }}><MessageSquare size={16} /> 문자 보내기</a>}
-            <button className={`pv-btn ${isPhoneDevice() ? "pv-ghost" : "pv-primary"}`} style={{ padding: 13, borderRadius: 13, fontSize: 14 }} onClick={copy}><Copy size={15} /> 문구 복사</button>
-            <button className="pv-btn pv-ghost" style={{ padding: 13, borderRadius: 13, fontSize: 14 }} onClick={end}>닫기</button>
+            {isPhoneDevice() && <a href={smsUrl(b.phone, text)} className="pv-btn pv-primary col-span-2" style={{ padding: 14, borderRadius: 8, fontSize: 15 }}><MessageSquare size={16} /> 문자 보내기</a>}
+            <button className={`pv-btn ${isPhoneDevice() ? "pv-ghost" : "pv-primary"}`} style={{ padding: 13, borderRadius: 8, fontSize: 14 }} onClick={copy}><Copy size={15} /> 문구 복사</button>
+            <button className="pv-btn pv-ghost" style={{ padding: 13, borderRadius: 8, fontSize: 14 }} onClick={end}>닫기</button>
           </div>
         </>
       )}
@@ -357,14 +378,14 @@ function DealsTab({ r, load, notify }) {
           <F id="dsale" label="할인가(원)" error={err.sale} hint={rate ? `${rate}% 할인` : ""}><input id="dsale" inputMode="numeric" className="pv-input" value={f.sale && Number(f.sale).toLocaleString()} onChange={won("sale")} placeholder="39,000" /></F>
           <F id="dcond" label="이용 조건" opt full><input id="dcond" className="pv-input" maxLength={120} placeholder="예: 평일 10~17시, 2시간 기준" value={f.cond} onChange={set("cond")} /></F>
         </div>
-        <button className="pv-btn pv-primary w-full" disabled={busy} style={{ padding: 14, borderRadius: 13, fontSize: 15, marginTop: 16 }} onClick={send}><Flame size={16} /> {busy ? "보내는 중…" : "핫딜 신청"}</button>
+        <button className="pv-btn pv-primary w-full" disabled={busy} style={{ padding: 14, borderRadius: 8, fontSize: 15, marginTop: 16 }} onClick={send}><Flame size={16} /> {busy ? "보내는 중…" : "핫딜 신청"}</button>
       </Card>
       <Card title="내 핫딜">
         {r.deals.length ? r.deals.map((d, i) => {
           const [label, cls] = DEAL[d.status === "live" && d.date_to < r.today ? "ended" : d.status];
           return (
             <div key={d.id} className="flex items-start justify-between gap-3" style={{ padding: "12px 0", borderTop: i ? `1px solid ${C.line}` : "none" }}>
-              <div style={{ minWidth: 0 }}><div style={{ fontWeight: 800, fontSize: 14.5, color: C.ink }}>{d.title}</div><div style={{ fontSize: 13, color: C.sub, marginTop: 3, lineHeight: 1.55 }}>{name(d.space_id)}<br />{d.date_from} ~ {d.date_to}<br /><s>{wonText(d.original)}</s> → <b style={{ color: C.coral }}>{wonText(d.sale)}</b></div>{d.note && <div style={{ fontSize: 13, color: C.coral, marginTop: 3 }}>{d.note}</div>}</div>
+              <div style={{ minWidth: 0 }}><div style={{ fontWeight: 600, fontSize: 14.5, color: C.ink }}>{d.title}</div><div style={{ fontSize: 13, color: C.sub, marginTop: 3, lineHeight: 1.55 }}>{name(d.space_id)}<br />{d.date_from} ~ {d.date_to}<br /><s>{wonText(d.original)}</s> → <b style={{ color: C.coral }}>{wonText(d.sale)}</b></div>{d.note && <div style={{ fontSize: 13, color: C.coral, marginTop: 3 }}>{d.note}</div>}</div>
               <div style={{ textAlign: "right", flexShrink: 0 }}><span className={`pv-status ${cls}`}>{label}</span>{["review", "live"].includes(d.status) && d.date_to >= r.today && <div><button className="pv-link" style={{ fontSize: 12.5, color: C.sub, marginTop: 8 }} onClick={async () => { const x = await hostApi.dealEnd(d.id); notify(x.ok ? "핫딜을 내렸어요" : x.error); load(); }}>내리기</button></div>}</div>
             </div>
           );
@@ -390,7 +411,7 @@ function ReviewsTab({ r, load, notify }) {
           <div style={{ fontSize: 13, color: C.sub }}><b style={{ color: "#B57E00" }}>★ {x.rating}</b> · {x.nickname || "탈퇴한 회원"} · {name(x.space_id)} · {ago(x.created)}</div>
           <div style={{ fontSize: 14.5, color: C.text, lineHeight: 1.7, marginTop: 6, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{x.body}</div>
           {edit[x.id] === undefined ? (x.reply
-            ? <div style={{ background: C.violetSoft, borderRadius: 12, padding: "10px 13px", marginTop: 9, fontSize: 14, lineHeight: 1.6 }}><b style={{ color: C.violet }}>내 답글</b> <button className="pv-link" style={{ fontSize: 12.5, marginLeft: 6 }} onClick={() => setEdit({ ...edit, [x.id]: x.reply })}>고치기</button><div style={{ whiteSpace: "pre-wrap" }}>{x.reply}</div></div>
+            ? <div style={{ background: C.violetSoft, borderRadius: 8, padding: "10px 13px", marginTop: 9, fontSize: 14, lineHeight: 1.6 }}><b style={{ color: C.violet }}>내 답글</b> <button className="pv-link" style={{ fontSize: 12.5, marginLeft: 6 }} onClick={() => setEdit({ ...edit, [x.id]: x.reply })}>고치기</button><div style={{ whiteSpace: "pre-wrap" }}>{x.reply}</div></div>
             : <button className="pv-btn pv-ghost" style={{ ...btn, marginTop: 10 }} onClick={() => setEdit({ ...edit, [x.id]: "" })}><MessageSquare size={14} /> 답글 쓰기</button>)
             : <div style={{ marginTop: 9 }}><textarea className="pv-textarea" rows={3} maxLength={500} aria-label="답글" autoFocus value={edit[x.id]} onChange={(e) => setEdit({ ...edit, [x.id]: e.target.value })} /><div className="flex gap-2" style={{ marginTop: 6 }}><button className="pv-btn pv-primary" style={btn} disabled={!edit[x.id].trim()} onClick={() => send(x.id)}>저장</button><button className="pv-btn pv-ghost" style={btn} onClick={() => setEdit({ ...edit, [x.id]: undefined })}>취소</button></div></div>}
         </div>
@@ -407,7 +428,7 @@ function SettingsTab({ r, member, notify }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 640 }}>
       <Card title="계정">
-        <div style={{ fontSize: 14.5, color: C.ink, fontWeight: 700 }}>{member.email}</div>
+        <div style={{ fontSize: 14.5, color: C.ink, fontWeight: 555 }}>{member.email}</div>
         <div style={{ fontSize: 13, color: C.sub, marginTop: 4 }}>닉네임 변경과 회원 탈퇴는 마이페이지에서 할 수 있어요. 탈퇴하면 등록한 공간과 사진도 함께 삭제됩니다.</div>
         <div className="flex gap-2 flex-wrap" style={{ marginTop: 13 }}><Link to="/mypage" className="pv-btn pv-ghost" style={btn}>마이페이지</Link><button className="pv-btn pv-ghost" style={btn} onClick={logout}><LogOut size={14} /> 로그아웃</button></div>
       </Card>

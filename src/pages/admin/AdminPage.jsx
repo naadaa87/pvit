@@ -39,10 +39,10 @@ export const PRESETS = [
 
 function Setup({ icon: Icon, title, children }) {
   return (
-    <div style={{ maxWidth: 620, margin: "60px auto", background: "#fff", border: `1px solid ${C.line}`, borderRadius: 22, padding: "30px 28px" }}>
+    <div style={{ maxWidth: 620, margin: "60px auto", background: "#fff", border: `1px solid ${C.line}`, borderRadius: 10, padding: "30px 28px" }}>
       <div className="flex items-center gap-3" style={{ marginBottom: 14 }}>
-        <span style={{ width: 46, height: 46, borderRadius: 14, display: "grid", placeItems: "center", background: C.violetSoft }}><Icon size={22} color={C.violet} /></span>
-        <h1 style={{ fontSize: 21, fontWeight: 900, color: C.ink, margin: 0 }}>{title}</h1>
+        <span style={{ width: 46, height: 46, borderRadius: 10, display: "grid", placeItems: "center", background: C.violetSoft }}><Icon size={22} color={C.violet} /></span>
+        <h1 style={{ fontSize: 21, fontWeight: 650, color: C.ink, margin: 0 }}>{title}</h1>
       </div>
       <div className="pv-prose" style={{ fontSize: 14.5 }}>{children}</div>
       <div style={{ marginTop: 16 }}><Link to="/" className="pv-link" style={{ fontSize: 13.5 }}>← 사이트로 돌아가기</Link></div>
@@ -64,14 +64,14 @@ function Login({ onDone }) {
     onDone();
   };
   return (
-    <form onSubmit={submit} style={{ maxWidth: 400, margin: "90px auto", background: "#fff", border: `1px solid ${C.line}`, borderRadius: 22, padding: "32px 28px" }}>
+    <form onSubmit={submit} style={{ maxWidth: 400, margin: "90px auto", background: "#fff", border: `1px solid ${C.line}`, borderRadius: 10, padding: "32px 28px" }}>
       <div className="flex justify-center" style={{ marginBottom: 16 }}><Logo /></div>
-      <h1 style={{ fontSize: 20, fontWeight: 900, color: C.ink, margin: 0, textAlign: "center" }}>관리자 로그인</h1>
+      <h1 style={{ fontSize: 20, fontWeight: 650, color: C.ink, margin: 0, textAlign: "center" }}>관리자 로그인</h1>
       <p style={{ fontSize: 13.5, color: C.sub, textAlign: "center", marginTop: 6 }}>KPI·회원·접수 내역은 관리자만 볼 수 있어요</p>
-      <label style={{ display: "block", fontWeight: 800, fontSize: 13.5, color: C.ink, margin: "18px 0 7px" }}>관리자 비밀번호</label>
+      <label style={{ display: "block", fontWeight: 595, fontSize: 13.5, color: C.ink, margin: "18px 0 7px" }}>관리자 비밀번호</label>
       <input className="pv-input" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />
-      {err && <div role="alert" style={{ fontSize: 13, color: C.coral, fontWeight: 700, marginTop: 8 }}>{err}</div>}
-      <button className="pv-btn pv-primary w-full" disabled={busy || !pw} style={{ padding: 13, borderRadius: 12, fontSize: 15, marginTop: 14 }}><Lock size={15} /> {busy ? "확인 중…" : "들어가기"}</button>
+      {err && <div role="alert" style={{ fontSize: 13, color: C.coral, fontWeight: 540, marginTop: 8 }}>{err}</div>}
+      <button className="pv-btn pv-primary w-full" disabled={busy || !pw} style={{ padding: 13, borderRadius: 7, fontSize: 15, marginTop: 14 }}><Lock size={15} /> {busy ? "확인 중…" : "들어가기"}</button>
     </form>
   );
 }
@@ -125,12 +125,12 @@ export function AdminPage() {
   const Section = { dashboard: DashboardTab, hosts: HostsTab, live: LiveTab, traffic: TrafficTab, spaces: SpacesTab, content: ContentTab, members: MembersTab, engagement: EngagementTab, community: CommunityAdminTab, submissions: SubmissionsTab, kpi: KpiTab }[tab];
 
   return (
-    <div className="lg:flex" style={{ minHeight: "100vh" }}>
+    <div className="lg:flex pv-backoffice" style={{ minHeight: "100vh" }}>
       {/* 왼쪽 메뉴 */}
       <aside className="lg:w-60 lg:flex-shrink-0" style={{ background: "#fff", borderRight: `1px solid ${C.line}` }}>
-        <div className="lg:sticky lg:top-0" style={{ padding: "18px 14px" }}>
+        <div className="lg:sticky lg:top-0" style={{ padding: "23px 16px", maxHeight: "100dvh", overflowY: "auto" }}>
           <div className="flex items-center justify-between lg:block">
-            <div className="flex items-center gap-2"><Logo size={19} /><span style={{ fontSize: 11.5, fontWeight: 900, color: C.violet, background: C.violetSoft, padding: "3px 8px", borderRadius: 999 }}>ADMIN</span></div>
+            <div className="flex items-center gap-2"><Logo size={19} /><span style={{ fontSize: 11.5, fontWeight: 650, color: C.violet, background: C.violetSoft, padding: "3px 8px", borderRadius: 999 }}>ADMIN</span></div>
             <div className="flex gap-1 lg:hidden">
               <a href="/" target="_blank" rel="noreferrer" className="pv-btn pv-ghost" style={{ padding: "7px 10px", borderRadius: 9, fontSize: 12 }}><ExternalLink size={13} /></a>
               <button className="pv-btn pv-ghost" style={{ padding: "7px 10px", borderRadius: 9, fontSize: 12 }} onClick={logout} aria-label="로그아웃"><LogOut size={13} /></button>
@@ -138,9 +138,9 @@ export function AdminPage() {
           </div>
           <nav className="flex lg:flex-col gap-1" style={{ marginTop: 16, overflowX: "auto", paddingBottom: 4 }} aria-label="관리자 메뉴">
             {TABS.map(([id, label, I]) => (
-              <button key={id} onClick={() => go({ tab: id, page: undefined })} className="pv-btn" style={{ justifyContent: "flex-start", flexShrink: 0, background: tab === id ? C.ink : "transparent", color: tab === id ? "#fff" : C.text, padding: "10px 12px", borderRadius: 11, fontSize: 13.5 }}>
+              <button key={id} onClick={() => go({ tab: id, page: undefined })} className="pv-btn" style={{ justifyContent: "flex-start", flexShrink: 0, background: tab === id ? "#5542dc" : "transparent", color: tab === id ? "#fff" : C.text, padding: "10px 12px", borderRadius: 7, fontSize: 13.5 }}>
                 <I size={16} /> {label}
-                {count[id] > 0 && <span style={{ marginLeft: "auto", background: C.coral, color: "#fff", fontSize: 11, fontWeight: 900, padding: "1px 7px", borderRadius: 999 }}>{count[id]}</span>}
+                {count[id] > 0 && <span style={{ marginLeft: "auto", background: C.coral, color: "#fff", fontSize: 11, fontWeight: 650, padding: "1px 7px", borderRadius: 999 }}>{count[id]}</span>}
               </button>
             ))}
           </nav>
@@ -153,7 +153,7 @@ export function AdminPage() {
       </aside>
 
       <main style={{ flex: 1, minWidth: 0, padding: "20px clamp(14px, 3vw, 30px) 60px" }}>
-        <h1 style={{ fontSize: 22, fontWeight: 900, color: C.ink, margin: "0 0 12px" }}>{TABS.find((t) => t[0] === tab)[1]}</h1>
+        <h1 style={{ fontSize: 26, letterSpacing: "-.03em", fontWeight: 655, color: C.ink, margin: "6px 0 20px" }}>{TABS.find((t) => t[0] === tab)[1]}</h1>
         {/* 필터는 한 줄, 아래 모든 수치에 같이 적용 */}
         {!["kpi", "community", "hosts", "submissions"].includes(tab) && (
           <div className="flex items-center gap-2 flex-wrap" style={{ marginBottom: 16 }}>

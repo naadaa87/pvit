@@ -1,6 +1,5 @@
 import React from "react";
-import { BookOpen, ArrowRight } from "lucide-react";
-import { C } from "../styles/tokens.js";
+import { ArrowRight } from "lucide-react";
 import { Link } from "../lib/router.jsx";
 import { useSEO, ld } from "../lib/seo.jsx";
 import { Container, Breadcrumb } from "../components/ui.jsx";
@@ -14,36 +13,39 @@ export function HostGuidePage() {
     jsonLd: [ld.breadcrumb([{ name: "홈", path: "/" }, { name: "호스트 입점", path: "/host" }, { name: "운영 가이드", path: "/host/guide" }])],
   });
   return (
-    <Container className="py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        <aside className="hidden lg:block">
-          <div style={{ position: "sticky", top: 84, background: "#fff", border: `1px solid ${C.line}`, borderRadius: 16, padding: 16 }}>
-            <div style={{ fontWeight: 900, fontSize: 13, color: C.violet, marginBottom: 8 }}>목차</div>
-            {HOST_GUIDE_SECTIONS.map((s) => (
-              <a key={s.id} href={`#${s.id}`} style={{ display: "block", fontSize: 13.5, fontWeight: 700, color: C.text, textDecoration: "none", padding: "6px 0", borderBottom: `1px solid ${C.line}` }}>{s.title}</a>
-            ))}
-            <Link to="/host/center" className="pv-btn pv-primary w-full" style={{ padding: 11, borderRadius: 11, fontSize: 13.5, marginTop: 12 }}>호스트 센터 <ArrowRight size={14} /></Link>
-          </div>
+    <Container className="pv-host-guide">
+      <Breadcrumb items={[{ name: "홈", to: "/" }, { name: "호스트 입점", to: "/host" }, { name: "운영 가이드" }]} />
+      <div className="pv-host-guide-cover">
+        <div>
+          <div className="pv-host-kicker">HOST GUIDE</div>
+          <h1>호스트 운영 가이드</h1>
+          <p>처음 올리는 공간 사진부터 예약 응대와 정산까지,<br />운영에 필요한 내용을 순서대로 확인하세요.</p>
+        </div>
+        <img src="/pvit/editorial6.webp" alt="" />
+      </div>
+      <div className="pv-host-guide-body">
+        <aside>
+          <nav aria-label="호스트 운영 가이드 목차">
+            <h2>목차</h2>
+            {HOST_GUIDE_SECTIONS.map((s) => <a key={s.id} href={`#${s.id}`}>{s.title}</a>)}
+          </nav>
+          <Link to="/host/center" className="pv-link">호스트 센터 <ArrowRight size={15} /></Link>
         </aside>
-        <div className="lg:col-span-3" style={{ maxWidth: 780 }}>
-          <Breadcrumb items={[{ name: "홈", to: "/" }, { name: "호스트 입점", to: "/host" }, { name: "운영 가이드" }]} />
-          <div className="flex items-center gap-2" style={{ color: C.violet, fontWeight: 800, fontSize: 13, letterSpacing: ".06em" }}><BookOpen size={15} /> HOST GUIDE</div>
-          <h1 style={{ fontSize: "clamp(24px, 4vw, 34px)", fontWeight: 900, color: C.ink, margin: "8px 0 10px", letterSpacing: "-0.02em" }}>호스트 운영 가이드</h1>
-          <p style={{ fontSize: 15, color: C.sub, lineHeight: 1.7 }}>
-            입점 후 문의와 예약을 늘리는 데 실제로 효과가 있었던 것들만 정리했습니다. 한 번에 다 하지 않아도 됩니다. 사진 → 요금표 → 응대 순서로 하나씩 채워가세요.
-          </p>
+        <article>
           {HOST_GUIDE_SECTIONS.map((s) => (
-            <section key={s.id} id={s.id} style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18, padding: "clamp(18px, 3vw, 26px)", marginTop: 18, scrollMarginTop: 90 }}>
-              <h2 style={{ fontSize: 19, fontWeight: 900, color: C.ink, margin: "0 0 10px" }}>{s.title}</h2>
-              <div className="pv-prose" style={{ fontSize: 14.5 }} dangerouslySetInnerHTML={{ __html: s.body }} />
+            <section key={s.id} id={s.id}>
+              <h2>{s.title}</h2>
+              <div className="pv-prose" dangerouslySetInnerHTML={{ __html: s.body }} />
             </section>
           ))}
-          <div style={{ background: `linear-gradient(120deg, ${C.ink} 30%, #1E1440)`, borderRadius: 20, padding: 24, marginTop: 24, color: "#fff" }}>
-            <div style={{ fontWeight: 900, fontSize: 18 }}>아직 입점 전이라면</div>
-            <div style={{ fontSize: 14, color: C.subDark, marginTop: 6 }}>신청 10분, 검수 2~3일. 입점과 기본 노출은 무료입니다.</div>
-            <Link to="/host/apply" className="pv-btn pv-primary" style={{ padding: "12px 22px", borderRadius: 12, fontSize: 14.5, marginTop: 14 }}>공간 등록 신청 <ArrowRight size={15} /></Link>
+          <div className="pv-host-guide-cta">
+            <div>
+              <h2>처음 공간을 등록하시나요?</h2>
+              <p>신규 공간은 등록 즉시 노출되며 기본 입점은 무료입니다.</p>
+            </div>
+            <Link to="/host/apply" className="pv-btn pv-primary">공간 등록 신청 <ArrowRight size={15} /></Link>
           </div>
-        </div>
+        </article>
       </div>
     </Container>
   );

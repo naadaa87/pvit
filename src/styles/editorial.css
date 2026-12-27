@@ -1,0 +1,343 @@
+/* 공간 가이드, 커뮤니티, 지역과 유형별 탐색 */
+.ed-index, .ed-article, .ed-reference, .ed-intro {
+  padding-block: clamp(24px, 3vw, 42px) clamp(46px, 6vw, 84px);
+  color: var(--pv-ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.ed-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 20px;
+}
+.ed-heading h1, .ed-article h1, .ed-intro h1, .ed-reference h1 {
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  font-weight: 630;
+  letter-spacing: -.04em;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+.ed-heading p, .ed-deck, .ed-post p, .ed-board aside p, .ed-cta p, .ed-copy p {
+  color: var(--pv-sub);
+  letter-spacing: -.018em;
+  font-size: .98rem;
+  line-height: 1.65;
+}
+.ed-heading p {grid-column: 1 / -1}
+.ed-heading .pv-btn {grid-area: 1 / 2; padding: 12px 20px}
+.ed-tabs {
+  display: flex;
+  gap: clamp(20px, 2.1vw, 32px);
+  margin: 22px 0 32px;
+  box-shadow: inset 0 -1px var(--pv-line);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d7d7dd transparent;
+}
+.ed-tabs button, .ed-toolbar button {
+  color: var(--pv-sub);
+  font-size: .96rem;
+  letter-spacing: -.02em;
+  font-weight: 500;
+  min-height: 44px;
+  flex: none;
+}
+.ed-tabs button {padding: 14px 0; border-bottom: 2px solid transparent}
+.ed-tabs button[aria-pressed="true"] {color: #5542dc; border-color: var(--pv-violet); font-weight: 620}
+.ed-tabs button:focus-visible {outline-offset: -2px}
+.ed-tabs button:hover, .ed-toolbar button:hover {color: #5542dc}
+
+/* 가이드 표지와 원고 */
+.ed-grid {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 24px}
+.ed-tile, .ed-post, .ed-row {display: block; text-decoration: none; min-width: 0}
+.ed-art {aspect-ratio: 1.66; overflow: hidden; border-radius: 10px; background: #f6f6f8}
+.ed-art img:not(.pv-line-art) {width: 100%; height: 100%; object-fit: cover}
+.ed-copy {padding-top: 18px}
+.ed-meta, .ed-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  font-size: .83rem;
+  color: var(--pv-sub);
+}
+.ed-label {color: #5542dc; font-size: .85rem; font-weight: 610}
+.ed-copy h2, .ed-post h2, .ed-row h3, .ed-cta h2, .ed-board aside h2, .ed-related > h2 {
+  font-weight: 620;
+  font-size: 1.23rem;
+  line-height: 1.45;
+  letter-spacing: -.027em;
+  color: var(--pv-ink);
+}
+.ed-copy h2, .ed-post h2 {margin-top: 8px}
+.ed-copy p, .ed-post p, .ed-board aside p, .ed-cta p {font-size: .93rem; margin-top: 7px}
+.ed-lead {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 54% 1fr;
+  align-items: center;
+  gap: clamp(28px, 4vw, 68px);
+  border-bottom: 1px solid var(--pv-line);
+  padding-bottom: 42px;
+}
+.ed-lead .ed-art {aspect-ratio: 1.94}
+.ed-lead .ed-copy {padding: 0 4% 0 0}
+.ed-lead h2 {font-size: clamp(1.42rem, 2.25vw, 2rem); letter-spacing: -.04em; line-height: 1.36; text-wrap: balance; margin: 14px 0}
+.ed-lead p {font-size: 1rem}
+.ed-read {display: inline-flex; align-items: center; gap: 12px; margin-top: 24px; font-size: .93rem; font-weight: 580}
+.ed-tile:hover h2, .ed-post:hover h2, .ed-row:hover h3 {color: #5542dc}
+@media (prefers-reduced-motion: no-preference) and (hover:hover) {
+  .ed-art img:not(.pv-line-art) {transition: transform .55s ease}
+  .ed-tile:hover .ed-art img:not(.pv-line-art) {transform: scale(1.035)}
+}
+#pvit .ed-article {max-width: 842px}
+.ed-article nav + :is(.ed-meta, .ed-label) {margin-top: 32px; display: flex}
+.ed-article h1 {margin: 12px 0 18px; text-wrap: pretty}
+.ed-deck {font-size: 1.06rem; line-height: 1.74}
+.ed-cover {aspect-ratio: 2.08; width: 100%; object-fit: cover; border-radius: 10px; margin: 28px 0 32px}
+.ed-article .pv-prose, .ed-body {font-size: 1.055rem; line-height: 1.9; letter-spacing: -.016em; color: var(--pv-text)}
+.ed-body {white-space: pre-wrap}
+.ed-article .pv-prose p {line-height: 1.9; margin-bottom: 18px}
+.ed-article .pv-prose h2 {font-size: 1.5rem; margin: 40px 0 12px; letter-spacing: -.03em}
+.ed-article .pv-prose h3 {font-size: 1.15rem; margin: 28px 0 12px}
+.ed-article .pv-prose :is(h2, h3, strong, th, a) {font-weight: 640}
+.ed-article .pv-prose blockquote {background: #f7f7f9; border-left: 2px solid var(--pv-violet); color: var(--pv-text)}
+.ed-article .pv-prose li::marker, .ed-article .pv-prose a {color: #5542dc}
+.ed-article .pv-prose ol, .ed-reference ol {list-style: decimal}
+.ed-article .pv-prose ul {list-style: disc}
+.ed-article .pv-prose th {background: #f7f7f9}
+.ed-cta {
+  margin-top: 38px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 18px; padding: clamp(20px, 3vw, 32px); background: #f6f6f8; border-radius: 10px;
+}
+.ed-cta .pv-btn {padding: 12px 18px}
+.ed-related {margin-top: 44px}
+.ed-related > h2 {margin-bottom: 14px}
+.ed-row {display: flex; align-items: center; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--pv-line)}
+.ed-row img {width: 114px; aspect-ratio: 1.48; object-fit: cover; border-radius: 7px; flex: none}
+.ed-row h3 {font-size: 1.01rem; margin-top: 4px; font-weight: 550}
+.ed-row > svg {flex: none; margin-left: auto; color: var(--pv-sub)}
+
+/* 커뮤니티 */
+.ed-board {display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(296px, 1fr); gap: clamp(32px, 5vw, 76px)}
+.ed-board aside {border-left: 1px solid var(--pv-line); padding-left: clamp(24px, 3.2vw, 48px)}
+.ed-board aside p {font-size: .88rem; margin-bottom: 8px}
+.ed-board .ed-row {gap: 14px}
+.ed-board .ed-row img {width: 78px; aspect-ratio: 1.22}
+.ed-board .ed-row h3 {font-size: .92rem; font-weight: 540}
+.ed-board .ed-row .ed-label {font-size: .78rem}
+.ed-toolbar {display: flex; align-items: center; gap: 16px; margin-bottom: 12px}
+.ed-toolbar > button {font-size: .91rem}
+.ed-toolbar button[aria-pressed="true"] {color: var(--pv-ink); font-weight: 650}
+.ed-toolbar form {
+  display: flex; align-items: center; margin-left: auto; border-radius: 7px;
+  border: 1px solid var(--pv-line); width: min(248px, 58%); min-width: 0;
+}
+.ed-toolbar form:focus-within {border-color: var(--pv-violet)}
+.ed-toolbar input {min-width: 0; padding-left: 14px; outline: none; flex: 1; font-size: .91rem; background: transparent}
+.ed-toolbar form button {display: grid; place-items: center; width: 44px}
+.ed-board .pv-skel {margin-top: 14px}
+.ed-post {border-bottom: 1px solid var(--pv-line); padding: 24px 0}
+.ed-metrics {margin-top: 15px}
+.ed-metrics > span {display: inline-flex; align-items: center; gap: 4px}
+.ed-metrics > :first-child {margin-right: auto}
+.ed-comment {border-bottom: 1px solid var(--pv-line); padding: 16px 0}
+.ed-write {display: flex; flex-direction: column; gap: 14px; margin-top: 24px}
+.ed-write label {font-weight: 600; margin-top: 8px}
+.ed-write .pv-input {font-size: 1rem; padding: 14px 16px; border-radius: 8px}
+
+/* 카테고리와 지역 */
+.ed-intro {padding-bottom: 0}
+.ed-type, .ed-region {
+  display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(30px, 4vw, 68px);
+  align-items: center; margin: 24px 0;
+}
+.ed-type > div, .ed-region > div {min-width: 0}
+.ed-type > img {
+  width: 100%; aspect-ratio: 1.68; object-fit: cover;
+  border-radius: 10px; max-height: 328px;
+}
+.ed-type-meta {display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: .92rem; color: var(--pv-sub)}
+.ed-intro h1 {font-size: clamp(1.55rem, 2.55vw, 2.18rem)}
+.ed-intro h1 span {color: #5542dc; white-space: nowrap}
+.ed-type > div > p, .ed-region > div > p {
+  font-size: .96rem; line-height: 1.73;
+  color: var(--pv-text); margin-top: 12px; text-wrap: pretty;
+}
+.ed-region {grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start}
+.ed-region > div > .ed-tip {display: flex; gap: 6px; align-items: start; color: var(--pv-sub); font-size: .9rem}
+.ed-tip svg {margin-top: 4px; flex: none}
+.ed-summary {
+  background: #f7f7f9; border-radius: 10px; padding: clamp(20px, 2vw, 28px);
+  color: var(--pv-text); font-size: .94rem; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere;
+}
+.ed-summary p {margin-top: 6px}
+.ed-summary small {display: block; margin-top: 8px; color: var(--pv-sub); font-size: .79rem}
+.ed-type .ed-summary, .ed-reference .ed-summary {margin-top: 20px}
+.ed-regional-links {display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; padding-top: 22px; border-top: 1px solid var(--pv-line)}
+.ed-choices {display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #d7d7dd transparent; padding-bottom: 6px}
+.ed-choices .pv-chip {flex: none}
+.ed-districts {font-size: .88rem; color: var(--pv-sub); line-height: 2}
+.ed-districts strong {color: var(--pv-ink); font-weight: 610; margin-right: 8px}
+.ed-districts a {display: inline-block}
+.ed-districts a:hover {box-shadow: inset 0 -1px var(--pv-violet)}
+.ed-advice {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding-top: 36px}
+.ed-advice > div + div {border-left: 1px solid var(--pv-line); padding-left: 28px}
+.ed-advice h2 {font-size: 1.14rem; font-weight: 615; margin-bottom: 14px}
+.ed-faq {border-top: 1px solid var(--pv-ink)}
+.ed-faq > div {border-bottom: 1px solid var(--pv-line)}
+.ed-faq button {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; padding: 18px 0; text-align: left; font-weight: 550;
+}
+.ed-faq svg {flex: none; color: var(--pv-sub)}
+.ed-faq button[aria-expanded="true"] {color: #5542dc}
+.ed-faq .pv-up {max-width: 86ch; color: var(--pv-sub); padding: 0 0 22px; font-size: .95rem; line-height: 1.8}
+
+/* 공간 기준, 용어집, 데이터 리포트 */
+#pvit .ed-reference {max-width: 1064px}
+.ed-subhead {margin: 42px 0 14px; font-size: 1.38rem; line-height: 1.4; font-weight: 630; letter-spacing: -.025em}
+.ed-reference :is(h2, [id]) {scroll-margin-top: 108px}
+.ed-reference ol li {margin: 6px 0}
+.ed-reference ol li::marker {color: #5542dc}
+.ed-glossary {border-top: 1px solid var(--pv-ink); margin-top: 26px}
+.ed-glossary > div {display: grid; grid-template-columns: 25% 1fr; gap: 20px; padding: 24px 0; border-bottom: 1px solid var(--pv-line)}
+.ed-glossary dt {font-size: 1.12rem; font-weight: 620}
+.ed-glossary dd {font-size: .98rem; line-height: 1.75; color: var(--pv-text)}
+.ed-glossary dd .pv-link {display: block; width: fit-content; margin-top: 8px; font-size: .86rem; color: #5542dc; font-weight: 550}
+.ed-stats {display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 0; margin: 30px 0}
+.ed-stats > div {display: flex; flex-direction: column; align-items: center; border-left: 1px solid var(--pv-line)}
+.ed-stats > div:first-child {border: none}
+.ed-stats span {color: var(--pv-sub); font-size: .88rem}
+.ed-stats strong {font-size: clamp(1.65rem, 2.9vw, 2rem); font-weight: 580; color: #5542dc}
+.ed-reference {font-variant-numeric: tabular-nums}
+
+@media (max-width: 1000px) {
+  .ed-grid {grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px}
+  .ed-lead {grid-template-columns: 48% 1fr; padding-bottom: 30px}
+  .ed-lead .ed-art {aspect-ratio: 1.35}
+  .ed-lead p {font-size: .93rem}
+  .ed-read {margin-top: 14px}
+  .ed-region, .ed-type {gap: 24px}
+  .ed-type > img {aspect-ratio: 1.28}
+  .ed-advice > div + div {padding-left: 18px}
+  .ed-advice {gap: 18px}
+  .ed-board {grid-template-columns: minmax(0, 1fr); gap: 44px}
+  .ed-board aside {border: none; padding-left: 0}
+}
+@media (max-width: 760px) {
+  .ed-type, .ed-region {grid-template-columns: minmax(0, 1fr); margin: 18px 0; gap: 18px}
+  .ed-type > img {aspect-ratio: 2.38}
+  .ed-advice {grid-template-columns: minmax(0, 1fr); gap: 24px}
+  .ed-advice > div + div {padding: 0; border: none}
+  .ed-type-meta {margin-bottom: 10px}
+  .ed-tabs {margin: 14px 0 22px}
+  .ed-tabs button {font-size: .9rem; padding-block: 12px}
+  .ed-heading {gap: 6px 12px}
+  .ed-heading p {font-size: .92rem}
+  .ed-heading .pv-btn {font-size: .9rem; padding: 10px 15px}
+  .ed-lead {grid-template-columns: minmax(0, 1fr); gap: 18px}
+  .ed-lead .ed-art {aspect-ratio: 2}
+  .ed-copy h2, .ed-post h2 {font-size: 1.1rem}
+  .ed-lead h2 {font-size: 1.35rem; margin: 8px 0}
+  .ed-cover {aspect-ratio: 1.6; margin-block: 22px}
+  .ed-article .pv-prose, .ed-body, .ed-deck {font-size: 1rem}
+  .ed-article .pv-prose h2 {font-size: 1.28rem}
+  .ed-article .pv-prose table {display: block; overflow-x: auto; font-size: .85rem}
+  .ed-article .pv-prose :is(th,td) {min-width: 100px; padding: 8px}
+  .ed-row {gap: 12px}
+  .ed-row img {width: 84px; aspect-ratio: 1.1}
+  .ed-row h3 {font-size: .92rem}
+  .ed-row .ed-meta {font-size: .76rem; column-gap: 8px}
+  .ed-cta {margin-top: 28px}
+  .ed-glossary > div {grid-template-columns: minmax(0, 1fr); padding: 20px 0; gap: 6px}
+}
+@media (max-width: 540px) {
+  .ed-grid {grid-template-columns: minmax(0, 1fr); row-gap: 28px}
+  .ed-lead .ed-art {aspect-ratio: 1.58}
+  .ed-copy {padding-top: 12px}
+  .ed-heading .pv-btn {padding-inline: 13px}
+  .ed-tabs {scrollbar-width: none}
+  .ed-row > svg {display: none}
+  .ed-toolbar {gap: 12px}
+  .ed-toolbar form input {font-size: 1rem; padding-left: 10px}
+  .ed-toolbar form input::placeholder {font-size: .86rem}
+  .ed-metrics {gap: 6px 12px}
+  .ed-article .pv-input {font-size: 1rem; min-width: 0}
+  .ed-stats {grid-template-columns: repeat(2, 1fr)}
+  .ed-stats > div:nth-child(odd) {border: none}
+  .ed-subhead {margin-top: 32px; font-size: 1.22rem}
+}
+
+/* 핫딜과 브랜드 소개 */
+.ed-deals {display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 42px 24px; margin-top: 32px}
+.ed-deals .pv-space-img::after {display: none}
+.ed-deals .ed-meta {margin-top: 8px}
+.ed-deal-price {display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-top: 12px}
+.ed-deal-price :is(b,strong) {font-size: 1.2rem; font-weight: 635}
+.ed-deal-price strong {color: #5542dc}
+.ed-deal-price s {color: var(--pv-sub); font-size: .91rem}
+.ed-help {text-align: center; font-size: .95rem; color: var(--pv-sub); margin-top: 36px}
+.ed-help .pv-link {color: #5542dc; margin-inline: 4px}
+.ed-empty-deals, .ed-brand {
+  display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+  overflow: hidden; background: #f6f6f8; border-radius: 10px; margin-top: 28px;
+}
+.ed-empty-deals > img, .ed-brand > img {width: 100%; height: 100%; aspect-ratio: 1.76; object-fit: cover}
+.ed-empty-deals > div, .ed-brand > div {padding: clamp(28px, 4vw, 64px)}
+.ed-empty-deals h2, .ed-story h2, .ed-missing h1 {
+  font-size: clamp(1.35rem, 2.15vw, 1.75rem); letter-spacing: -.032em; font-weight: 625;
+}
+.ed-empty-deals p, .ed-brand p, .ed-story p, .ed-about-block p, .ed-missing p {
+  font-size: 1rem; line-height: 1.78; letter-spacing: -.018em; color: var(--pv-sub); margin-top: 8px;
+}
+.ed-empty-deals .pv-btn, .ed-missing .pv-btn {padding: 12px 20px; margin-top: 22px}
+.ed-brand {grid-template-columns: .85fr 1.15fr; background: #f6f5f3}
+.ed-brand h1 {
+  font-size: clamp(2.1rem, 4vw, 3.55rem); letter-spacing: -.054em;
+  line-height: 1.21; font-weight: 590; margin: 26px 0 18px;
+}
+.ed-brand > img {aspect-ratio: 1.52}
+.ed-story {display: grid; grid-template-columns: .8fr 1.2fr; gap: 30px}
+.ed-story, .ed-about-block {padding: clamp(40px, 5vw, 78px) 0; border-bottom: 1px solid var(--pv-line)}
+.ed-story h2 {margin-top: 8px}
+.ed-story p {margin-top: 0; color: var(--pv-text); font-size: 1.06rem}
+.ed-story p + p {margin-top: 16px}
+.ed-about-block ol {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px; padding-top: 14px}
+.ed-about-block li svg {color: #5542dc; margin-bottom: 18px}
+.ed-about-block h3 {font-size: 1.18rem; font-weight: 610}
+.ed-about-block p {font-size: .96rem}
+.ed-about-block:last-of-type {border-bottom: 0; padding-bottom: 8px}
+.ed-categories {display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0 32px}
+.ed-categories a {display: flex; align-items: center; padding: 24px 0; gap: 18px; border-bottom: 1px solid var(--pv-line)}
+.ed-categories h3 {font-size: 1rem}
+.ed-categories h3 span {color: var(--pv-sub); margin-left: 6px; font-weight: 490; font-size: .9rem}
+.ed-categories p {font-size: .88rem; margin-top: 4px}
+.ed-categories a:hover h3 {color: #5542dc}
+.ed-missing {padding-block: clamp(72px, 14vh, 180px); text-align: center}
+.ed-missing .ed-label {font-size: 3.2rem; line-height: 1.2; letter-spacing: .04em; font-weight: 480; margin-bottom: 14px}
+.ed-legal .ed-meta {border-bottom: 1px solid var(--pv-line); padding-bottom: 26px}
+.ed-legal .pv-prose {font-size: 1rem}
+.ed-legal .pv-prose h2 {font-size: 1.23rem}
+
+@media (max-width: 920px) {
+  .ed-deals, .ed-categories {grid-template-columns: repeat(2, minmax(0,1fr))}
+  .ed-about-block ol {gap: 24px}
+}
+@media (max-width: 720px) {
+  .ed-brand, .ed-story, .ed-empty-deals, .ed-about-block ol {grid-template-columns: minmax(0,1fr)}
+  .ed-brand > img, .ed-empty-deals > img {aspect-ratio: 2.1}
+  .ed-brand h1 {margin: 14px 0}
+  .ed-story {gap: 18px}
+  .ed-story p {font-size: 1rem}
+  .ed-about-block li {display: grid; grid-template-columns: 32px 1fr; gap: 4px 12px}
+  .ed-about-block li svg {margin-bottom: 0}
+  .ed-about-block li p {grid-column: 2; margin-top: 0}
+}
+@media (max-width: 540px) {
+  .ed-deals, .ed-categories {grid-template-columns: minmax(0,1fr)}
+  .ed-categories a {padding: 18px 0}
+  .ed-empty-deals > div, .ed-brand > div {padding: 22px}
+  .ed-missing .pv-btn {padding: 12px 16px}
+}
