@@ -123,7 +123,7 @@ export function LineChart({ data, height = 220, valueFmt = fmt.n, name = "값" }
       )}
       {hi !== null && n > 0 && (
         <Tip x={X(hi)} y={pts[hi][1]} w={w}>
-          <div style={{ fontWeight: 800, fontSize: 13.5 }}>{valueFmt(data[hi].y)}</div>
+          <div style={{ fontWeight: 595, fontSize: 13.5 }}>{valueFmt(data[hi].y)}</div>
           <div style={{ opacity: 0.75, display: "flex", alignItems: "center", gap: 6 }}>
             <span style={{ width: 10, height: 2, background: V.series, display: "inline-block" }} /> {name} · {data[hi].x}
           </div>
@@ -177,7 +177,7 @@ export function Columns({ data, height = 170, valueFmt = fmt.n, labelEvery = 1, 
       )}
       {hi !== null && data[hi] && (
         <Tip x={pad.l + hi * band + band / 2} y={Y(data[hi].value || 0)} w={w}>
-          <div style={{ fontWeight: 800, fontSize: 13.5 }}>{valueFmt(data[hi].value || 0)}</div>
+          <div style={{ fontWeight: 595, fontSize: 13.5 }}>{valueFmt(data[hi].value || 0)}</div>
           <div style={{ opacity: 0.75 }}>{data[hi].label}</div>
         </Tip>
       )}
@@ -195,11 +195,11 @@ export function BarList({ rows, valueFmt = fmt.n, empty = "아직 데이터가 �
       {list.map((r, i) => (
         <div key={r.key ?? r.label ?? i} title={`${r.label}: ${valueFmt(r.value)}${r.sub ? " · " + r.sub : ""}`}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13, marginBottom: 4 }}>
-            <span style={{ color: V.text, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>
+            <span style={{ color: V.text, fontWeight: 540, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>
               {r.href ? <a href={r.href} target={r.external ? "_blank" : undefined} rel="noreferrer" style={{ color: "inherit", textDecoration: "none" }}>{r.label}</a> : r.label}
               {r.sub && <span style={{ color: V.sub, fontWeight: 500, marginLeft: 6 }}>{r.sub}</span>}
             </span>
-            <span style={{ color: V.text, fontWeight: 800, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{valueFmt(r.value)}{r.extra && <span style={{ color: V.sub, fontWeight: 600, marginLeft: 6 }}>{r.extra}</span>}</span>
+            <span style={{ color: V.text, fontWeight: 595, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{valueFmt(r.value)}{r.extra && <span style={{ color: V.sub, fontWeight: 600, marginLeft: 6 }}>{r.extra}</span>}</span>
           </div>
           <div style={{ height: 8, background: "#F1F2F7", borderRadius: "0 4px 4px 0" }}>
             <div style={{ height: 8, width: `${Math.max((r.value / max) * 100, r.value > 0 ? 1.5 : 0)}%`, background: V.series, borderRadius: "0 4px 4px 0" }} />
@@ -222,8 +222,8 @@ export function Funnel({ steps }) {
         return (
           <div key={s.label}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, marginBottom: 5 }}>
-              <span style={{ fontWeight: 800, color: V.text }}>{i + 1}. {s.label}</span>
-              <span style={{ fontVariantNumeric: "tabular-nums", color: V.text, fontWeight: 800 }}>
+              <span style={{ fontWeight: 595, color: V.text }}>{i + 1}. {s.label}</span>
+              <span style={{ fontVariantNumeric: "tabular-nums", color: V.text, fontWeight: 595 }}>
                 {fmt.n(s.value)}
                 <span style={{ color: V.sub, fontWeight: 600, marginLeft: 8 }}>{i === 0 ? "기준" : `전체의 ${fmt.pct(ofFirst)}`}{step !== null && i > 0 ? ` · 이전 단계의 ${fmt.pct(step)}` : ""}</span>
               </span>
@@ -253,12 +253,12 @@ export function Stat({ label, value, prev, display, goodUp = true, sub, help }) 
   const good = delta && delta.dir !== 0 ? (delta.dir > 0) === goodUp : null;
   const Icon = !delta || delta.dir === 0 ? Minus : delta.dir > 0 ? ArrowUpRight : ArrowDownRight;
   return (
-    <div style={{ background: V.surface, border: `1px solid ${V.line}`, borderRadius: 16, padding: "14px 16px", minWidth: 0 }} title={help}>
-      <div style={{ fontSize: 12.5, color: V.sub, fontWeight: 700 }}>{label}</div>
-      <div style={{ fontSize: 26, fontWeight: 900, color: V.ink, marginTop: 4, letterSpacing: "-0.02em", lineHeight: 1.15 }}>{display ?? fmt.n(value)}</div>
+    <div style={{ background: V.surface, border: `1px solid ${V.line}`, borderRadius: 10, padding: "14px 16px", minWidth: 0 }} title={help}>
+      <div style={{ fontSize: 12.5, color: V.sub, fontWeight: 540 }}>{label}</div>
+      <div style={{ fontSize: 26, fontWeight: 650, color: V.ink, marginTop: 4, letterSpacing: "-0.02em", lineHeight: 1.15 }}>{display ?? fmt.n(value)}</div>
       <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 5, fontSize: 12, minHeight: 18, flexWrap: "wrap" }}>
         {delta && (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 2, fontWeight: 800, color: good === null ? V.sub : good ? V.good : V.bad }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 2, fontWeight: 595, color: good === null ? V.sub : good ? V.good : V.bad }}>
             <Icon size={13} strokeWidth={2.6} /> {delta.t}
           </span>
         )}
@@ -275,8 +275,8 @@ export function Meter({ label, value, target, display, targetDisplay }) {
   return (
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 5, gap: 8 }}>
-        <span style={{ fontWeight: 800, color: V.text }}>{label}</span>
-        <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 800, color: V.text }}>
+        <span style={{ fontWeight: 595, color: V.text }}>{label}</span>
+        <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 595, color: V.text }}>
           {display} <span style={{ color: V.sub, fontWeight: 600 }}>/ {targetDisplay} · {fmt.pct(r, 0)}</span>
         </span>
       </div>

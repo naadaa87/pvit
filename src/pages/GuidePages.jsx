@@ -1,12 +1,40 @@
 import React, { useEffect, useState } from "react";
-import { BookOpen, Clock, ChevronRight, ArrowRight } from "lucide-react";
-import { C } from "../styles/tokens.js";
+import { Clock, ChevronRight, ArrowRight } from "lucide-react";
 import { Link } from "../lib/router.jsx";
 import { useSEO, ld } from "../lib/seo.jsx";
 import { Container, Breadcrumb, SectionHead } from "../components/ui.jsx";
 import { GUIDES, GUIDE_SECTIONS, guideBySlug } from "../content/guides.js";
 import { gameApi } from "../lib/game.js";
 import { NotFoundPage } from "./StaticPages.jsx";
+
+// Article art follows permanent slugs, independent of dates and sort order.
+const guideArt = {
+  "what-is-private-space": "editorial11",
+  "how-to-choose-party-room": "editorial9",
+  "private-sauna-guide": "hero1",
+  "sesin-spa-first-visit": "editorial0",
+  "private-cinema-room-date": "editorial1",
+  "kids-water-room-checklist": "editorial4",
+  "focus-room-solo-office": "editorial6",
+  "private-golf-gym": "editorial5",
+  "private-kitchen-cooking-class": "editorial9",
+  "small-group-venue-bridal-shower": "editorial7",
+  "room-restaurant-private-dining": "editorial2",
+  "detached-house-pool-villa": "editorial10",
+  "seoul-private-space-by-area": "hero0",
+  "host-private-space-business-basics": "editorial6",
+};
+export const photo = (g) => `/pvit/${guideArt[g.slug] || "editorial11"}.webp`;
+
+function Byline({ guide, withDate }) {
+  return (
+    <div className="ed-meta">
+      <span className="ed-label">{guide.section}</span>
+      {withDate && <time dateTime={guide.date}>{guide.date}</time>}
+      <span className="inline-flex items-center gap-1"><Clock size={13} />{guide.readMin}분 읽기</span>
+    </div>
+  );
+}
 
 /* /guide — 가이드 허브 (콘텐츠 SEO 허브) */
 export function GuideIndexPage() {
@@ -22,38 +50,33 @@ export function GuideIndexPage() {
     ],
   });
   return (
-    <div>
-      <section style={{ background: `linear-gradient(135deg, ${C.violetSoft}, #fff 60%)`, borderBottom: `1px solid ${C.line}` }}>
-        <Container className="py-10 sm:py-12">
-          <Breadcrumb items={[{ name: "홈", to: "/" }, { name: "가이드" }]} />
-          <div className="flex items-center gap-2" style={{ color: C.violet, fontWeight: 800, fontSize: 13, letterSpacing: ".06em" }}><BookOpen size={15} /> GUIDE</div>
-          <h1 style={{ fontSize: "clamp(24px, 4vw, 36px)", fontWeight: 900, color: C.ink, letterSpacing: "-0.02em", margin: "8px 0 0" }}>프라이빗 공간 가이드</h1>
-          <p style={{ fontSize: 15, color: C.sub, lineHeight: 1.7, marginTop: 10, maxWidth: 680 }}>
-            공간 유형별로 고르는 기준, 예약 전 확인할 것, 지역별 특징을 정리했습니다. 네이버에서 하나하나 검색하기 전에 먼저 읽어보세요.
-          </p>
-        </Container>
-      </section>
-      <Container className="py-8">
-        <div className="flex gap-1.5" style={{ overflowX: "auto", paddingBottom: 8, marginBottom: 18 }}>
-          {["전체", ...GUIDE_SECTIONS].map((t) => (
-            <button key={t} className={`pv-chip ${sec === t ? "on" : ""}`} onClick={() => setSec(t)} style={{ flexShrink: 0 }}>{t}</button>
-          ))}
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {list.map((g) => (
-            <Link key={g.slug} to={`/guide/${g.slug}`} className="pv-card" style={{ display: "flex", flexDirection: "column", textDecoration: "none", background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18, padding: 20 }}>
-              <div className="flex items-center gap-2" style={{ fontSize: 11.5, fontWeight: 800 }}>
-                <span style={{ color: C.violet, background: C.violetSoft, padding: "3px 9px", borderRadius: 999 }}>{g.section}</span>
-                <span className="flex items-center gap-1" style={{ color: C.sub }}><Clock size={11} /> {g.readMin}분</span>
-              </div>
-              <h2 className="pv-clamp2" style={{ fontSize: 17, fontWeight: 900, color: C.ink, margin: "10px 0 6px", lineHeight: 1.4 }}>{g.title}</h2>
-              <p className="pv-clamp3" style={{ fontSize: 13.5, color: C.sub, lineHeight: 1.6, margin: 0 }}>{g.description}</p>
-              <div className="flex items-center gap-1" style={{ marginTop: "auto", paddingTop: 14, color: C.violet, fontWeight: 800, fontSize: 13.5 }}>읽기 <ChevronRight size={14} /></div>
-            </Link>
-          ))}
-        </div>
-      </Container>
-    </div>
+    <Container className="ed-index">
+      <Breadcrumb items={[{ name: "홈", to: "/" }, { name: "가이드" }]} />
+      <div className="ed-heading">
+        <h1>공간 가이드</h1>
+        <p>함께 갈 사람과 모임의 목적에 따라 달라지는 공간 선택 기준과 예약 팁을 담았습니다.</p>
+      </div>
+      <nav aria-label="가이드 주제" className="ed-tabs">
+        {["전체", ...GUIDE_SECTIONS].map((t) => (
+          <button key={t} aria-pressed={sec === t} onClick={() => setSec(t)}>{t}</button>
+        ))}
+      </nav>
+      <div className="ed-grid">
+        {list.map((g, i) => (
+          <Link key={g.slug} to={`/guide/${g.slug}`} className={i === 0 ? "ed-tile ed-lead" : "ed-tile"}>
+            <div className="ed-art">
+              <img src={photo(g)} alt="" loading={i === 0 ? "eager" : "lazy"} />
+            </div>
+            <div className="ed-copy">
+              <Byline guide={g} />
+              <h2>{g.title}</h2>
+              <p className={i === 0 ? "" : "pv-clamp2"}>{g.description}</p>
+              {i === 0 && <span className="ed-read">가이드 읽기 <ArrowRight size={16} /></span>}
+            </div>
+          </Link>
+        ))}
+      </div>
+    </Container>
   );
 }
 
@@ -76,37 +99,32 @@ export function GuideArticlePage({ slug }) {
   // 15초 이상 읽으면 가이드 읽기 포인트
   useEffect(() => { const t = setTimeout(() => gameApi.act("guide", g.slug), 15000); return () => clearTimeout(t); }, [g.slug]);
   return (
-    <Container className="py-8">
-      <article style={{ maxWidth: 760, margin: "0 auto" }}>
+    <Container className="ed-article">
+      <article>
         <Breadcrumb items={[{ name: "홈", to: "/" }, { name: "가이드", to: "/guide" }, { name: g.section }]} />
-        <div className="flex items-center gap-2" style={{ fontSize: 12, fontWeight: 800 }}>
-          <span style={{ color: C.violet, background: C.violetSoft, padding: "4px 10px", borderRadius: 999 }}>{g.section}</span>
-          <span style={{ color: C.sub }}>{g.date}</span>
-          <span className="flex items-center gap-1" style={{ color: C.sub }}><Clock size={11} /> {g.readMin}분</span>
+        <Byline guide={g} withDate />
+        <h1>{g.title}</h1>
+        <p className="ed-deck">{g.description}</p>
+        <img className="ed-cover" src={photo(g)} alt="" />
+        <div className="pv-prose" dangerouslySetInnerHTML={{ __html: g.body }} />
+        <div className="flex flex-wrap gap-2 mt-8">
+          {g.keywords.map((k) => <Link key={k} to="/search" query={{ q: k.split(" ")[0] }} className="pv-chip">#{k}</Link>)}
         </div>
-        <h1 style={{ fontSize: "clamp(24px, 4vw, 34px)", fontWeight: 900, color: C.ink, lineHeight: 1.3, letterSpacing: "-0.02em", margin: "12px 0 10px" }}>{g.title}</h1>
-        <p style={{ fontSize: 15.5, color: C.sub, lineHeight: 1.7, margin: 0, paddingBottom: 18, borderBottom: `1px solid ${C.line}` }}>{g.description}</p>
-        <div className="pv-prose" style={{ paddingTop: 10 }} dangerouslySetInnerHTML={{ __html: g.body }} />
-        <div className="flex flex-wrap gap-1.5" style={{ marginTop: 20 }}>
-          {g.keywords.map((k) => <Link key={k} to="/search" query={{ q: k.split(" ")[0] }} className="pv-chip" style={{ padding: "6px 11px", fontSize: 12.5 }}>#{k}</Link>)}
-        </div>
-        <div style={{ background: `linear-gradient(120deg, ${C.ink} 30%, #1E1440)`, borderRadius: 20, padding: 24, marginTop: 30, color: "#fff" }}>
-          <div style={{ fontWeight: 900, fontSize: 18 }}>조건에 맞는 공간 바로 찾기</div>
-          <div style={{ fontSize: 14, color: C.subDark, marginTop: 6, lineHeight: 1.6 }}>지역과 목적으로 좁히고, 지도 버튼으로 확인하고, 공식 채널로 예약하세요.</div>
-          <Link to="/search" className="pv-btn pv-primary" style={{ padding: "12px 22px", borderRadius: 12, fontSize: 14.5, marginTop: 14 }}>공간찾기 <ArrowRight size={15} /></Link>
+        <div className="ed-cta">
+          <div><h2>조건에 맞는 공간 찾기</h2><p>지역과 이용 목적을 정하고 위치와 예약 방법을 확인해 보세요.</p></div>
+          <Link to="/search" className="pv-btn pv-primary">공간 찾기 <ArrowRight size={16} /></Link>
         </div>
       </article>
-      <div style={{ maxWidth: 760, margin: "40px auto 0" }}>
-        <SectionHead eyebrow="MORE" title="함께 읽으면 좋은 글" action="가이드 전체" to="/guide" />
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {more.map((x) => (
-            <Link key={x.slug} to={`/guide/${x.slug}`} className="pv-card" style={{ display: "block", textDecoration: "none", background: "#fff", border: `1px solid ${C.line}`, borderRadius: 14, padding: "14px 18px" }}>
-              <div style={{ fontSize: 11.5, fontWeight: 800, color: C.violet }}>{x.section}</div>
-              <div style={{ fontWeight: 800, fontSize: 15, color: C.ink, marginTop: 3 }}>{x.title}</div>
-            </Link>
-          ))}
-        </div>
-      </div>
+      <section className="ed-related">
+        <SectionHead title="함께 읽으면 좋은 글" action="가이드 전체" to="/guide" />
+        {more.map((x) => (
+          <Link key={x.slug} to={`/guide/${x.slug}`} className="ed-row">
+            <img src={photo(x)} alt="" loading="lazy" />
+            <div><Byline guide={x} /><h3>{x.title}</h3></div>
+            <ChevronRight aria-hidden size={18} />
+          </Link>
+        ))}
+      </section>
     </Container>
   );
 }

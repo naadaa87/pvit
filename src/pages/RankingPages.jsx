@@ -9,7 +9,7 @@ import { LEVELS, BADGES, BOARD_MAP, TITLE_MIN_LEVEL, fmtP, levelOf } from "../co
 import { Container, Breadcrumb, Empty } from "../components/ui.jsx";
 import { LevelChip, Nick, BadgeTile, LevelBar, lvInfo, Stars } from "../components/game-ui.jsx";
 
-const card = { background: "#fff", border: `1px solid ${C.line}`, borderRadius: 20, padding: 20 };
+const card = { background: "#fff", border: `1px solid ${C.line}`, borderRadius: 10, padding: 20 };
 const PERIODS = [["week", "주간"], ["month", "월간"], ["all", "전체"]];
 const BYS = [["points", "포인트", "P"], ["posts", "글", "개"], ["reviews", "후기", "개"], ["likes", "공감", "개"]];
 
@@ -35,10 +35,11 @@ export function RankingPage() {
 
   return (
     <div>
-      <section style={{ background: "radial-gradient(700px 300px at 50% -30%, rgba(244,183,64,.22), transparent 70%), #fff", borderBottom: `1px solid ${C.line}` }}>
+      <section className="pv-leisure">
         <Container className="py-10 sm:py-12">
           <Breadcrumb items={[{ name: "홈", to: "/" }, { name: "랭킹" }]} />
-          <h1 style={{ fontSize: "clamp(28px,5vw,40px)", fontWeight: 900, color: C.ink, margin: "8px 0 0" }}><Trophy size={30} color={C.gold} style={{ display: "inline", marginTop: -6 }} /> 프빗 랭킹</h1>
+          <div className="pv-eyeline">PVIT Ranking</div>
+          <h1 style={{ fontSize: "clamp(28px,5vw,40px)", fontWeight: 650, color: C.ink, margin: "8px 0 0" }}>프빗 랭킹</h1>
           <p style={{ color: C.sub, fontSize: 15, marginTop: 8 }}>출석·글·후기·공감으로 쌓은 포인트 순위예요. 주간 랭킹은 최근 7일 기준입니다.</p>
           <div className="flex flex-wrap gap-2" style={{ marginTop: 18 }}>
             {PERIODS.map(([k, l]) => <button key={k} className="pv-tab" aria-pressed={period === k} onClick={() => setPeriod(k)}>{l}</button>)}
@@ -59,20 +60,20 @@ export function RankingPage() {
           <>
             <div className="grid grid-cols-3 gap-3 items-end" style={{ maxWidth: 640, margin: "0 auto" }}>
               {[1, 0, 2].map((idx) => podium[idx] && (
-                <div key={idx} style={{ ...card, textAlign: "center", padding: "18px 10px", minHeight: idx === 0 ? 200 : 170, background: idx === 0 ? "linear-gradient(180deg,#FFF6DD,#fff)" : "#fff" }}>
-                  <div style={{ fontSize: idx === 0 ? 40 : 32 }}>{["🥇", "🥈", "🥉"][idx]}</div>
+                <div key={idx} style={{ ...card, textAlign: "center", padding: "18px 10px", minHeight: idx === 0 ? 200 : 170, background: idx === 0 ? "#F9F7F3" : "#fff" }}>
+                  <div style={{ fontSize: idx === 0 ? 40 : 32 }}><Medal strokeWidth={1.55} size={32} className="mx-auto" color={["#916e34","#6f7583","#9c6550"][idx]} /></div>
                   <div style={{ marginTop: 6 }}><Nick uid={podium[idx].uid} nickname={podium[idx].nickname} level={podium[idx].level} title={podium[idx].title} /></div>
-                  <div style={{ fontWeight: 900, fontSize: 20, color: C.violet, marginTop: 8 }}>{podium[idx].score.toLocaleString()}{unit}</div>
+                  <div style={{ fontWeight: 650, fontSize: 20, color: C.violet, marginTop: 8 }}>{podium[idx].score.toLocaleString()}{unit}</div>
                 </div>
               ))}
             </div>
             <div style={{ ...card, marginTop: 18, padding: 0, overflow: "hidden" }}>
               {list.map((r) => (
                 <div key={r.uid} className="flex items-center gap-3" style={{ padding: "12px 18px", borderBottom: `1px solid ${C.line}`, background: member && r.uid === member.id ? C.violetSoft : "#fff" }}>
-                  <span style={{ width: 30, fontWeight: 900, color: r.rank <= 3 ? C.gold : C.sub, textAlign: "center" }}>{r.rank}</span>
+                  <span style={{ width: 30, fontWeight: 650, color: r.rank <= 3 ? C.gold : C.sub, textAlign: "center" }}>{r.rank}</span>
                   <Nick uid={r.uid} nickname={r.nickname} level={r.level} title={r.title} />
                   <span className="hidden sm:inline"><LevelChip level={r.level} small /></span>
-                  <span style={{ marginLeft: "auto", fontWeight: 900, color: C.ink }}>{r.score.toLocaleString()}{unit}</span>
+                  <span style={{ marginLeft: "auto", fontWeight: 650, color: C.ink }}>{r.score.toLocaleString()}{unit}</span>
                 </div>
               ))}
             </div>
@@ -81,11 +82,11 @@ export function RankingPage() {
         )}
 
         <div style={{ ...card, marginTop: 24 }}>
-          <div className="flex items-center gap-2" style={{ fontWeight: 900, fontSize: 17 }}><Crown size={19} color={C.gold} /> 명예의 전당 <span style={{ fontSize: 12.5, color: C.sub, fontWeight: 700 }}>Lv.6 프라이빗 마스터 이상</span></div>
+          <div className="flex items-center gap-2" style={{ fontWeight: 650, fontSize: 17 }}><Crown size={19} color={C.gold} /> 명예의 전당 <span style={{ fontSize: 12.5, color: C.sub, fontWeight: 540 }}>Lv.6 프라이빗 마스터 이상</span></div>
           {hall.length ? (
             <div className="flex flex-wrap gap-3" style={{ marginTop: 14 }}>
               {hall.map((h) => (
-                <div key={h.uid} style={{ border: `2px solid ${lvInfo(h.level).color}`, borderRadius: 14, padding: "10px 14px" }}>
+                <div key={h.uid} style={{ border: `2px solid ${lvInfo(h.level).color}`, borderRadius: 10, padding: "10px 14px" }}>
                   <Nick uid={h.uid} nickname={h.nickname} level={h.level} title={h.title} />
                   <div style={{ fontSize: 12, color: C.sub, marginTop: 3 }}>{fmtP(h.points)}</div>
                 </div>
@@ -137,7 +138,7 @@ export function BadgesPage() {
   return (
     <Container className="py-10">
       <Breadcrumb items={[{ name: "홈", to: "/" }, { name: "등급·뱃지" }]} />
-      <h1 style={{ fontSize: "clamp(26px,5vw,38px)", fontWeight: 900, color: C.ink, margin: "6px 0 0" }}>회원 등급과 뱃지</h1>
+      <h1 style={{ fontSize: "clamp(26px,5vw,38px)", fontWeight: 650, color: C.ink, margin: "6px 0 0" }}>회원 등급과 뱃지</h1>
       <p style={{ color: C.sub, fontSize: 15, marginTop: 8, lineHeight: 1.65, maxWidth: 680 }}>
         프빗에서 활동하면 포인트(P)가 쌓이고, 누적 포인트로 등급이 올라갑니다. 포인트는 활동 점수라 현금이나 쿠폰으로 바꿀 수는 없어요.
       </p>
@@ -145,9 +146,9 @@ export function BadgesPage() {
       {me && (
         <div style={{ ...card, marginTop: 18 }}>
           <div className="flex items-center gap-3 flex-wrap">
-            <div style={{ fontWeight: 900, fontSize: 18 }}>{member.nickname}</div>
+            <div style={{ fontWeight: 650, fontSize: 18 }}>{member.nickname}</div>
             <LevelChip level={level} />
-            <span style={{ fontWeight: 900, color: C.violet }}>{fmtP(me.profile.points)}</span>
+            <span style={{ fontWeight: 650, color: C.violet }}>{fmtP(me.profile.points)}</span>
             <span style={{ fontSize: 13, color: C.sub }}>뱃지 {owned.size}/{BADGES.length}</span>
           </div>
           <div style={{ marginTop: 12 }}><LevelBar points={me.profile.points} /></div>
@@ -155,25 +156,25 @@ export function BadgesPage() {
         </div>
       )}
 
-      <h2 style={{ fontSize: 20, fontWeight: 900, color: C.ink, marginTop: 30 }}>7단계 등급</h2>
+      <h2 style={{ fontSize: 20, fontWeight: 650, color: C.ink, marginTop: 30 }}>7단계 등급</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" style={{ marginTop: 12 }}>
         {LEVELS.map((l) => (
           <div key={l.lv} style={{ ...card, padding: 16, borderTop: `4px solid ${l.color}`, opacity: me && level < l.lv ? 0.75 : 1 }}>
             <div className="flex items-center justify-between">
-              <span style={{ fontWeight: 900, color: l.color }}>Lv.{l.lv}</span>
-              {me && level === l.lv && <span style={{ fontSize: 11.5, fontWeight: 900, color: "#fff", background: l.color, borderRadius: 99, padding: "2px 8px" }}>현재</span>}
+              <span style={{ fontWeight: 650, color: l.color }}>Lv.{l.lv}</span>
+              {me && level === l.lv && <span style={{ fontSize: 11.5, fontWeight: 650, color: "#fff", background: l.color, borderRadius: 99, padding: "2px 8px" }}>현재</span>}
             </div>
-            <div style={{ fontWeight: 900, fontSize: 17, color: C.ink, marginTop: 4 }}>{l.name}</div>
+            <div style={{ fontWeight: 650, fontSize: 17, color: C.ink, marginTop: 4 }}>{l.name}</div>
             <div style={{ fontSize: 13, color: C.sub, marginTop: 4 }}>{l.min.toLocaleString()}P 이상</div>
             <div style={{ fontSize: 13, color: C.text, marginTop: 8, lineHeight: 1.5 }}>{l.perk}</div>
           </div>
         ))}
       </div>
 
-      <h2 style={{ fontSize: 20, fontWeight: 900, color: C.ink, marginTop: 34 }}>뱃지 {BADGES.length}종</h2>
+      <h2 style={{ fontSize: 20, fontWeight: 650, color: C.ink, marginTop: 34 }}>뱃지 {BADGES.length}종</h2>
       {groups.map((g) => (
         <div key={g} style={{ marginTop: 16 }}>
-          <div style={{ fontSize: 13.5, fontWeight: 900, color: C.sub, marginBottom: 8 }}>{g}</div>
+          <div style={{ fontSize: 13.5, fontWeight: 650, color: C.sub, marginBottom: 8 }}>{g}</div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {BADGES.filter((b) => b.group === g).map((b) => (
               <BadgeTile key={b.id} badge={b} owned={!me || owned.has(b.id)} active={title === b.id} onClick={me ? () => setTitle(b.id) : undefined} />
@@ -201,39 +202,39 @@ export function UserPage({ id }) {
     <Container className="py-10" style={{ maxWidth: 900 }}>
       <div style={{ ...card, padding: 24, border: p.level >= 4 ? `2px solid ${l.color}` : card.border }}>
         <div className="flex items-center gap-4 flex-wrap">
-          <div style={{ width: 64, height: 64, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 26, fontWeight: 900, color: "#fff", background: `linear-gradient(135deg, ${l.color}, ${C.violet2})` }}>{p.nickname.slice(0, 1)}</div>
+          <div style={{ width: 64, height: 64, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 26, fontWeight: 650, color: "#fff", background: `linear-gradient(135deg, ${l.color}, ${C.violet2})` }}>{p.nickname.slice(0, 1)}</div>
           <div>
-            <h1 style={{ fontSize: 24, fontWeight: 900, color: C.ink, margin: 0 }}><Nick nickname={p.nickname} level={p.level} title={p.title} size={22} /></h1>
+            <h1 style={{ fontSize: 24, fontWeight: 650, color: C.ink, margin: 0 }}><Nick nickname={p.nickname} level={p.level} title={p.title} size={22} /></h1>
             <div style={{ fontSize: 13.5, color: C.sub, marginTop: 4 }}>{p.bio || "한 줄 소개가 아직 없어요"}</div>
           </div>
           <div style={{ marginLeft: "auto", textAlign: "right" }}>
             <LevelChip level={p.level} />
-            <div style={{ fontWeight: 900, fontSize: 20, color: C.violet, marginTop: 4 }}>{fmtP(p.points)}</div>
+            <div style={{ fontWeight: 650, fontSize: 20, color: C.violet, marginTop: 4 }}>{fmtP(p.points)}</div>
           </div>
         </div>
         <div style={{ marginTop: 16 }}><LevelBar points={p.points} /></div>
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2" style={{ marginTop: 16 }}>
           {[[Flame, "최고 연속 출석", st.best_streak + "일"], [MessageSquare, "글", st.posts], [MessageSquare, "댓글", st.comments], [Star, "후기", st.reviews], [Heart, "받은 공감", st.likes_got], [Eye, "둘러본 공간", st.views]].map(([I, k, v]) => (
-            <div key={k} style={{ background: "#F7F8FB", borderRadius: 12, padding: "10px 8px", textAlign: "center" }}>
+            <div key={k} style={{ background: "#F7F8FB", borderRadius: 7, padding: "10px 8px", textAlign: "center" }}>
               <I size={15} color={C.sub} style={{ margin: "0 auto" }} />
-              <div style={{ fontWeight: 900, fontSize: 16, marginTop: 4 }}>{v}</div>
+              <div style={{ fontWeight: 650, fontSize: 16, marginTop: 4 }}>{v}</div>
               <div style={{ fontSize: 11.5, color: C.sub }}>{k}</div>
             </div>
           ))}
         </div>
       </div>
-      <h2 style={{ fontSize: 18, fontWeight: 900, marginTop: 26 }}>뱃지 {p.badges.length}개</h2>
+      <h2 style={{ fontSize: 18, fontWeight: 650, marginTop: 26 }}>뱃지 {p.badges.length}개</h2>
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3" style={{ marginTop: 10 }}>
         {BADGES.filter((b) => p.badges.includes(b.id)).map((b) => <BadgeTile key={b.id} badge={b} owned />)}
       </div>
       {res.posts.length > 0 && (
         <>
-          <h2 style={{ fontSize: 18, fontWeight: 900, marginTop: 26 }}>최근 글</h2>
+          <h2 style={{ fontSize: 18, fontWeight: 650, marginTop: 26 }}>최근 글</h2>
           <div style={{ ...card, padding: 0, marginTop: 10 }}>
             {res.posts.map((x) => (
               <Link key={x.id} to={`/community/post/${x.id}`} className="flex items-center gap-3" style={{ padding: "12px 16px", borderBottom: `1px solid ${C.line}`, textDecoration: "none", color: C.text }}>
                 <span className="pv-chip" style={{ padding: "3px 8px", fontSize: 11.5 }}>{BOARD_MAP[x.board]?.name || x.board}</span>
-                <span style={{ fontWeight: 700 }}>{x.title}</span>
+                <span style={{ fontWeight: 540 }}>{x.title}</span>
                 <span style={{ marginLeft: "auto", fontSize: 12, color: C.sub }}>{ago(x.created)}</span>
               </Link>
             ))}
@@ -242,11 +243,11 @@ export function UserPage({ id }) {
       )}
       {res.reviews.length > 0 && (
         <>
-          <h2 style={{ fontSize: 18, fontWeight: 900, marginTop: 26 }}>최근 후기</h2>
+          <h2 style={{ fontSize: 18, fontWeight: 650, marginTop: 26 }}>최근 후기</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" style={{ marginTop: 10 }}>
             {res.reviews.map((r) => (
               <Link key={r.id} to={`/space/${r.space_id}`} style={{ ...card, padding: 14, textDecoration: "none", color: C.text }}>
-                <div style={{ fontWeight: 800 }}>{data?.byId[r.space_id]?.n || r.space_id}</div>
+                <div style={{ fontWeight: 595 }}>{data?.byId[r.space_id]?.n || r.space_id}</div>
                 <Stars value={r.rating} size={13} />
                 <div style={{ fontSize: 13, color: C.sub, marginTop: 4, lineHeight: 1.5 }}>{r.body.slice(0, 80)}</div>
               </Link>

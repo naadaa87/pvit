@@ -41,13 +41,13 @@ export function HostAuth({ first = "signup", onDone }) {
   };
 
   return (
-    <div>
-      <div role="tablist" className="grid grid-cols-2" style={{ background: C.bg, borderRadius: 13, padding: 4, marginBottom: 18 }}>
+    <div className="pv-host-auth">
+      <div role="tablist" aria-label="회원 가입과 로그인">
         {[["signup", "처음이에요"], ["login", "이미 회원이에요"]].map(([id, label]) => (
-          <button key={id} type="button" role="tab" aria-selected={mode === id} onClick={() => { setMode(id); setErr({}); }} style={{ border: "none", cursor: "pointer", borderRadius: 10, padding: "11px 8px", fontSize: 14, fontWeight: 800, background: mode === id ? "#fff" : "transparent", color: mode === id ? C.violet : C.sub, boxShadow: mode === id ? "0 2px 8px rgba(16,22,43,.08)" : "none" }}>{label}</button>
+          <button key={id} type="button" role="tab" aria-selected={mode === id} onClick={() => { setMode(id); setErr({}); }} aria-controls="host-auth-form" id={`host-${id}`}>{label}</button>
         ))}
       </div>
-      <form onSubmit={submit} noValidate style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <form onSubmit={submit} noValidate role="tabpanel" id="host-auth-form" aria-labelledby={`host-${mode}`}>
         <F id="h-email" label="이메일" error={err.email} hint={isNew ? "로그인할 때 쓰고, 등록 안내와 예약 요청 알림을 받는 주소예요" : ""}>
           <input id="h-email" className={`pv-input ${err.email ? "err" : ""}`} type="email" inputMode="email" autoComplete="email" placeholder="host@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
         </F>
@@ -60,11 +60,11 @@ export function HostAuth({ first = "signup", onDone }) {
               <input type="checkbox" checked={f.agree} onChange={(e) => setF({ ...f, agree: e.target.checked })} style={{ width: 20, height: 20, accentColor: C.violet, marginTop: 1, flexShrink: 0 }} />
               <span><a href="/terms" target="_blank" rel="noreferrer" className="pv-link">이용약관</a>과 <a href="/privacy" target="_blank" rel="noreferrer" className="pv-link">개인정보 수집·이용</a>에 동의합니다</span>
             </label>
-            {err.agree && <div role="alert" style={{ fontSize: 13, color: C.coral, fontWeight: 700, marginTop: 6 }}>{err.agree}</div>}
+            {err.agree && <div role="alert" style={{ fontSize: 13, color: C.coral, fontWeight: 555, marginTop: 6 }}>{err.agree}</div>}
           </div>
         )}
-        {err.form && <div role="alert" style={{ fontSize: 13.5, color: C.coral, fontWeight: 700 }}>{err.form}</div>}
-        <button className="pv-btn pv-primary" disabled={busy} style={{ padding: 15, borderRadius: 13, fontSize: 15.5 }}>{busy ? "잠시만요…" : isNew ? "가입하고 시작하기" : "로그인"} <ArrowRight size={16} /></button>
+        {err.form && <div role="alert" style={{ fontSize: 13.5, color: C.coral, fontWeight: 555 }}>{err.form}</div>}
+        <button className="pv-btn pv-primary" disabled={busy} style={{ padding: 15, borderRadius: 8, fontSize: 15.5 }}>{busy ? "잠시만요…" : isNew ? "가입하고 시작하기" : "로그인"} <ArrowRight size={16} /></button>
         {!isNew && <div style={{ textAlign: "center", fontSize: 13.5 }}><Link to="/forgot" className="pv-link">비밀번호를 잊었어요</Link></div>}
       </form>
     </div>

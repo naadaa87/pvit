@@ -5,23 +5,42 @@ import { Link } from "../lib/router.jsx";
 import { useApp } from "../lib/app-context.jsx";
 import { CAT1, cat1Of, KIND_SLUG, kindSlug, REGION_SLUG, regionSlug, findBySlug, fmtN, filterSpaces } from "../lib/data.js";
 import { useSEO, ld } from "../lib/seo.jsx";
-import { Container, Breadcrumb, SectionHead } from "../components/ui.jsx";
-import { SpaceCard } from "../components/SpaceCard.jsx";
-import { SearchPage } from "./SearchPage.jsx";
+import { Container, Breadcrumb, SectionHead, CategoryIcon } from "../components/ui.jsx";
+import { Results, SearchPage } from "./SearchPage.jsx";
 import { CAT_CONTENT, KIND_CONTENT } from "../content/categories.js";
 import { regionContent } from "../content/regions.js";
 import { GUIDES_BY_CAT, guideBySlug } from "../content/guides.js";
 import { NotFoundPage } from "./StaticPages.jsx";
 import { answerForCategory, faqForCategory, answerForRegion, faqForRegion, answerForCombo, josa } from "../lib/insights.js";
 
+// These images illustrate a type of room, never an individual listing.
+const typeImages = {
+  "파티·모임": 9, "다이닝·쿠킹": 2, "스파·웰니스": 0, "영화·게임": 1,
+  "아웃도어·캠핑": 3, "키즈·패밀리": 4, "운동·스포츠": 5, "업무·스터디": 6,
+  "행사·웨딩": 7, "취미·연습": 8,
+};
+
+function TypeIntro({ name, title, sub, children }) {
+  return (
+    <div className="ed-type">
+      <div>
+        <div className="ed-type-meta"><CategoryIcon name={name} size={34} />{sub}</div>
+        <h1>{title}</h1>
+        {children}
+      </div>
+      <img alt="공간 유형 예시" src={`/pvit/editorial${typeImages[name] ?? 11}.webp`} />
+    </div>
+  );
+}
+
 /* 핵심 요약 — 검색 스니펫·AI 답변이 인용하기 좋은 짧은 사실 문장 */
 export function AnswerBox({ title = "핵심 요약", lines, updated }) {
   if (!lines?.length) return null;
   return (
-    <section className="pv-answer" aria-label={title} style={{ marginTop: 18 }}>
-      <div style={{ fontSize: 12.5, fontWeight: 900, color: C.violet, letterSpacing: ".04em" }}>{title}</div>
-      <p style={{ fontSize: 15, color: C.text, lineHeight: 1.75, margin: "6px 0 0" }}>{lines.join(" ")}</p>
-      {updated && <div style={{ fontSize: 11.5, color: C.sub, marginTop: 6 }}>데이터 기준일 {updated} · 출처 프빗(pvit.kr) 자체 조사</div>}
+    <section className="ed-summary" aria-label={title}>
+      <div className="ed-label">{title}</div>
+      <p>{lines.join(" ")}</p>
+      {updated && <small>데이터 기준일 {updated} · 출처 프빗(pvit.kr) 자체 조사</small>}
     </section>
   );
 }
@@ -29,14 +48,14 @@ export function AnswerBox({ title = "핵심 요약", lines, updated }) {
 function FaqList({ items }) {
   const [open, setOpen] = useState(null);
   return (
-    <div>
+    <div className="ed-faq">
       {items.map(([q, a], i) => (
-        <div key={i} style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 14, marginBottom: 8, overflow: "hidden" }}>
-          <button onClick={() => setOpen(open === i ? null : i)} className="w-full flex items-center justify-between" style={{ background: "none", border: "none", cursor: "pointer", padding: "14px 18px", textAlign: "left" }} aria-expanded={open === i}>
-            <span style={{ fontWeight: 800, fontSize: 14.5, color: C.ink }}>Q. {q}</span>
-            {open === i ? <ChevronUp size={17} color={C.sub} /> : <ChevronDown size={17} color={C.sub} />}
+        <div key={q}>
+          <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}>
+            <span>{q}</span>
+            {open === i ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
           </button>
-          {open === i && <div className="pv-up" style={{ padding: "0 18px 16px", fontSize: 14, color: C.sub, lineHeight: 1.7 }}>{a}</div>}
+          {open === i && <div className="pv-up">{a}</div>}
         </div>
       ))}
     </div>
@@ -91,55 +110,48 @@ export function CategoryPage({ slug }) {
 
   return (
     <div>
-      <section style={{ background: `linear-gradient(135deg, ${meta.color}14, #fff 60%)`, borderBottom: `1px solid ${C.line}` }}>
-        <Container className="py-10 sm:py-12">
-          <Breadcrumb items={[{ name: "홈", to: "/" }, ...(isKind ? [{ name: catName, to: `/category/${meta.slug}` }] : []), { name: isKind ? c3 : catName }]} />
-          <div className="flex items-start gap-4">
-            <span style={{ width: 56, height: 56, borderRadius: 16, display: "grid", placeItems: "center", background: `${meta.color}1A`, flexShrink: 0 }}><meta.Icon size={26} color={meta.color} /></span>
-            <div style={{ maxWidth: 780 }}>
-              <h1 style={{ fontSize: "clamp(22px, 4vw, 34px)", fontWeight: 900, color: C.ink, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.25 }}>{content.title}</h1>
-              <div style={{ fontSize: 14, color: C.sub, marginTop: 8, fontWeight: 700 }}>전국 {fmtN(count)}곳 · {isKind ? kind.form : `${siblings.length}개 세부 유형`}</div>
-              {content.intro?.map((p, i) => <p key={i} style={{ fontSize: 15, color: C.text, lineHeight: 1.75, marginTop: i === 0 ? 14 : 8 }}>{p}</p>)}
-              <AnswerBox lines={answer.lines} updated={data.meta?.generated} />
-            </div>
+      <Container className="ed-intro">
+        <Breadcrumb items={[{ name: "홈", to: "/" }, ...(isKind ? [{ name: catName, to: `/category/${meta.slug}` }] : []), { name: isKind ? c3 : catName }]} />
+        <TypeIntro name={catName} title={content.title} sub={<>전국 {fmtN(count)}곳 · {isKind ? kind.form : `${siblings.length}개 세부 유형`}</>}>
+          {content.intro?.map((p) => <p key={p}>{p}</p>)}
+        </TypeIntro>
+        {siblings.length > 0 && (
+          <div className="flex flex-wrap gap-2" style={{ marginTop: 18 }}>
+            {!isKind && <span className="pv-chip on">전체</span>}
+            {siblings.map((k) => <Link key={k.c3} to={`/category/${kindSlug(k.c3)}`} className="pv-chip">{k.c3} <span style={{ opacity: .6 }}>{fmtN(data.kindCount[k.c3])}</span></Link>)}
           </div>
-          {siblings.length > 0 && (
-            <div className="flex flex-wrap gap-2" style={{ marginTop: 18 }}>
-              {!isKind && <span className="pv-chip on">전체</span>}
-              {siblings.map((k) => <Link key={k.c3} to={`/category/${kindSlug(k.c3)}`} className="pv-chip">{k.c3} <span style={{ opacity: .6 }}>{fmtN(data.kindCount[k.c3])}</span></Link>)}
-            </div>
-          )}
-        </Container>
-      </section>
+        )}
+      </Container>
+
+      <SearchPage fixed={fixed} />
 
       <Container className="py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18, padding: 20 }}>
-            <div style={{ fontWeight: 900, fontSize: 15.5, color: C.ink, marginBottom: 10 }}>고르는 기준</div>
+        <AnswerBox lines={answer.lines} updated={data.meta?.generated} />
+        <div className="ed-advice">
+          <div>
+            <h2>고르는 기준</h2>
             <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 8 }}>
               {(isKind ? kind.checks : content.criteria).map((c) => (
-                <li key={c} className="flex items-start gap-2" style={{ fontSize: 14, color: C.text }}><CheckCircle2 size={15} color={meta.color} style={{ flexShrink: 0, marginTop: 2 }} /> {c}</li>
+                <li key={c} className="flex items-start gap-2" style={{ fontSize: 14, color: C.text }}><CheckCircle2 size={15} color={C.violet} style={{ flexShrink: 0, marginTop: 2 }} /> {c}</li>
               ))}
             </ul>
           </div>
-          <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18, padding: 20 }}>
-            <div style={{ fontWeight: 900, fontSize: 15.5, color: C.ink, marginBottom: 10 }}>지역별</div>
+          <div>
+            <h2>지역별</h2>
             <div className="flex flex-wrap gap-1.5">
               {regions.map(([r, n]) => (
                 <Link key={r} to={isKind ? `/region/${regionSlug(r)}/${kindSlug(c3)}` : `/region/${regionSlug(r)}`} query={isKind ? undefined : { c1: catName }} className="pv-chip" style={{ padding: "6px 11px", fontSize: 12.5 }}><MapPin size={11} /> {r} {fmtN(n)}</Link>
               ))}
             </div>
           </div>
-          <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18, padding: 20 }}>
-            <div style={{ fontWeight: 900, fontSize: 15.5, color: C.ink, marginBottom: 10 }}>읽어보면 좋은 글</div>
+          <div>
+            <h2>읽어보면 좋은 글</h2>
             {guides.length ? guides.map((g) => (
-              <Link key={g.slug} to={`/guide/${g.slug}`} className="pv-clamp2" style={{ display: "block", textDecoration: "none", fontSize: 13.5, fontWeight: 700, color: C.ink, padding: "7px 0", borderBottom: `1px solid ${C.line}`, lineHeight: 1.45 }}>{g.title}</Link>
+              <Link key={g.slug} to={`/guide/${g.slug}`} className="pv-clamp2" style={{ display: "block", textDecoration: "none", fontSize: 14.5, fontWeight: 520, color: C.ink, padding: "7px 0", borderBottom: `1px solid ${C.line}`, lineHeight: 1.45 }}>{g.title}</Link>
             )) : <Link to="/guide" className="pv-link" style={{ fontSize: 13.5 }}>가이드 보기 <ArrowRight size={13} style={{ display: "inline" }} /></Link>}
           </div>
         </div>
       </Container>
-
-      <SearchPage fixed={fixed} />
 
       {faqAll.length > 0 && (
         <Container className="py-10">
@@ -185,32 +197,34 @@ export function RegionPage({ slug }) {
 
   return (
     <div>
-      <section style={{ background: `linear-gradient(135deg, ${C.violetSoft}, #fff 60%)`, borderBottom: `1px solid ${C.line}` }}>
-        <Container className="py-10 sm:py-12">
-          <Breadcrumb items={[{ name: "홈", to: "/" }, { name: `${sido} 프라이빗 공간` }]} />
-          <h1 style={{ fontSize: "clamp(22px, 4vw, 34px)", fontWeight: 900, color: C.ink, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.25 }}>
-            {sido} 프라이빗 공간 <span style={{ color: C.violet }}>{fmtN(count)}곳</span>
-          </h1>
-          <p style={{ fontSize: 15, color: C.text, lineHeight: 1.75, marginTop: 14, maxWidth: 780 }}>{rc.intro}</p>
-          <p style={{ fontSize: 13.5, color: C.sub, lineHeight: 1.6, marginTop: 6, maxWidth: 780 }}>💡 {rc.tip}</p>
-          <div style={{ maxWidth: 780 }}><AnswerBox lines={answer.lines} updated={data.meta?.generated} /></div>
-          <div className="flex flex-wrap gap-2" style={{ marginTop: 16 }}>
+      <Container className="ed-intro">
+        <Breadcrumb items={[{ name: "홈", to: "/" }, { name: `${sido} 프라이빗 공간` }]} />
+        <div className="ed-region">
+          <div>
+            <h1>{sido} 프라이빗 공간 <span>{fmtN(count)}곳</span></h1>
+            <p>{rc.intro}</p>
+            <p className="ed-tip"><MapPin size={16} color={C.violet} />{rc.tip}</p>
+          </div>
+          <AnswerBox lines={answer.lines} updated={data.meta?.generated} />
+        </div>
+        <div className="ed-regional-links">
+          <div className="ed-choices">
             {kindsHere.map(([k, n]) => (
-              <Link key={k} to={`/region/${slug}/${kindSlug(k)}`} className="pv-chip" style={{ borderColor: n >= 3 ? C.violet : undefined }}>{sido} {k} <span style={{ opacity: .6 }}>{n}</span></Link>
+              <Link key={k} to={`/region/${slug}/${kindSlug(k)}`} className="pv-chip">{sido} {k} <span style={{ opacity: .6 }}>{n}</span></Link>
             ))}
           </div>
-          <div className="flex flex-wrap gap-2" style={{ marginTop: 18 }}>
+          <div className="ed-choices">
             {byCat.map(([c, n]) => (
               <Link key={c} to={`/region/${slug}`} query={{ c1: c }} className="pv-chip">{c} <span style={{ opacity: .6 }}>{fmtN(n)}</span></Link>
             ))}
           </div>
-          <div style={{ marginTop: 14, fontSize: 13, color: C.sub }}>
-            <b style={{ color: C.ink }}>시군구:</b> {gus.map((g, i) => (
+          <div className="ed-districts">
+            <strong>시군구</strong> {gus.map((g, i) => (
               <React.Fragment key={g}>{i > 0 && " · "}<Link to={`/region/${slug}`} query={{ gu: g }} style={{ color: C.sub, textDecoration: "none" }}>{g}</Link></React.Fragment>
             ))}
           </div>
-        </Container>
-      </section>
+        </div>
+      </Container>
       <SearchPage fixed={{ sido }} />
       {rfaq.length > 0 && <Container className="pt-6"><SectionHead eyebrow="FAQ" title={`${sido} 프라이빗 공간, 자주 묻는 질문`} /><FaqList items={rfaq} /></Container>}
       <Container className="py-10">
@@ -233,7 +247,6 @@ export function RegionKindPage({ slug, kind: kslug }) {
   const kind = data.kinds.find((k) => k.c3 === c3);
   const spaces = useMemo(() => (kind ? filterSpaces(data, { sido, c3, sort: "인증순" }) : []), [data, sido, c3]);
   if (!sido || !kind || !spaces.length) return <NotFoundPage />;
-  const meta = cat1Of(kind.c1);
   const path = `/region/${slug}/${kslug}`;
   const answer = answerForCombo(sido, c3, spaces, kind);
   const content = KIND_CONTENT[c3] || {};
@@ -257,16 +270,15 @@ export function RegionKindPage({ slug, kind: kslug }) {
   });
   return (
     <div>
-      <section style={{ background: `linear-gradient(135deg, ${meta.color}14, #fff 60%)`, borderBottom: `1px solid ${C.line}` }}>
-        <Container className="py-10 sm:py-12">
-          <Breadcrumb items={[{ name: "홈", to: "/" }, { name: `${sido}`, to: `/region/${slug}` }, { name: c3, to: `/category/${kslug}` }, { name: `${sido} ${c3}` }]} />
-          <h1 style={{ fontSize: "clamp(22px, 4vw, 34px)", fontWeight: 900, color: C.ink, margin: 0, lineHeight: 1.25 }}>{sido} {c3} <span style={{ color: meta.color }}>{spaces.length}곳</span></h1>
-          {content.description && <p style={{ fontSize: 15, color: C.text, lineHeight: 1.75, marginTop: 12, maxWidth: 780 }}>{content.description}</p>}
-          <div style={{ maxWidth: 780 }}><AnswerBox lines={answer.lines} updated={data.meta?.generated} /></div>
-        </Container>
-      </section>
+      <Container className="ed-intro">
+        <Breadcrumb items={[{ name: "홈", to: "/" }, { name: `${sido}`, to: `/region/${slug}` }, { name: c3, to: `/category/${kslug}` }, { name: `${sido} ${c3}` }]} />
+        <TypeIntro name={kind.c1} title={<>{sido} {c3} <span>{spaces.length}곳</span></>} sub={kind.c1}>
+          {content.description && <p>{content.description}</p>}
+          <AnswerBox lines={answer.lines} updated={data.meta?.generated} />
+        </TypeIntro>
+      </Container>
       <Container className="py-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">{spaces.map((s) => <SpaceCard key={s.id} space={s} />)}</div>
+        <Results items={spaces} />
       </Container>
       <Container className="py-6">
         <SectionHead eyebrow="FAQ" title={`${sido} ${c3}, 자주 묻는 질문`} />

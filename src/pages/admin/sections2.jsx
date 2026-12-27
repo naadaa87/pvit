@@ -106,11 +106,11 @@ function MemberActions({ rows }) {
         <input className="pv-input" style={{ width: 110 }} placeholder="회원 번호" value={uid} onChange={(e) => setUid(e.target.value.replace(/\D/g, ""))} aria-label="회원 번호" />
         <input className="pv-input" style={{ width: 120 }} placeholder="+100 / -50" value={pts} onChange={(e) => setPts(e.target.value.replace(/[^\d-]/g, ""))} aria-label="포인트" />
         <input className="pv-input" style={{ flex: 1, minWidth: 180 }} placeholder="사유 (예: 정보 수정 제보 감사)" value={memo} onChange={(e) => setMemo(e.target.value)} aria-label="사유" />
-        <button className="pv-btn pv-primary" style={{ padding: "10px 16px", borderRadius: 11 }} disabled={!uid || !pts}><Coins size={15} /> 포인트 반영</button>
+        <button className="pv-btn pv-primary" style={{ padding: "10px 16px", borderRadius: 7 }} disabled={!uid || !pts}><Coins size={15} /> 포인트 반영</button>
       </form>
       <Table columns={[
         { key: "uid", label: "번호", align: "right" },
-        { key: "nickname", label: "닉네임", render: (x) => <a href={`/u/${x.uid}`} target="_blank" rel="noreferrer" style={{ color: C.text, fontWeight: 700 }}>{x.nickname || "(탈퇴)"}</a> },
+        { key: "nickname", label: "닉네임", render: (x) => <a href={`/u/${x.uid}`} target="_blank" rel="noreferrer" style={{ color: C.text, fontWeight: 540 }}>{x.nickname || "(탈퇴)"}</a> },
         { key: "email", label: "이메일", max: 200 },
         { key: "level", label: "등급", align: "right", render: (x) => `Lv.${x.level}` },
         { key: "points", label: "포인트", align: "right", render: (x) => fmt.n(x.points) },

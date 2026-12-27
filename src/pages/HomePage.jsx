@@ -1,23 +1,24 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Search, MapPin, Sparkles, ArrowRight, ShieldCheck, Map as MapIcon, CalendarDays, BookOpen, ChevronRight, Lock, Flame } from "lucide-react";
+import { Search, MapPin, ChevronRight, ChevronLeft, ChevronDown, LayoutGrid, ArrowRight, Compass, Gift, Trophy } from "lucide-react";
+import { photo as guidePhoto } from "./GuidePages.jsx";
 import { C } from "../styles/tokens.js";
 import { Link, useRoute } from "../lib/router.jsx";
 import { useApp } from "../lib/app-context.jsx";
 import { CAT1, regionSlug, fmtN } from "../lib/data.js";
 import { useSEO, ld, SITE } from "../lib/seo.jsx";
-import { Container, SectionHead, VerifyNotice } from "../components/ui.jsx";
+import { Container, SectionHead, VerifyNotice, CATEGORY_ORDER, CategoryIcon } from "../components/ui.jsx";
 import { SpaceCard } from "../components/SpaceCard.jsx";
 import { GUIDES } from "../content/guides.js";
-import { communityApi, gameApi, ago } from "../lib/game.js";
+import { communityApi, ago } from "../lib/game.js";
 import { BOARD_MAP } from "../content/game.js";
-import { Nick, Stars } from "../components/game-ui.jsx";
+import { Stars } from "../components/game-ui.jsx";
 import { AnswerBox } from "./LandingPages.jsx";
 import { statsOf } from "../lib/insights.js";
 
 const HOME_FAQ = [
       ["프빗(PVIT)은 어떤 서비스인가요?", "파티룸, 프라이빗 사우나, 룸식당, 1인 세신샵, 시네마룸, 글램핑, 스몰웨딩홀처럼 예약한 시간 동안 우리 일행만 쓰는 프라이빗 공간을 지역·목적별로 찾는 플랫폼입니다."],
       ["프라이빗 공간은 어떤 기준으로 고르나요?", "모르는 사람이 우리 공간에 들어올 수 있는지를 기준으로 독채·단독 대관(S), 독립룸(A), 구획·부스형(B) 등급을 매깁니다."],
-      ["프빗에서 바로 예약할 수 있나요?", "공간마다 네이버지도·구글지도·공식 예약 채널로 연결합니다. 예약 요청서를 보내 호스트에게 문의할 수도 있습니다."],
+      ["프빗에서 바로 예약할 수 있나요?", "공간마다 네이버지도·구글지도·공식 예약 채널로 연결합니다. 예약 요청을 받는 공간이라면 날짜와 인원을 선택해 호스트에게 문의할 수 있습니다."],
     ];
 
 const PURPOSES = ["데이트", "생일", "가족모임", "상견례", "돌잔치", "키즈", "힐링", "브라이덜샤워", "워크숍", "1인 이용", "커플", "영화감상", "골프연습", "캠핑", "스몰웨딩", "면접"];
@@ -32,19 +33,19 @@ function CommunityTeaser() {
     <Container className="py-10">
       <SectionHead eyebrow="COMMUNITY" title="지금 커뮤니티에서는" action="커뮤니티 가기" to="/community" />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18, padding: "6px 18px" }}>
+        <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 10, padding: "6px 18px" }}>
           {r.posts.map((p) => (
             <Link key={p.id} to={`/community/post/${p.id}`} className="flex items-center gap-2" style={{ padding: "11px 0", borderBottom: `1px solid ${C.line}`, textDecoration: "none" }}>
-              <span style={{ fontSize: 11, fontWeight: 800, color: C.violet, width: 54, flexShrink: 0 }}>{BOARD_MAP[p.board]?.name}</span>
-              <span className="pv-clamp1" style={{ fontWeight: 700, fontSize: 14, color: C.ink, flex: 1 }}>{p.title}</span>
+              <span style={{ fontSize: 11, fontWeight: 620, color: C.violet, width: 54, flexShrink: 0 }}>{BOARD_MAP[p.board]?.name}</span>
+              <span className="pv-clamp1" style={{ fontWeight: 540, fontSize: 14, color: C.ink, flex: 1 }}>{p.title}</span>
               <span style={{ fontSize: 11.5, color: C.sub, flexShrink: 0 }}>{ago(p.created)}</span>
             </Link>
           ))}
         </div>
-        <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18, padding: "6px 18px" }}>
+        <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 10, padding: "6px 18px" }}>
           {r.reviews.map((v) => (
             <Link key={v.id} to={`/space/${v.space_id}`} style={{ display: "block", padding: "11px 0", borderBottom: `1px solid ${C.line}`, textDecoration: "none" }}>
-              <div className="flex items-center gap-2"><Stars value={v.rating} size={12} /><span style={{ fontWeight: 800, fontSize: 13.5, color: C.ink }}>{data.byId[v.space_id]?.n || v.space_id}</span></div>
+              <div className="flex items-center gap-2"><Stars value={v.rating} size={12} /><span style={{ fontWeight: 620, fontSize: 13.5, color: C.ink }}>{data.byId[v.space_id]?.n || v.space_id}</span></div>
               <div className="pv-clamp1" style={{ fontSize: 13, color: C.sub, marginTop: 3 }}>{v.body}</div>
             </Link>
           ))}
@@ -86,200 +87,154 @@ export function HomePage() {
   const go = () => navigate({ path: "/search", query: { q, sido, c1 } });
   const guides = GUIDES.slice(0, 3);
 
+  const [slide, setSlide] = useState(0);
+  const [region, setRegion] = useState("");
+  const startX = React.useRef(null);
+  const banners = [
+    ["우리끼리만 쓰는", "프라이빗 공간", `전국 ${fmtN(data.total)}곳에서 오늘의 모임에 어울리는 공간을 찾아보세요.`],
+    ["잠시 쉬어 가는", "둘만의 스파", "조용한 사우나와 스파에서 여유를 누려보세요."],
+    ["별이 뜨면", "우리만의 캠핑장", "숲속 글램핑부터 친구들과 함께할 독채 펜션까지."],
+  ];
+  const move = (by) => setSlide(n => (n + by + banners.length) % banners.length);
+  const [line1, line2, intro] = banners[slide];
+  const current = region || sidoList[0];
+  const choices = useMemo(() => {
+    const picks = ["PVIT-30020", "PVIT-40003", "PVIT-20150", "PVIT-30001"].map(id => data.byId[id]);
+    const pool = [...data.spaces.filter(s => s.host && s.img), ...picks, ...data.spaces.filter(s => s.img), ...featured];
+    return [...new Set(pool.filter(Boolean))].slice(0, 4);
+  }, [data, featured]);
+  const nearby = useMemo(() => data.spaces.filter(s => s.s === current)
+    .sort((a,b) => Number(!!b.img) - Number(!!a.img) || Number(choices.includes(a)) - Number(choices.includes(b))).slice(0,4), [data, current, choices]);
+  const shortLabel = {"다이닝·쿠킹":"다이닝","키즈·패밀리":"키즈","아웃도어·캠핑":"캠핑·숙소"};
+
   return (
-    <div>
-      {/* 히어로 — 밝은 배경 + 바이올렛 포인트 */}
-      <section style={{ background: `radial-gradient(900px 420px at 8% -10%, rgba(109,91,255,.14), transparent 60%), radial-gradient(700px 380px at 95% 10%, rgba(255,77,109,.09), transparent 55%), #fff`, borderBottom: `1px solid ${C.line}`, position: "relative", overflow: "hidden" }}>
-        <div className="pv-blob" aria-hidden="true" style={{ position: "absolute", right: -120, top: -80, width: 420, height: 420, borderRadius: "50%", background: "radial-gradient(circle, rgba(155,107,255,.16), transparent 65%)" }} />
-        <Container className="relative py-14 sm:py-20">
-          <div style={{ maxWidth: 780 }}>
-            <div className="pv-up" style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "7px 14px", borderRadius: 999, background: C.violetSoft, color: C.violet, fontSize: 12.5, fontWeight: 800, marginBottom: 20 }}>
-              <Sparkles size={13} /> 전국 프라이빗 공간 {fmtN(data.total)}곳 · {Object.keys(data.catCount).length}개 카테고리
-            </div>
-            <h1 className="pv-up" style={{ fontSize: "clamp(32px, 6vw, 56px)", fontWeight: 900, color: C.ink, lineHeight: 1.15, letterSpacing: "-0.03em", margin: 0 }}>
-              우리끼리만 쓰는 공간,<br />
-              <span style={{ background: `linear-gradient(90deg, ${C.violet}, ${C.violet2})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>프빗에서 찾다.</span>
-            </h1>
-            <p className="pv-up" style={{ color: C.sub, fontSize: "clamp(15px, 2vw, 18px)", marginTop: 18, lineHeight: 1.65, maxWidth: 600 }}>
-              파티룸부터 프라이빗 사우나, 룸식당, 1인 세신, 글램핑, 스몰웨딩까지.{" "}<br className="hidden sm:block" />
-              남들과 섞이지 않는 프라이빗 공간을 한 곳에서 찾아보세요.
-            </p>
-
-            <form className="pv-up" onSubmit={(e) => { e.preventDefault(); go(); }} role="search" aria-label="공간 검색" style={{ background: "#fff", borderRadius: 18, padding: 12, marginTop: 28, boxShadow: "0 18px 50px rgba(16,22,43,.12)", border: `1px solid ${C.line}` }}>
-              <div className="grid grid-cols-1 sm:grid-cols-7 gap-2.5">
-                <div className="sm:col-span-2">
-                  <label className="sr-only" htmlFor="home-sido">지역</label>
-                  <select id="home-sido" className="pv-select" value={sido} onChange={(e) => setSido(e.target.value)}>
-                    <option value="">지역 전체</option>
-                    {sidoList.map((s) => <option key={s} value={s}>{s} ({fmtN(data.regionCount[s])})</option>)}
-                  </select>
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="sr-only" htmlFor="home-cat">카테고리</label>
-                  <select id="home-cat" className="pv-select" value={c1} onChange={(e) => setC1(e.target.value)}>
-                    <option value="">카테고리 전체</option>
-                    {data.cat1List.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="sr-only" htmlFor="home-q">검색어</label>
-                  <input id="home-q" className="pv-input" placeholder="공간명·목적 검색 (예: 사우나, 생일)" value={q} onChange={(e) => setQ(e.target.value)} />
-                </div>
-                <button type="submit" className="pv-btn pv-primary sm:col-span-1" style={{ padding: "12px", borderRadius: 12, fontSize: 15 }}>
-                  <Search size={17} /><span className="sm:hidden ml-1">검색</span>
-                </button>
-              </div>
-            </form>
-
-            <div className="pv-up flex flex-wrap gap-2" style={{ marginTop: 16 }}>
-              {sidoList.slice(0, 7).map((s) => (
-                <Link key={s} to={`/region/${regionSlug(s)}`} className="pv-chip"><MapPin size={12} /> {s}</Link>
-              ))}
-            </div>
+    <div className="pv-home">
+      <section className="pv-hero" aria-label="추천 테마" aria-roledescription="슬라이드">
+        <img key={slide} className={`pv-hero-photo scene-${slide}`} src={`/pvit/hero${slide}.webp`} alt="" />
+        <Container className="pv-hero-inner">
+          <div className="pv-hero-copy" aria-live="polite" onTouchStart={e => { startX.current = e.touches[0].clientX; }}
+            onTouchEnd={e => { if (startX.current == null) return; const dx = e.changedTouches[0].clientX - startX.current;
+              if (Math.abs(dx) > 65) move(dx < 0 ? 1 : -1); startX.current = null; }}>
+            <div className="pv-eyeline" lang="en">Private space collection</div>
+            <h1>{line1}<br />{line2}</h1>
+            <p>{intro}</p>
+          </div>
+          <form className="pv-discover" role="search" aria-label="공간 검색" onSubmit={e => { e.preventDefault(); go(); }}>
+            <label>
+              <MapPin /><span className="sr-only">지역</span>
+              <select id="home-sido" value={sido} onChange={e => setSido(e.target.value)}>
+                <option value="">지역 선택</option>
+                {sidoList.map(s => <option key={s} value={s}>{s} ({fmtN(data.regionCount[s])})</option>)}
+              </select>
+              <ChevronDown />
+            </label>
+            <label>
+              <LayoutGrid /><span className="sr-only">카테고리</span>
+              <select id="home-cat" value={c1} onChange={e => setC1(e.target.value)}>
+                <option value="">공간 유형</option>
+                {data.cat1List.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <ChevronDown />
+            </label>
+            <input type="search" aria-label="검색어" id="home-q" placeholder="공간명, 동네, 이용 목적" value={q} onChange={e => setQ(e.target.value)} />
+            <button type="submit" className="pv-btn pv-primary" aria-label="검색"><Search size={21} /><span>검색</span></button>
+          </form>
+          <div className="pv-hero-controls">
+            <span><b>0{slide + 1}</b><i style={{ "--position": slide }} />0{banners.length}</span>
+            <button onClick={() => move(-1)} aria-label="이전 배너"><ChevronLeft /></button>
+            <button onClick={() => move(1)} aria-label="다음 배너"><ChevronRight /></button>
           </div>
         </Container>
       </section>
-
-      {/* 프라이빗 기준 */}
-      <Container className="py-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {[
-            [Lock, "구조로 고릅니다", "분위기가 아니라 '모르는 사람이 들어올 수 있는가'로 프라이빗을 판단합니다."],
-            [MapIcon, "지도로 바로 확인", "카드마다 네이버·구글 지도 버튼. 위치와 최신 정보를 바로 봅니다."],
-            [ShieldCheck, "S·A·B 프라이빗 등급", "독채·단독(S), 독립룸(A), 구획형(B)으로 얼마나 프라이빗한지 표시합니다."],
-          ].map(([I, t, d]) => (
-            <div key={t} className="flex gap-3" style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 16, padding: "16px 18px" }}>
-              <span style={{ width: 40, height: 40, borderRadius: 12, display: "grid", placeItems: "center", background: C.violetSoft, flexShrink: 0 }}><I size={19} color={C.violet} /></span>
-              <div>
-                <div style={{ fontWeight: 800, fontSize: 15, color: C.ink }}>{t}</div>
-                <div style={{ fontSize: 13, color: C.sub, marginTop: 3, lineHeight: 1.5 }}>{d}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Container>
-
-      {/* 카테고리 */}
-      <Container className="py-8 sm:py-10">
-        <SectionHead eyebrow="CATEGORY" title="어떤 프라이빗 공간을 찾으세요?" sub={`${Object.keys(data.catCount).length}개 카테고리 · ${Object.keys(data.kindCount).length}개 세부 유형`} />
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {Object.entries(CAT1).map(([name, m]) => (
-            <Link key={name} to={`/category/${m.slug}`} className="pv-card" style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 16, padding: "18px 12px", textAlign: "center", textDecoration: "none", display: "block" }}>
-              <span style={{ width: 46, height: 46, margin: "0 auto 10px", borderRadius: 13, display: "grid", placeItems: "center", background: `${m.color}1A` }}>
-                <m.Icon size={22} color={m.color} strokeWidth={2.1} />
-              </span>
-              <div style={{ fontWeight: 800, fontSize: 13.5, color: C.ink }}>{name}</div>
-              <div style={{ fontSize: 11.5, color: C.sub, marginTop: 3 }}>{fmtN(data.catCount[name])}곳</div>
+      <Container>
+        <nav className="pv-categories" aria-label="공간 유형별로 찾기">
+          {CATEGORY_ORDER.map(name => (
+            <Link key={name} to={`/category/${CAT1[name].slug}`} title={`${name} · ${fmtN(data.catCount[name] || 0)}곳`}>
+              <CategoryIcon name={name} size={42} /><span>{shortLabel[name] || name}</span>
             </Link>
           ))}
-        </div>
-      </Container>
-
-      {/* 추천 공간 */}
-      <div style={{ background: "#fff", borderTop: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}` }}>
-        <Container className="py-12 sm:py-14">
-          <SectionHead eyebrow="PICK" title="유형별 대표 공간 미리보기" sub="주소까지 확인한 곳 위주로 유형마다 하나씩 골라봤어요" action="전체 보기" to="/search" />
+        </nav>
+        <section className="pv-picks">
+          <SectionHead title="프빗이 고른 공간" to="/search" action="전체보기" />
+          <div className="pv-grid-four pv-scroll">
+            {choices.map(s => <SpaceCard key={s.id} space={s} />)}
+          </div>
+        </section>
+        <section className="pv-block">
+          <SectionHead title="테마별 공간" />
+          <div className="pv-grid-four pv-themes">
+            {[
+              ["둘만의 영화관", "데이트", 1, "영화·게임"],
+              ["한 팀만을 위한 식탁", "기념일", 2, "다이닝·쿠킹"],
+              ["물소리만 들리는 오후", "휴식", 0, "스파·웰니스"],
+              ["모닥불 앞에서 하룻밤", "주말 여행", 3, "아웃도어·캠핑"],
+            ].map(([title, theme, art, category]) => (
+              <Link key={title} to="/search" query={{ c1: category }}>
+                <img loading="lazy" src={`/pvit/editorial${art}.webp`} alt="" />
+                <span>{theme}</span><h3>{title}</h3>
+              </Link>
+            ))}
+          </div>
+          <div className="pv-purpose">{PURPOSES.map(t => <Link key={t} to="/search" query={{ tag: t }} className="pv-chip">{t}</Link>)}</div>
+        </section>
+        <section className="pv-block">
+          <SectionHead title="지역별로 둘러보기" action="전체보기" to="/search" />
+          <div className="pv-regions">
+            {sidoList.slice(0, 7).map(s => <button key={s} aria-pressed={current === s} onClick={() => setRegion(s)}>{s}</button>)}
+          </div>
+          <div className="pv-grid-four pv-scroll">
+            {nearby.map(s => <SpaceCard key={s.id} space={s} compact />)}
+          </div>
+          {current && <Link to={`/region/${regionSlug(current)}`} className="pv-all-region">{current} 공간 {fmtN(data.regionCount[current])}곳 보기 <ChevronRight size={16} /></Link>}
+        </section>
+        <Link to="/hotdeal" className="pv-deal-line">
+          <div><div className="pv-eyeline" lang="en">Private offers</div>
+            <h2>비어 있는 시간에 만나는 특별한 요금</h2><p>인증 호스트가 올린 평일 낮과 당일 예약 할인을 확인해 보세요.</p>
+          </div>
+          <span>핫딜 보기 <ArrowRight size={19} /></span>
+        </Link>
+        <section className="pv-block">
+          <SectionHead title="공간 가이드" to="/guide" action="전체보기" />
+          <div className="pv-grid-three pv-scroll">
+            {guides.map(g => <Link key={g.slug} className="pv-home-article" to={`/guide/${g.slug}`}>
+              <div><img src={guidePhoto(g)} alt="" loading="lazy" /></div>
+              <small>{g.section}　·　{g.readMin}분 읽기</small>
+              <h3>{g.title.split(" — ")[0]}</h3><p className="pv-clamp2">{g.description}</p>
+            </Link>)}
+          </div>
+        </section>
+        <section className="pv-block">
+          <SectionHead title="유형별 대표 공간" action="공간 찾기" to="/search" />
+          <div className="pv-feature-list">{featured.map(s => <SpaceCard key={s.id} space={s} row />)}</div>
           <VerifyNotice compact />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" style={{ marginTop: 16 }}>
-            {featured.map((s) => <SpaceCard key={s.id} space={s} />)}
-          </div>
-        </Container>
-      </div>
-
-      {/* 놀이터 티저 */}
-      <Container className="pt-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {[
-            ["/play", "🎁", "출석하고 룰렛 돌리기", "매일 출석 10P, 룰렛은 최대 100P. 오늘의 미션까지 하면 보너스.", "#FFF4E5"],
-            ["/play/test", "🧪", "프라이빗 취향 테스트", "질문 7개로 알아보는 나의 유형. 어울리는 공간까지 추천해 드려요.", "#FFF0F3"],
-            ["/play/worldcup", "🏆", "공간 월드컵", "16개 공간 유형 중 지금 가장 끌리는 곳은?", "#EEF4FF"],
-          ].map(([to, e, t, d, bg]) => (
-            <Link key={to} to={to} className="pv-card" style={{ display: "flex", gap: 14, alignItems: "center", background: bg, borderRadius: 18, padding: "18px 20px", textDecoration: "none", border: `1px solid ${C.line}` }}>
-              <span style={{ fontSize: 34 }}>{e}</span>
-              <span><span style={{ display: "block", fontWeight: 900, fontSize: 16, color: C.ink }}>{t}</span><span style={{ display: "block", fontSize: 13, color: C.sub, marginTop: 3, lineHeight: 1.5 }}>{d}</span></span>
-            </Link>
-          ))}
-        </div>
+        </section>
       </Container>
-
-      {/* 목적 */}
-      <Container className="py-12">
-        <SectionHead eyebrow="PURPOSE" title="이런 순간, 프라이빗하게" />
-        <div className="flex flex-wrap gap-2">
-          {PURPOSES.map((t) => (
-            <Link key={t} to="/search" query={{ tag: t }} className="pv-chip">#{t}</Link>
-          ))}
-        </div>
-      </Container>
-
-      {/* 핫딜 티저 + 가이드 */}
-      <Container className="pb-4">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <Link to="/hotdeal" className="pv-card lg:col-span-1" style={{ display: "block", textDecoration: "none", background: `linear-gradient(135deg, ${C.coral}, ${C.coral2})`, borderRadius: 20, padding: 24, color: "#fff" }}>
-            <div className="flex items-center gap-2" style={{ fontSize: 12.5, fontWeight: 800, opacity: .9 }}><Flame size={14} /> HOT DEAL</div>
-            <div style={{ fontSize: 22, fontWeight: 900, marginTop: 10, lineHeight: 1.3 }}>비는 시간을<br />할인가로.</div>
-            <div style={{ fontSize: 13.5, marginTop: 8, opacity: .9, lineHeight: 1.5 }}>평일 낮·당일 예약 할인. 인증 호스트의 공간만 올라옵니다.</div>
-            <div className="flex items-center gap-1" style={{ marginTop: 16, fontWeight: 800, fontSize: 14 }}>핫딜 보기 <ArrowRight size={15} /></div>
-          </Link>
-          <div className="lg:col-span-2" style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 20, padding: 24 }}>
-            <div className="flex items-center justify-between" style={{ marginBottom: 12 }}>
-              <div className="flex items-center gap-2" style={{ fontWeight: 900, fontSize: 17, color: C.ink }}><BookOpen size={18} color={C.violet} /> 프라이빗 공간 가이드</div>
-              <Link to="/guide" className="pv-link flex items-center gap-1" style={{ fontSize: 13.5 }}>전체 <ChevronRight size={14} /></Link>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              {guides.map((g) => (
-                <Link key={g.slug} to={`/guide/${g.slug}`} style={{ textDecoration: "none", padding: "11px 0", borderTop: `1px solid ${C.line}` }}>
-                  <div style={{ fontSize: 11.5, fontWeight: 800, color: C.violet }}>{g.section}</div>
-                  <div className="pv-clamp1" style={{ fontSize: 15, fontWeight: 800, color: C.ink, marginTop: 2 }}>{g.title}</div>
-                  <div className="pv-clamp1" style={{ fontSize: 13, color: C.sub, marginTop: 2 }}>{g.description}</div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Container>
-
       <CommunityTeaser />
-
-      {/* 프빗 한눈에 — 검색·AI 답변용 요약 */}
-      <Container className="pt-8">
-        <AnswerBox title="프빗 한눈에" lines={homeLines(data)} updated={data.meta?.generated} />
-        <div className="flex flex-wrap gap-3" style={{ marginTop: 10, fontSize: 13 }}>
-          <Link to="/standard" className="pv-link">프라이빗 공간 기준</Link>
-          <Link to="/data" className="pv-link">데이터 리포트</Link>
-          <Link to="/glossary" className="pv-link">용어집</Link>
-        </div>
-        <div style={{ marginTop: 14 }}>
-          {HOME_FAQ.map(([q, a]) => (
-            <details key={q} style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 14, padding: "13px 16px", marginBottom: 8 }}>
-              <summary style={{ fontWeight: 800, cursor: "pointer", color: C.ink, fontSize: 14.5 }}>{q}</summary>
-              <p style={{ fontSize: 14, color: C.text, lineHeight: 1.7, margin: "8px 0 0" }}>{a}</p>
-            </details>
-          ))}
-        </div>
-      </Container>
-
-      {/* 호스트 모집 */}
-      <Container className="py-12">
-        <div style={{ background: `linear-gradient(120deg, ${C.ink} 30%, #1E1440)`, borderRadius: 24, padding: "clamp(28px, 5vw, 52px)", position: "relative", overflow: "hidden" }}>
-          <div className="pv-blob" aria-hidden="true" style={{ position: "absolute", right: -60, bottom: -80, width: 280, height: 280, borderRadius: "50%", background: "radial-gradient(circle, rgba(109,91,255,.4), transparent 65%)" }} />
-          <div style={{ position: "relative", maxWidth: 640 }}>
-            <h2 style={{ color: "#fff", fontSize: "clamp(21px, 3.4vw, 30px)", fontWeight: 900, letterSpacing: "-0.02em", margin: 0 }}>
-              프라이빗 공간을 운영 중이신가요?
-            </h2>
-            <p style={{ color: C.subDark, marginTop: 12, fontSize: 15, lineHeight: 1.65 }}>
-              입점과 기본 노출은 무료입니다. 검수를 통과하면 <b style={{ color: "#fff" }}>호스트 인증 뱃지</b>와 함께 상단에 노출되고, 호스트 센터에서 예약 요청·문의·핫딜을 한곳에서 관리할 수 있습니다.
-            </p>
-            <div className="flex flex-wrap gap-3" style={{ marginTop: 22 }}>
-              <Link to="/host/apply" className="pv-btn pv-primary" style={{ padding: "13px 24px", borderRadius: 13, fontSize: 15 }}>
-                공간 등록 신청하기 <ArrowRight size={16} />
-              </Link>
-              <Link to="/host" className="pv-btn pv-darkghost" style={{ padding: "13px 24px", borderRadius: 13, fontSize: 15 }}>
-                입점 안내 보기
-              </Link>
-            </div>
+      <Container>
+        <section className="pv-block">
+          <SectionHead title="프빗 놀이터" action="전체보기" to="/play" />
+          <div className="pv-grid-three pv-play-links">
+            {[
+              ["/play", Gift, "출석하고 룰렛 돌리기", "매일 출석 10P, 룰렛은 최대 100P"],
+              ["/play/test", Compass, "프라이빗 취향 테스트", "일곱 가지 질문으로 알아보는 공간 취향"],
+              ["/play/worldcup", Trophy, "공간 월드컵", "16개 공간 중 가장 끌리는 곳은 어디인가요?"],
+            ].map(([to, I, title, desc]) => <Link key={to} to={to}><I /><div><h3>{title}</h3><p>{desc}</p></div><ChevronRight /></Link>)}
           </div>
-        </div>
+        </section>
+        <section className="pv-block pv-home-info">
+          <div>
+            <AnswerBox title="프빗 한눈에" lines={homeLines(data)} updated={data.meta?.generated} />
+            <div className="pv-info-links"><Link to="/standard">프라이빗 공간 기준</Link><Link to="/data">데이터 리포트</Link><Link to="/glossary">용어집</Link></div>
+          </div>
+          <div>
+            <SectionHead title="자주 묻는 질문" action="전체보기" to="/faq" />
+            {HOME_FAQ.map(([q, a]) => <details key={q}><summary>{q}<ChevronDown size={18} /></summary><p>{a}</p></details>)}
+          </div>
+        </section>
+        <section className="pv-join">
+          <div><h2>프빗에 공간을 소개하세요</h2><p>한 팀씩 예약받는 공간이라면 무료로 등록하고, 예약 요청과 문의를 한곳에서 관리하세요.</p></div>
+          <div><Link className="pv-btn pv-ghost" to="/host">입점 안내</Link><Link className="pv-btn pv-primary" to="/host/apply">공간 등록 <ArrowRight size={16} /></Link></div>
+        </section>
       </Container>
     </div>
   );

@@ -10,10 +10,10 @@ import { catName, kindName, regionName, formName, priceI18n, CAT_SLUGS, KIND_SLU
 import { T, GRADE_TXT } from "../../i18n/strings.js";
 import { placeEn, nameRoman } from "../../i18n/romanize.js";
 import { LANGS, LANG_LABEL, switchPath, withLang } from "../../i18n/paths.js";
-import { Container, SpaceImg, Logo } from "../../components/ui.jsx";
+import { Container, SpaceImg, CategoryIcon, CATEGORY_ORDER } from "../../components/ui.jsx";
 import { NotFoundPage } from "../StaticPages.jsx";
 
-const card = { background: "#fff", border: `1px solid ${C.line}`, borderRadius: 18 };
+const card = { background: "#fff", border: `1px solid ${C.line}`, borderRadius: 10 };
 const P = (lang, path) => withLang(path, lang);
 const INLANG = { en: "en", zh: "zh-Hans", ja: "ja" };
 
@@ -36,10 +36,10 @@ export function LangSwitch({ dark, compact }) {
   return (
     <div style={{ position: "relative" }}>
       <button onClick={() => setOpen(!open)} aria-haspopup="true" aria-expanded={open} aria-label="Language" className="pv-btn" style={{ padding: compact ? "8px 10px" : "8px 12px", borderRadius: 10, background: "transparent", color: dark ? "#fff" : C.text, fontSize: 13.5 }}>
-        <Globe size={15} /> {compact ? cur.toUpperCase() : LANG_LABEL[cur]}
+        <Globe size={18} /> {compact ? cur.toUpperCase() : LANG_LABEL[cur]}
       </button>
       {open && (
-        <div role="menu" style={{ position: "absolute", right: 0, top: "110%", background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, boxShadow: "0 12px 30px rgba(16,22,43,.14)", padding: 6, zIndex: 300, minWidth: 140 }}>
+        <div role="menu" style={{ position: "absolute", right: 0, top: "110%", background: "#fff", border: `1px solid ${C.line}`, borderRadius: 7, boxShadow: "0 12px 30px rgba(16,22,43,.14)", padding: 6, zIndex: 300, minWidth: 140 }}>
           {LANGS.map((l) => (
             <Link key={l} to={switchPath(pathname, l)} onClick={() => setOpen(false)} hrefLang={l} role="menuitem"
               style={{ display: "block", padding: "9px 12px", borderRadius: 8, textDecoration: "none", color: l === cur ? C.violet : C.text, fontWeight: l === cur ? 900 : 600, fontSize: 14, background: l === cur ? C.violetSoft : "transparent" }}>
@@ -60,11 +60,10 @@ export function IntlHeader({ lang }) {
   const active = (p) => pathname === P(lang, p);
   return (
     <header style={{ position: "sticky", top: 0, zIndex: 100, background: "rgba(255,255,255,.9)", backdropFilter: "blur(14px)", borderBottom: `1px solid ${C.line}` }}>
-      <Container className="flex items-center justify-between" style={{ height: 64 }}>
+      <Container className="flex items-center justify-between" style={{ height: 74 }}>
         <div className="flex items-center gap-6">
           <Link to={P(lang, "/")} className="flex items-center gap-2" style={{ textDecoration: "none" }} aria-label="PVIT">
-            <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: `linear-gradient(135deg, ${C.violet}, ${C.violet2})` }}><Lock size={17} color="#fff" strokeWidth={2.6} /></span>
-            <span style={{ fontSize: 21, fontWeight: 900, color: C.ink }}>PVIT<span style={{ color: C.violet2 }}>.</span></span>
+            <img src="/pvit/logo.svg" alt="pvit." width={87} height={36} />
           </Link>
           <nav className="hidden lg:flex items-center gap-1" aria-label="Main">
             {nav.map(([p, l]) => <Link key={p} to={P(lang, p)} className="pv-btn" style={{ background: active(p) ? C.violetSoft : "transparent", color: active(p) ? C.violet : C.text, padding: "8px 12px", borderRadius: 10, fontSize: 14.5 }}>{l}</Link>)}
@@ -90,23 +89,23 @@ export function IntlFooter({ lang }) {
   const t = T[lang];
   const item = { display: "block", color: C.subDark, fontSize: 13.5, padding: "5px 0", textDecoration: "none" };
   return (
-    <footer style={{ background: C.ink, color: "#fff", marginTop: 80 }}>
+    <footer className="pv-footer" style={{ background: C.ink, color: "#fff", marginTop: 80 }}>
       <Container className="py-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="col-span-2 md:col-span-1">
-            <div style={{ fontWeight: 900, fontSize: 20 }}>PVIT<span style={{ color: C.violet2 }}>.</span></div>
+            <Link to={P(lang, "/")}><img className="pv-white" src="/pvit/logo.svg" alt="pvit." width={88} height={36} /></Link>
             <p style={{ color: C.subDark, fontSize: 13.5, marginTop: 10, lineHeight: 1.7 }}>{t.footer}</p>
           </div>
           <div>
-            <div style={{ fontWeight: 800, marginBottom: 10 }}>{t.catTitle}</div>
+            <div style={{ fontWeight: 595, marginBottom: 10 }}>{t.catTitle}</div>
             {Object.keys(CAT1).map((c) => <Link key={c} to={P(lang, `/category/${CAT_SLUGS[c]}`)} style={item}>{catName(c, lang)}</Link>)}
           </div>
           <div>
-            <div style={{ fontWeight: 800, marginBottom: 10 }}>{t.regionTitle}</div>
+            <div style={{ fontWeight: 595, marginBottom: 10 }}>{t.regionTitle}</div>
             {["서울", "부산", "제주", "경기", "대구", "인천", "대전", "강원"].map((r) => <Link key={r} to={P(lang, `/region/${REGION_SLUGS[r]}`)} style={item}>{regionName(r, lang)}</Link>)}
           </div>
           <div>
-            <div style={{ fontWeight: 800, marginBottom: 10 }}>PVIT</div>
+            <div style={{ fontWeight: 595, marginBottom: 10 }}>PVIT</div>
             <Link to={P(lang, "/guide")} style={item}>{t.nav.guide}</Link>
             <Link to={P(lang, "/faq")} style={item}>{t.nav.faq}</Link>
             <Link to={P(lang, "/about")} style={item}>{t.nav.about}</Link>
@@ -123,26 +122,26 @@ export function IntlFooter({ lang }) {
 function GradeChip({ pg, lang, dark }) {
   if (!pg) return null;
   const col = { S: "#7C3AED", A: "#2563EB", B: "#64748B" }[pg];
-  return <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 9px", borderRadius: 999, background: dark ? "rgba(255,255,255,.18)" : `${col}16`, color: dark ? "#fff" : col, fontSize: 11.5, fontWeight: 900 }}><Lock size={11} /> {GRADE_TXT[lang][pg][0]}</span>;
+  return <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 9px", borderRadius: 999, background: dark ? "rgba(30,30,40,.72)" : `${col}16`, color: dark ? "#fff" : col, fontSize: 11.5, fontWeight: 650 }}><Lock size={11} /> {GRADE_TXT[lang][pg][0]}</span>;
 }
 
 function IntlCard({ s, lang }) {
   const rom = nameRoman(s.n);
   return (
-    <article className="pv-card" style={{ ...card, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+    <article className="pv-card pv-intl-listing" style={{ ...card, overflow: "hidden", display: "flex", flexDirection: "column" }}>
       <Link to={P(lang, `/space/${s.id}`)} style={{ display: "block", position: "relative" }} aria-label={s.n}>
-        <SpaceImg space={s} style={{ height: 150 }} />
+        <SpaceImg small space={s} style={{ aspectRatio: "1.48" }} />
         <div className="flex gap-1.5" style={{ position: "absolute", left: 10, top: 10 }}>
-          {s.v ? <span style={{ background: "rgba(255,255,255,.92)", color: "#2A62C9", fontSize: 11, fontWeight: 900, borderRadius: 99, padding: "3px 8px" }}>{T[lang].verified}</span> : null}
+          {s.v ? <span style={{ background: "rgba(255,255,255,.92)", color: "#2A62C9", fontSize: 11, fontWeight: 650, borderRadius: 99, padding: "3px 8px" }}>{T[lang].verified}</span> : null}
           <GradeChip pg={s.pg} lang={lang} dark />
         </div>
       </Link>
       <div style={{ padding: "14px 16px", flex: 1 }}>
-        <div style={{ fontSize: 12, fontWeight: 800, color: cat1Of(s.kind.c1).color }}>{kindName(s.kind.c3, lang)}</div>
-        <Link to={P(lang, `/space/${s.id}`)} style={{ textDecoration: "none" }}><h3 lang="ko" style={{ fontSize: 16, fontWeight: 900, color: C.ink, margin: "4px 0 0" }}>{s.n}</h3></Link>
+        <div style={{ fontSize: 12, fontWeight: 595, color: C.sub }}>{kindName(s.kind.c3, lang)}</div>
+        <Link to={P(lang, `/space/${s.id}`)} style={{ textDecoration: "none" }}><h3 lang="ko" style={{ fontSize: 16, fontWeight: 650, color: C.ink, margin: "4px 0 0" }}>{s.n}</h3></Link>
         {rom && <div style={{ fontSize: 12, color: C.sub }}>{rom}</div>}
         <div className="flex items-center gap-1" style={{ fontSize: 12.5, color: C.sub, marginTop: 6 }}><MapPin size={12} /> {where(s, lang)}</div>
-        <div style={{ fontSize: 12.5, color: C.text, fontWeight: 700, marginTop: 4 }}>{priceI18n(s.kind.price, lang)}</div>
+        <div style={{ fontSize: 14, color: C.text, fontWeight: 540, marginTop: 4 }}>{priceI18n(s.kind.price, lang)}</div>
       </div>
     </article>
   );
@@ -163,7 +162,7 @@ function Grades({ lang }) {
 }
 
 function Notice({ lang }) {
-  return <div className="flex gap-2" style={{ background: "#FFF8E6", border: "1px solid #FFE3A3", borderRadius: 12, padding: "11px 14px", fontSize: 13, color: "#7A5A00", lineHeight: 1.6 }}><Info size={15} style={{ flexShrink: 0, marginTop: 2 }} /> {T[lang].notice}</div>;
+  return <div className="flex gap-2" style={{ background: "#FFF8E6", border: "1px solid #FFE3A3", borderRadius: 7, padding: "11px 14px", fontSize: 13, color: "#7A5A00", lineHeight: 1.6 }}><Info size={15} style={{ flexShrink: 0, marginTop: 2 }} /> {T[lang].notice}</div>;
 }
 
 /* ---------- 홈 ---------- */
@@ -189,41 +188,37 @@ export function IntlHome({ lang }) {
 
   return (
     <div lang={INLANG[lang]}>
-      <section style={{ background: "radial-gradient(900px 420px at 8% -10%, rgba(109,91,255,.13), transparent 60%), radial-gradient(700px 380px at 95% 10%, rgba(255,77,109,.08), transparent 55%), #fff", borderBottom: `1px solid ${C.line}` }}>
-        <Container className="py-14 sm:py-20">
-          <div style={{ maxWidth: 760 }}>
-            <div style={{ display: "inline-flex", gap: 7, padding: "7px 14px", borderRadius: 999, background: C.violetSoft, color: C.violet, fontSize: 12.5, fontWeight: 800, marginBottom: 18 }}>{t.heroBadge(fmtN(data.total), Object.keys(data.catCount).length)}</div>
-            <h1 style={{ fontSize: "clamp(32px, 6vw, 54px)", fontWeight: 900, color: C.ink, lineHeight: 1.15, letterSpacing: "-0.02em", margin: 0 }}>
-              {t.heroTitle1}<br /><span style={{ background: `linear-gradient(90deg, ${C.violet}, ${C.violet2})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>{t.heroTitle2}</span>
-            </h1>
-            <p style={{ color: C.sub, fontSize: "clamp(15px,2vw,18px)", marginTop: 18, lineHeight: 1.65 }}>{t.heroSub}</p>
-            <form onSubmit={(e) => { e.preventDefault(); go(); }} role="search" style={{ background: "#fff", borderRadius: 18, padding: 12, marginTop: 26, boxShadow: "0 18px 50px rgba(16,22,43,.12)", border: `1px solid ${C.line}` }}>
+      <section className="pv-international">
+        <Container>
+          <div className="pv-eyeline">{t.heroBadge(fmtN(data.total), Object.keys(data.catCount).length)}</div>
+          <h1>{t.heroTitle1}<br />{t.heroTitle2}</h1>
+          <p>{t.heroSub}</p>
+          <form onSubmit={(e) => { e.preventDefault(); go(); }} role="search">
               <div className="grid grid-cols-1 sm:grid-cols-6 gap-2.5">
                 <select className="pv-select sm:col-span-2" value={sido} onChange={(e) => setSido(e.target.value)} aria-label="Region">
                   <option value="">{t.allRegions}</option>
                   {sidoList.map((s) => <option key={s} value={s}>{regionName(s, lang)} ({data.regionCount[s]})</option>)}
                 </select>
                 <input className="pv-input sm:col-span-3" placeholder={t.searchPh} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
-                <button className="pv-btn pv-primary" style={{ padding: 12, borderRadius: 12 }}><Search size={17} /> {t.searchBtn}</button>
+                <button className="pv-btn pv-primary" style={{ padding: 12, borderRadius: 7 }}><Search size={17} /> {t.searchBtn}</button>
               </div>
-            </form>
-          </div>
+          </form>
         </Container>
       </section>
 
       <Container className="py-10">
-        <h2 style={{ fontSize: 22, fontWeight: 900, color: C.ink }}>{t.whatTitle}</h2>
+        <h2 style={{ fontSize: 22, fontWeight: 650, color: C.ink }}>{t.whatTitle}</h2>
         <p style={{ color: C.sub, fontSize: 15, lineHeight: 1.7, maxWidth: 760, marginTop: 8 }}>{t.whatBody}</p>
         <div style={{ marginTop: 16 }}><Grades lang={lang} /></div>
       </Container>
 
       <Container className="py-6">
-        <h2 style={{ fontSize: 22, fontWeight: 900, color: C.ink, marginBottom: 14 }}>{t.catTitle}</h2>
+        <h2 style={{ fontSize: 22, fontWeight: 650, color: C.ink, marginBottom: 14 }}>{t.catTitle}</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {Object.entries(CAT1).map(([name, m]) => (
+          {CATEGORY_ORDER.map(name => [name, CAT1[name]]).map(([name, m]) => (
             <Link key={name} to={P(lang, `/category/${m.slug}`)} className="pv-card" style={{ ...card, padding: "18px 12px", textAlign: "center", textDecoration: "none" }}>
-              <span style={{ width: 44, height: 44, margin: "0 auto 8px", borderRadius: 13, display: "grid", placeItems: "center", background: `${m.color}1A` }}><m.Icon size={21} color={m.color} /></span>
-              <div style={{ fontWeight: 800, fontSize: 13.5, color: C.ink }}>{catName(name, lang)}</div>
+              <div className="flex justify-center mb-3"><CategoryIcon name={name} size={36} /></div>
+              <div style={{ fontWeight: 595, fontSize: 13.5, color: C.ink }}>{catName(name, lang)}</div>
               <div style={{ fontSize: 11.5, color: C.sub, marginTop: 3 }}>{t.places(data.catCount[name] || 0)}</div>
             </Link>
           ))}
@@ -232,14 +227,14 @@ export function IntlHome({ lang }) {
 
       <Container className="py-8">
         <div className="flex items-end justify-between">
-          <div><h2 style={{ fontSize: 22, fontWeight: 900, color: C.ink, margin: 0 }}>{t.pickTitle}</h2><div style={{ fontSize: 13.5, color: C.sub, marginTop: 4 }}>{t.pickSub}</div></div>
+          <div><h2 style={{ fontSize: 22, fontWeight: 650, color: C.ink, margin: 0 }}>{t.pickTitle}</h2><div style={{ fontSize: 13.5, color: C.sub, marginTop: 4 }}>{t.pickSub}</div></div>
           <Link to={P(lang, "/search")} className="pv-link" style={{ fontSize: 14 }}>{t.viewAll} →</Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" style={{ marginTop: 14 }}>{picks.map((s) => <IntlCard key={s.id} s={s} lang={lang} />)}</div>
       </Container>
 
       <Container className="py-6">
-        <h2 style={{ fontSize: 22, fontWeight: 900, color: C.ink, marginBottom: 12 }}>{t.regionTitle}</h2>
+        <h2 style={{ fontSize: 22, fontWeight: 650, color: C.ink, marginBottom: 12 }}>{t.regionTitle}</h2>
         <div className="flex flex-wrap gap-2">
           {sidoList.map((s) => <Link key={s} to={P(lang, `/region/${regionSlug(s)}`)} className="pv-chip"><MapPin size={12} /> {regionName(s, lang)} · {data.regionCount[s]}</Link>)}
         </div>
@@ -254,10 +249,10 @@ function FaqBlock({ lang }) {
   const t = T[lang];
   return (
     <section>
-      <h2 style={{ fontSize: 22, fontWeight: 900, color: C.ink, marginBottom: 12 }}>{t.faqTitle}</h2>
+      <h2 style={{ fontSize: 22, fontWeight: 650, color: C.ink, marginBottom: 12 }}>{t.faqTitle}</h2>
       {t.faq.map(([q, a]) => (
         <details key={q} style={{ ...card, padding: "14px 18px", marginBottom: 8 }}>
-          <summary style={{ fontWeight: 800, cursor: "pointer", color: C.ink }}>{q}</summary>
+          <summary style={{ fontWeight: 595, cursor: "pointer", color: C.ink }}>{q}</summary>
           <p style={{ fontSize: 14.5, color: C.text, lineHeight: 1.7, margin: "10px 0 0" }}>{a}</p>
         </details>
       ))}
@@ -295,11 +290,11 @@ function IntlList({ lang, spaces, initial = {} }) {
         {!initial.lockC1 && <select className="pv-select" value={c1} onChange={(e) => setC1(e.target.value)} aria-label="Category"><option value="">{t.allCats}</option>{Object.keys(CAT1).map((c) => <option key={c} value={c}>{catName(c, lang)}</option>)}</select>}
         <select className="pv-select" value={pg} onChange={(e) => setPg(e.target.value)} aria-label="Privacy"><option value="">{t.privacyAll}</option>{["S", "A", "B"].map((g) => <option key={g} value={g}>{GRADE_TXT[lang][g][0]}</option>)}</select>
       </div>
-      <div style={{ fontSize: 13.5, color: C.sub, fontWeight: 700, marginBottom: 10 }}>{t.results(list.length)}</div>
+      <div style={{ fontSize: 13.5, color: C.sub, fontWeight: 540, marginBottom: 10 }}>{t.results(list.length)}</div>
       {list.length ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">{list.slice(0, n).map((s) => <IntlCard key={s.id} s={s} lang={lang} />)}</div>
       ) : <div style={{ ...card, padding: 30, textAlign: "center", color: C.sub }}>{t.none}</div>}
-      {list.length > n && <div style={{ textAlign: "center", marginTop: 18 }}><button className="pv-btn pv-ghost" style={{ padding: "12px 22px", borderRadius: 12 }} onClick={() => setN(n + 24)}>+ {Math.min(24, list.length - n)}</button></div>}
+      {list.length > n && <div style={{ textAlign: "center", marginTop: 18 }}><button className="pv-btn pv-ghost" style={{ padding: "12px 22px", borderRadius: 7 }} onClick={() => setN(n + 24)}>+ {Math.min(24, list.length - n)}</button></div>}
     </>
   );
 }
@@ -309,8 +304,8 @@ export function IntlSearch({ lang }) {
   const { data } = useApp();
   useSEO({ title: t.searchTitle, description: t.heroSub, path: `/${lang}/search`, jsonLd: [ld.breadcrumb([{ name: "PVIT", path: `/${lang}` }, { name: t.nav.search, path: `/${lang}/search` }])] });
   return (
-    <Container className="py-8" lang={INLANG[lang]}>
-      <h1 style={{ fontSize: "clamp(24px,4vw,34px)", fontWeight: 900, color: C.ink, margin: "0 0 6px" }}>{t.searchTitle}</h1>
+    <Container className="py-10 pv-intl" lang={INLANG[lang]}>
+      <h1 style={{ fontSize: "clamp(24px,4vw,34px)", fontWeight: 650, color: C.ink, margin: "0 0 6px" }}>{t.searchTitle}</h1>
       <p style={{ color: C.sub, fontSize: 14, marginBottom: 18 }}>{t.langNote}</p>
       <IntlList lang={lang} spaces={data.spaces} />
     </Container>
@@ -334,9 +329,9 @@ export function IntlCategory({ lang, slug }) {
   });
   if (!spaces.length) return <NotFoundPage />;
   return (
-    <Container className="py-8" lang={INLANG[lang]}>
+    <Container className="py-10 pv-intl" lang={INLANG[lang]}>
       <div style={{ fontSize: 12.5, color: C.sub }}><Link to={P(lang, "/")} style={{ color: C.sub }}>PVIT</Link> › {name}</div>
-      <h1 style={{ fontSize: "clamp(24px,4vw,34px)", fontWeight: 900, color: C.ink, margin: "8px 0 6px" }}>{name}</h1>
+      <h1 style={{ fontSize: "clamp(24px,4vw,34px)", fontWeight: 650, color: C.ink, margin: "8px 0 6px" }}>{name}</h1>
       <p style={{ color: C.sub, fontSize: 15, lineHeight: 1.65, maxWidth: 760 }}>{t.catIntro(name, spaces.length)}</p>
       {c3 && <p style={{ color: C.text, fontSize: 14, marginTop: 6 }}>{t.detail.form}: {formName(spaces[0].kind.form, lang)} · {t.detail.price}: {priceI18n(spaces[0].kind.price, lang)}</p>}
       {kinds.length > 1 && <div className="flex flex-wrap gap-2" style={{ margin: "12px 0" }}>{kinds.map((k) => <Link key={k} to={P(lang, `/category/${kindSlug(k)}`)} className="pv-chip">{kindName(k, lang)}</Link>)}</div>}
@@ -360,9 +355,9 @@ export function IntlRegion({ lang, slug }) {
   });
   if (!spaces.length) return <NotFoundPage />;
   return (
-    <Container className="py-8" lang={INLANG[lang]}>
+    <Container className="py-10 pv-intl" lang={INLANG[lang]}>
       <div style={{ fontSize: 12.5, color: C.sub }}><Link to={P(lang, "/")} style={{ color: C.sub }}>PVIT</Link> › {name}</div>
-      <h1 style={{ fontSize: "clamp(24px,4vw,34px)", fontWeight: 900, color: C.ink, margin: "8px 0 6px" }}>{lang === "en" ? `Private spaces in ${name}` : lang === "zh" ? `${name}的私享空间` : `${name}のプライベート空間`}</h1>
+      <h1 style={{ fontSize: "clamp(24px,4vw,34px)", fontWeight: 650, color: C.ink, margin: "8px 0 6px" }}>{lang === "en" ? `Private spaces in ${name}` : lang === "zh" ? `${name}的私享空间` : `${name}のプライベート空間`}</h1>
       <p style={{ color: C.sub, fontSize: 15, lineHeight: 1.65 }}>{t.regionIntro(name, spaces.length)}</p>
       <div style={{ marginTop: 14 }}><IntlList lang={lang} spaces={spaces} initial={{ lockSido: true }} /></div>
     </Container>
@@ -391,19 +386,19 @@ export function IntlSpace({ lang, id }) {
       ...(index ? [ld.place(s, { description: sum, alternateName: rom || undefined, path: `/${lang}/space/${s.id}` })] : []),
     ],
   });
-  const Row = ({ k: label, v }) => v ? <div className="flex gap-3" style={{ padding: "10px 0", borderBottom: `1px solid ${C.line}`, fontSize: 14 }}><span style={{ width: 130, flexShrink: 0, color: C.sub, fontWeight: 700 }}>{label}</span><span style={{ color: C.text }}>{v}</span></div> : null;
+  const Row = ({ k: label, v }) => v ? <div className="flex gap-3" style={{ padding: "10px 0", borderBottom: `1px solid ${C.line}`, fontSize: 14 }}><span style={{ width: "min(38%, 130px)", flexShrink: 0, color: C.sub, fontWeight: 540 }}>{label}</span><span style={{ color: C.text }}>{v}</span></div> : null;
 
   return (
-    <Container className="py-8" lang={INLANG[lang]}>
+    <Container className="py-10 pv-intl" lang={INLANG[lang]}>
       <div style={{ fontSize: 12.5, color: C.sub }}><Link to={P(lang, "/")} style={{ color: C.sub }}>PVIT</Link> › <Link to={P(lang, `/category/${kindSlug(k.c3)}`)} style={{ color: C.sub }}>{kindName(k.c3, lang)}</Link></div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6" style={{ marginTop: 12 }}>
         <div className="lg:col-span-2">
-          <SpaceImg space={s} style={{ height: 240, borderRadius: 20 }} iconSize={60} />
+          <SpaceImg space={s} style={{ height: s.img ? "clamp(210px, 33vw, 434px)" : 155, borderRadius: 10 }} iconSize={60} />
           <div className="flex flex-wrap gap-2" style={{ marginTop: 16 }}>
-            {s.v ? <span style={{ background: "rgba(66,133,244,.14)", color: "#2A62C9", fontSize: 12, fontWeight: 900, borderRadius: 99, padding: "4px 10px" }}>{t.verified}</span> : <span style={{ background: "rgba(255,176,32,.14)", color: "#B57E00", fontSize: 12, fontWeight: 900, borderRadius: 99, padding: "4px 10px" }}>{t.pending}</span>}
+            {s.v ? <span style={{ background: "rgba(66,133,244,.14)", color: "#2A62C9", fontSize: 12, fontWeight: 650, borderRadius: 99, padding: "4px 10px" }}>{t.verified}</span> : <span style={{ background: "rgba(255,176,32,.14)", color: "#B57E00", fontSize: 12, fontWeight: 650, borderRadius: 99, padding: "4px 10px" }}>{t.pending}</span>}
             <GradeChip pg={s.pg} lang={lang} />
           </div>
-          <h1 lang="ko" style={{ fontSize: "clamp(26px,4.5vw,36px)", fontWeight: 900, color: C.ink, margin: "10px 0 0" }}>{s.n}</h1>
+          <h1 lang="ko" style={{ fontSize: "clamp(26px,4.5vw,36px)", fontWeight: 650, color: C.ink, margin: "10px 0 0" }}>{s.n}</h1>
           {rom && <div style={{ fontSize: 15, color: C.sub, marginTop: 2 }}>{d.romanized}: {rom}</div>}
           <p style={{ fontSize: 16, color: C.text, marginTop: 12, lineHeight: 1.7 }}>{sum} {formName(k.form, lang)}.</p>
           <section style={{ ...card, padding: "6px 18px", marginTop: 16 }}>
@@ -417,20 +412,20 @@ export function IntlSpace({ lang, id }) {
           </section>
           {s.desc && (
             <section style={{ marginTop: 18 }}>
-              <h2 style={{ fontSize: 17, fontWeight: 900, color: C.ink }}>{d.original}</h2>
-              <p lang="ko" style={{ fontSize: 14.5, color: C.text, lineHeight: 1.7, background: "#F7F8FB", borderRadius: 12, padding: "12px 14px", marginTop: 8 }}>{s.desc}</p>
+              <h2 style={{ fontSize: 17, fontWeight: 650, color: C.ink }}>{d.original}</h2>
+              <p lang="ko" style={{ fontSize: 14.5, color: C.text, lineHeight: 1.7, background: "#F7F8FB", borderRadius: 7, padding: "12px 14px", marginTop: 8 }}>{s.desc}</p>
             </section>
           )}
           <section style={{ marginTop: 18 }}>
-            <h2 style={{ fontSize: 19, fontWeight: 900, color: C.ink }}>{d.howTitle}</h2>
+            <h2 style={{ fontSize: 19, fontWeight: 650, color: C.ink }}>{d.howTitle}</h2>
             <ol style={{ paddingLeft: 20, margin: "8px 0 0", fontSize: 14.5, color: C.text, lineHeight: 1.8 }}>{d.how.map((x) => <li key={x}>{x}</li>)}</ol>
           </section>
           <div style={{ marginTop: 16 }}><Notice lang={lang} /></div>
         </div>
         <aside>
           <div style={{ ...card, padding: 18, position: "sticky", top: 80, display: "flex", flexDirection: "column", gap: 8 }}>
-            <a href={s.naver} target="_blank" rel="noopener noreferrer nofollow" onClick={() => trackClick("naver", s.id)} className="pv-btn w-full" style={{ padding: 13, borderRadius: 13, background: C.naver, color: "#fff" }}><Navigation size={16} /> {d.naver}</a>
-            <a href={s.google} target="_blank" rel="noopener noreferrer nofollow" onClick={() => trackClick("google", s.id)} className="pv-btn pv-ghost w-full" style={{ padding: 13, borderRadius: 13 }}><MapPin size={16} /> {d.google}</a>
+            <a href={s.naver} target="_blank" rel="noopener noreferrer nofollow" onClick={() => trackClick("naver", s.id)} className="pv-btn w-full" style={{ padding: 13, borderRadius: 7, background: C.naver, color: "#fff" }}><Navigation size={16} /> {d.naver}</a>
+            <a href={s.google} target="_blank" rel="noopener noreferrer nofollow" onClick={() => trackClick("google", s.id)} className="pv-btn pv-ghost w-full" style={{ padding: 13, borderRadius: 7 }}><MapPin size={16} /> {d.google}</a>
             <div style={{ fontSize: 12, color: C.sub, lineHeight: 1.6 }}>{d.mapNote}</div>
             <Link to={`/space/${s.id}`} hrefLang="ko" className="pv-link flex items-center gap-1" style={{ fontSize: 13, marginTop: 4 }}><Languages size={13} /> {t.koSite}</Link>
           </div>
@@ -438,7 +433,7 @@ export function IntlSpace({ lang, id }) {
       </div>
       {similar.length > 0 && (
         <section style={{ marginTop: 34 }}>
-          <h2 style={{ fontSize: 20, fontWeight: 900, color: C.ink, marginBottom: 12 }}>{d.similar}</h2>
+          <h2 style={{ fontSize: 20, fontWeight: 650, color: C.ink, marginBottom: 12 }}>{d.similar}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">{similar.map((x) => <IntlCard key={x.id} s={x} lang={lang} />)}</div>
         </section>
       )}
@@ -453,20 +448,20 @@ export function IntlGuide({ lang }) {
     jsonLd: [ld.howto(t.guideTitle, t.guide), ld.breadcrumb([{ name: "PVIT", path: `/${lang}` }, { name: t.nav.guide, path: `/${lang}/guide` }])] });
   return (
     <Container className="py-10" style={{ maxWidth: 820 }} lang={INLANG[lang]}>
-      <h1 style={{ fontSize: "clamp(26px,4.5vw,36px)", fontWeight: 900, color: C.ink, margin: 0 }}>{t.guideTitle}</h1>
+      <h1 style={{ fontSize: "clamp(26px,4.5vw,36px)", fontWeight: 650, color: C.ink, margin: 0 }}>{t.guideTitle}</h1>
       <p style={{ color: C.sub, fontSize: 15.5, marginTop: 10, lineHeight: 1.65 }}>{t.guideIntro}</p>
       {t.guide.map(([h, b]) => (
         <section key={h} style={{ marginTop: 22 }}>
-          <h2 style={{ fontSize: 19, fontWeight: 900, color: C.ink }}>{h}</h2>
+          <h2 style={{ fontSize: 19, fontWeight: 650, color: C.ink }}>{h}</h2>
           <p style={{ fontSize: 15, color: C.text, lineHeight: 1.75, marginTop: 6 }}>{b}</p>
         </section>
       ))}
       <section style={{ ...card, padding: 18, marginTop: 26 }}>
-        <h2 style={{ fontSize: 17, fontWeight: 900, color: C.ink }}>{t.phrases}</h2>
+        <h2 style={{ fontSize: 17, fontWeight: 650, color: C.ink }}>{t.phrases}</h2>
         {t.phraseList.map(([a, b]) => <div key={a} className="flex justify-between flex-wrap gap-2" style={{ padding: "9px 0", borderBottom: `1px solid ${C.line}`, fontSize: 14.5 }}><span>{a}</span><b lang="ko">{b}</b></div>)}
       </section>
       <div style={{ marginTop: 20 }}><Grades lang={lang} /></div>
-      <Link to={P(lang, "/search")} className="pv-btn pv-primary" style={{ marginTop: 22, padding: "13px 22px", borderRadius: 13 }}><Search size={16} /> {t.nav.search}</Link>
+      <Link to={P(lang, "/search")} className="pv-btn pv-primary" style={{ marginTop: 22, padding: "13px 22px", borderRadius: 7 }}><Search size={16} /> {t.nav.search}</Link>
     </Container>
   );
 }
@@ -483,11 +478,11 @@ export function IntlAbout({ lang }) {
   useSEO({ title: t.aboutTitle, description: t.about[0], path: `/${lang}/about`, jsonLd: [ld.org()] });
   return (
     <Container className="py-10" style={{ maxWidth: 820 }} lang={INLANG[lang]}>
-      <h1 style={{ fontSize: "clamp(26px,4.5vw,36px)", fontWeight: 900, color: C.ink, margin: 0 }}>{t.aboutTitle}</h1>
+      <h1 style={{ fontSize: "clamp(26px,4.5vw,36px)", fontWeight: 650, color: C.ink, margin: 0 }}>{t.aboutTitle}</h1>
       {t.about.map((p) => <p key={p} style={{ fontSize: 15.5, color: C.text, lineHeight: 1.8, marginTop: 14 }}>{p}</p>)}
       <div className="grid grid-cols-3 gap-3" style={{ marginTop: 20 }}>
         {[[fmtN(data.total), t.places("").trim() || "venues"], [Object.keys(data.kindCount).length, "types"], [Object.keys(data.regionCount).length, "regions"]].map(([n, l], i) => (
-          <div key={i} style={{ ...card, padding: 16, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 900, color: C.violet }}>{n}</div><div style={{ fontSize: 12.5, color: C.sub }}>{[lang === "en" ? "venues" : lang === "zh" ? "场所" : "施設", lang === "en" ? "venue types" : lang === "zh" ? "类型" : "タイプ", lang === "en" ? "provinces & cities" : lang === "zh" ? "省市" : "道・市"][i]}</div></div>
+          <div key={i} style={{ ...card, padding: 16, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 650, color: C.violet }}>{n}</div><div style={{ fontSize: 12.5, color: C.sub }}>{[lang === "en" ? "venues" : lang === "zh" ? "场所" : "施設", lang === "en" ? "venue types" : lang === "zh" ? "类型" : "タイプ", lang === "en" ? "provinces & cities" : lang === "zh" ? "省市" : "道・市"][i]}</div></div>
         ))}
       </div>
       <div style={{ marginTop: 20 }}><Grades lang={lang} /></div>

@@ -1,27 +1,23 @@
 import React, { useState, useEffect } from "react";
-import { Menu, X, Search, Building2, LayoutDashboard, UserRound } from "lucide-react";
-import { C } from "../styles/tokens.js";
+import { Menu, X, Search, Home, MessagesSquare, Heart, UserRound } from "lucide-react";
+import { SpaceCard } from "./SpaceCard.jsx";
 import { Link, useRoute } from "../lib/router.jsx";
 import { useApp } from "../lib/app-context.jsx";
-import { Container, Logo } from "./ui.jsx";
+import { Container, Logo, Modal, Empty } from "./ui.jsx";
 import { LevelChip } from "./game-ui.jsx";
 import { LangSwitch } from "../pages/intl/IntlPages.jsx";
 import { gameApi, onReward } from "../lib/game.js";
 import { fmtP } from "../content/game.js";
 
 const NAV = [
-  ["/search", "공간찾기"],
-  ["/community", "커뮤니티"],
-  ["/play", "놀이터"],
-  ["/ranking", "랭킹", true],
-  ["/guide", "가이드"],
-  ["/hotdeal", "핫딜", true],
-  ["/host", "호스트 입점"],
+  ["/search", "공간 찾기"], ["/guide", "공간 가이드"], ["/community", "커뮤니티"],
+  ["/play", "놀이터"], ["/hotdeal", "핫딜"], ["/ranking", "랭킹"],
 ];
 
 export function Header() {
   const { pathname } = useRoute();
-  const { member } = useApp();
+  const { member, data, wish } = useApp();
+  const [saved, setSaved] = useState(false);
   const isHost = !!member?.host;
   const [open, setOpen] = useState(false);
   const [game, setGame] = useState(null);
@@ -32,80 +28,68 @@ export function Header() {
   }, [member]);
   const active = (p) => pathname === p || (p !== "/" && pathname.startsWith(p + "/")) || (p === "/host" && pathname.startsWith("/host"));
 
-  return (
-    <header style={{ position: "sticky", top: 0, zIndex: 100, background: "rgba(255,255,255,.88)", backdropFilter: "blur(14px)", borderBottom: `1px solid ${C.line}` }}>
-      <Container className="flex items-center justify-between whitespace-nowrap">
-        <div className="flex items-center gap-5 xl:gap-8" style={{ height: 64 }}>
-          <Logo />
-          <nav className="hidden lg:flex items-center gap-1" aria-label="주 메뉴">
-            {NAV.map(([to, label, wide]) => (
-              <Link key={to} to={to} className={`pv-btn ${wide ? "hidden xl:inline-flex" : ""}`} style={{ background: active(to) ? C.violetSoft : "transparent", color: active(to) ? C.violet : C.text, padding: "8px 11px", borderRadius: 10, fontSize: 14.5 }}>
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-        <div className="hidden lg:flex items-center gap-2">
-          <LangSwitch compact />
-          {member ? (
-            <Link to="/mypage" className="pv-btn" style={{ padding: "7px 10px", borderRadius: 11, fontSize: 13.5, color: C.text, background: "transparent" }}>
-              <UserRound size={15} /> {member.nickname}
-              {game && <><LevelChip level={game.level} small showName={false} /><span style={{ fontSize: 12, fontWeight: 900, color: C.violet }}>{fmtP(game.points)}</span></>}
-            </Link>
-          ) : (
-            <span className="flex items-center" style={{ fontSize: 13.5, fontWeight: 700, marginRight: 4 }}>
-              <Link to="/login" style={{ color: C.text, textDecoration: "none", padding: "8px 8px" }}>로그인</Link>
-              <span style={{ color: C.line }}>|</span>
-              <Link to="/signup" style={{ color: C.violet, textDecoration: "none", padding: "8px 8px" }}>회원가입</Link>
-            </span>
-          )}
-          {isHost ? (
-            <Link to="/host/center" className="pv-btn pv-ghost" style={{ padding: "9px 16px", borderRadius: 11, fontSize: 13.5 }}>
-              <LayoutDashboard size={15} /> 호스트 센터
-            </Link>
-          ) : (
-            <Link to="/host/apply" className="pv-btn pv-ghost" style={{ padding: "9px 16px", borderRadius: 11, fontSize: 13.5 }}>
-              <Building2 size={15} /> 공간 등록
-            </Link>
-          )}
+  useEffect(() => { setOpen(false); setSaved(false); }, [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (e) => { if (e.key === "Escape" || (e.type === "pointerdown" && !e.target.closest(".pv-nav-shell"))) setOpen(false); };
+    document.addEventListener("keydown", dismiss);
+    document.addEventListener("pointerdown", dismiss);
+    return () => { document.removeEventListener("keydown", dismiss); document.removeEventListener("pointerdown", dismiss); };
+  }, [open]);
+  const showSaved = () => { setOpen(false); setSaved(true); };
+  const spaces = [...wish].map(id => data.byId[id]).filter(Boolean);
+  const showDock = ["/", "/search", "/guide", "/community", "/hotdeal", "/play", "/mypage", "/ranking", "/badges", "/about", "/faq"].includes(pathname) || /^\/(region|category)\//.test(pathname);
+  const navLink = ([to, label]) => (
+    <Link key={to} to={to} aria-current={active(to) ? "page" : undefined} onClick={() => setOpen(false)}>{label}</Link>
+  );
 
-        </div>
-        <div className="lg:hidden flex items-center">
-          <LangSwitch compact />
-        <button aria-label="메뉴" style={{ background: "none", border: "none", cursor: "pointer", padding: 8 }} onClick={() => setOpen(!open)}>
-          {open ? <X size={24} color={C.ink} /> : <Menu size={24} color={C.ink} />}
-        </button>
-        </div>
-      </Container>
-      {open && (
-        <div className="lg:hidden pv-up" style={{ borderTop: `1px solid ${C.line}`, background: "#fff" }}>
-          <Container className="py-3">
-            {[...NAV, ["/about", "PVIT 소개"]].map(([to, label]) => (
-              <Link key={to} to={to} onClick={() => setOpen(false)} className="pv-btn w-full" style={{ justifyContent: "flex-start", background: active(to) ? C.violetSoft : "transparent", color: active(to) ? C.violet : C.text, padding: "13px 12px", borderRadius: 10, fontSize: 15.5 }}>
-                {label}
-              </Link>
-            ))}
-            <div className="grid grid-cols-2 gap-2" style={{ marginTop: 8 }}>
-              {member ? (
-                <Link to="/mypage" onClick={() => setOpen(false)} className="pv-btn pv-ghost col-span-2" style={{ padding: "13px", borderRadius: 12, fontSize: 14.5 }}>
-                  <UserRound size={16} /> {member.nickname}님 · 마이페이지 {game && <b style={{ color: C.violet }}>{fmtP(game.points)}</b>}
-                </Link>
-              ) : (
-                <>
-                  <Link to="/login" onClick={() => setOpen(false)} className="pv-btn pv-ghost" style={{ padding: "13px", borderRadius: 12, fontSize: 14.5 }}>로그인</Link>
-                  <Link to="/signup" onClick={() => setOpen(false)} className="pv-btn pv-ghost" style={{ padding: "13px", borderRadius: 12, fontSize: 14.5, color: C.violet }}>회원가입</Link>
-                </>
-              )}
-              <Link to={isHost ? "/host/center" : "/host/apply"} onClick={() => setOpen(false)} className="pv-btn pv-ghost" style={{ padding: "13px", borderRadius: 12, fontSize: 14.5 }}>
-                {isHost ? "호스트 센터" : "공간 등록"}
-              </Link>
-              <Link to="/search" onClick={() => setOpen(false)} className="pv-btn pv-primary" style={{ padding: "13px", borderRadius: 12, fontSize: 14.5 }}>
-                <Search size={16} /> 공간 찾기
-              </Link>
+  return (
+    <>
+      <header className="pv-nav-shell">
+        <Container className="pv-nav-bar">
+          <Logo />
+          <nav aria-label="주 메뉴">{NAV.map(navLink)}</nav>
+          <div className="pv-nav-utils">
+            <Link className="pv-host-label" to={isHost ? "/host/center" : "/host"}>{isHost ? "호스트 센터" : "호스트 입점"}</Link>
+            <div className="pv-locale"><LangSwitch compact /></div>
+            <button aria-label="찜한 공간" className="pv-saved" onClick={showSaved}>
+              <Heart size={22} strokeWidth={1.65} fill={spaces.length ? "currentColor" : "none"} />
+            </button>
+            {member && <Link to="/mypage" className="pv-account-name"><UserRound size={17} /><span className="pv-clamp1">{member.nickname}</span>
+              {game && <><LevelChip level={game.level} small showName={false} /><b>{fmtP(game.points)}</b></>}
+            </Link>}
+            <button aria-label="메뉴" aria-expanded={open} onClick={() => setOpen(!open)}>
+              {open ? <X size={22} /> : <Menu size={23} strokeWidth={1.65} />}
+            </button>
+          </div>
+          {open && <div className="pv-nav-menu pv-up">
+            <div className="pv-nav-login">
+              {member ? <Link to="/mypage" onClick={() => setOpen(false)}>{member.nickname}님 · 마이페이지 {game && fmtP(game.points)}</Link>
+                : <>{navLink(["/login", "로그인"])}{navLink(["/signup", "회원가입"])}</>}
             </div>
-          </Container>
+            {NAV.map(navLink)}
+            <button onClick={showSaved}>찜한 공간 · {spaces.length}</button>
+            <hr />
+            {navLink(["/host", "호스트 입점"])}
+            {navLink(["/host/apply", "공간 등록"])}
+            {isHost && navLink(["/host/center", "호스트 센터"])}
+            {navLink(["/about", "PVIT 소개"])}
+          </div>}
+        </Container>
+      </header>
+      {showDock && <nav className="pv-dock pv-noprint" aria-label="모바일 하단 메뉴">
+        <Link to="/" aria-current={active("/") ? "page" : undefined}><Home />홈</Link>
+        <Link to="/search" aria-current={active("/search") ? "page" : undefined}><Search />공간 찾기</Link>
+        <button onClick={showSaved}><Heart />찜</button>
+        <Link to="/community" aria-current={active("/community") ? "page" : undefined}><MessagesSquare />커뮤니티</Link>
+        <Link to="/mypage" aria-current={active("/mypage") ? "page" : undefined}><UserRound />마이</Link>
+      </nav>}
+      <Modal title="찜한 공간" width={610} open={saved} onClose={() => setSaved(false)}>
+        <div onClick={e => { if (e.target.closest("a")) setSaved(false); }}>
+          {spaces.length ? spaces.map(space => <SpaceCard key={space.id} row space={space} />)
+            : <Empty icon={Heart} title="아직 찜한 공간이 없어요" desc="마음에 드는 공간의 하트를 눌러 모아보세요." action="공간 찾기" to="/search" />}
         </div>
-      )}
-    </header>
+      </Modal>
+    </>
   );
 }
