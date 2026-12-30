@@ -112,7 +112,7 @@ export function IntlFooter({ lang }) {
             {LANGS.filter((l) => l !== lang).map((l) => <Link key={l} to={l === "ko" ? "/" : `/${l}`} hrefLang={l} style={item}>{LANG_LABEL[l]}</Link>)}
           </div>
         </div>
-        <div style={{ borderTop: "1px solid rgba(255,255,255,.1)", marginTop: 30, paddingTop: 18, fontSize: 12.5, color: "rgba(255,255,255,.45)" }}>© 2026 PVIT · pvit.kr</div>
+        <div style={{ borderTop: "1px solid rgba(255,255,255,.1)", marginTop: 30, paddingTop: 18, fontSize: 12.5, color: "rgba(255,255,255,.45)" }}>© 2026 PVIT · pvit.kr · <a href="https://blankgroup.kr/en/" target="_blank" rel="noopener" style={{ color: "inherit" }}>BLANK Inc.</a></div>
       </Container>
     </footer>
   );

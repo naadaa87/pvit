@@ -66,6 +66,7 @@ export function Footer() {
             <a href="/en" hrefLang="en" style={{ color: "inherit", textDecoration: "none" }}>English</a>
             <a href="/zh" hrefLang="zh-Hans" style={{ color: "inherit", textDecoration: "none" }}>中文</a>
             <a href="/ja" hrefLang="ja" style={{ color: "inherit", textDecoration: "none" }}>日本語</a>
+            <a href="https://blankgroup.kr/" target="_blank" rel="noopener" style={{ color: "inherit", textDecoration: "none" }}>주식회사 블랭크 공식 홈페이지</a>
             <span>공간 정보는 공개 자료를 바탕으로 프빗이 직접 조사했습니다. 방문 전 운영 여부를 확인해 주세요.</span>
           </div>
           <span>© 2026 PVIT · 우리끼리 쓰는 모든 공간</span>
